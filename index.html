@@ -1609,33 +1609,42 @@
             { name: 'オクターブ (Octave)', semitones: 12 }
         ];
 
-        // Extended jazz chord set. Intervals are semitones from the root.
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
+        // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
+        const EAR_ROOT_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
         const EAR_CHORDS = [
             // Easy: triads and basic seventh chords
-            { name: 'Major triad (maj)', intervals: [0, 4, 7], difficulty: 1 },
-            { name: 'Minor triad (min)', intervals: [0, 3, 7], difficulty: 1 },
-            { name: 'Major 7th (' + String.fromCharCode(0x0394) + '7)', intervals: [0, 4, 7, 11], difficulty: 1 },
-            { name: 'Minor 7th (-7)', intervals: [0, 3, 7, 10], difficulty: 1 },
-            { name: 'Dominant 7th (7)', intervals: [0, 4, 7, 10], difficulty: 1 },
+            { name: 'Major triad', symbol: '', intervals: [0, 4, 7], difficulty: 1 },
+            { name: 'Minor triad', symbol: '-', intervals: [0, 3, 7], difficulty: 1 },
+            { name: 'Major 7th', symbol: String.fromCharCode(0x25B3) + '7', intervals: [0, 4, 7, 11], difficulty: 1 },
+            { name: 'Minor 7th', symbol: '-7', intervals: [0, 3, 7, 10], difficulty: 1 },
+            { name: 'Dominant 7th', symbol: '7', intervals: [0, 4, 7, 10], difficulty: 1 },
 
             // Medium: characteristic chord qualities
-            { name: 'Diminished 7th (dim7)', intervals: [0, 3, 6, 9], difficulty: 2 },
-            { name: 'Half-diminished (m7b5)', intervals: [0, 3, 6, 10], difficulty: 2 },
-            { name: 'Minor Major 7th (m' + String.fromCharCode(0x0394) + '7)', intervals: [0, 3, 7, 11], difficulty: 2 },
-            { name: 'Dominant 7th sus4 (7sus4)', intervals: [0, 5, 7, 10], difficulty: 2 },
+            { name: 'Diminished 7th', symbol: 'dim7', intervals: [0, 3, 6, 9], difficulty: 2 },
+            { name: 'Half-diminished', symbol: '-7(b5)', intervals: [0, 3, 6, 10], difficulty: 2 },
+            { name: 'Minor Major 7th', symbol: '-' + String.fromCharCode(0x25B3) + '7', intervals: [0, 3, 7, 11], difficulty: 2 },
+            { name: 'Dominant 7th sus4', symbol: '7sus4', intervals: [0, 5, 7, 10], difficulty: 2 },
 
             // Hard: extended, suspended and altered dominant chords
-            { name: 'Major 9th (' + String.fromCharCode(0x0394) + '9)', intervals: [0, 4, 7, 11, 14], difficulty: 3 },
-            { name: 'Minor 9th (-9)', intervals: [0, 3, 7, 10, 14], difficulty: 3 },
-            { name: 'Major 6/9 (6, 9)', intervals: [0, 4, 7, 9, 14], difficulty: 3 },
-            { name: 'Major 9th sharp 11 (' + String.fromCharCode(0x0394) + '9, #11)', intervals: [0, 4, 7, 11, 14, 18], difficulty: 3 },
-            { name: 'Minor 9th add 11th (-9, 11)', intervals: [0, 3, 7, 10, 14, 17], difficulty: 3 },
-            { name: 'Dominant 7th sus4 9th (7sus4, 9)', intervals: [0, 5, 7, 10, 14], difficulty: 3 },
-            { name: 'Dominant 7th sus4 flat 9 (7sus4, b9)', intervals: [0, 5, 7, 10, 13], difficulty: 3 },
-            { name: 'Dominant 7th flat 9 flat 13 (7b9, b13)', intervals: [0, 4, 7, 10, 13, 20], difficulty: 3 },
-            { name: 'Dominant 7th flat 9 13 (7b9, 13)', intervals: [0, 4, 7, 10, 13, 21], difficulty: 3 }
+            { name: 'Major 9th', symbol: String.fromCharCode(0x25B3) + '9', intervals: [0, 4, 7, 11, 14], difficulty: 3 },
+            { name: 'Minor 9th', symbol: '-9', intervals: [0, 3, 7, 10, 14], difficulty: 3 },
+            { name: 'Major 6/9', symbol: String.fromCharCode(0x25B3) + '(6,9)', intervals: [0, 4, 7, 9, 14], difficulty: 3 },
+            { name: 'Major 9th sharp 11', symbol: String.fromCharCode(0x25B3) + '7(9,#11)', intervals: [0, 4, 7, 11, 14, 18], difficulty: 3 },
+            { name: 'Minor 9th add 11th', symbol: '-7(9,11)', intervals: [0, 3, 7, 10, 14, 17], difficulty: 3 },
+            { name: 'Dominant 7th sus4 9th', symbol: '7sus4(9)', intervals: [0, 5, 7, 10, 14], difficulty: 3 },
+            { name: 'Dominant 7th sus4 flat 9', symbol: '7sus4(b9)', intervals: [0, 5, 7, 10, 13], difficulty: 3 },
+            { name: 'Dominant 7th flat 9 flat 13', symbol: '7(b9,b13)', intervals: [0, 4, 7, 10, 13, 20], difficulty: 3 },
+            { name: 'Dominant 7th flat 9 13', symbol: '7(b9,13)', intervals: [0, 4, 7, 10, 13, 21], difficulty: 3 }
         ];
+
+        function getEarRootName(rootMidi) {
+            return EAR_ROOT_NAMES[rootMidi % 12];
+        }
+
+        function formatEarChordName(rootName, chord) {
+            return rootName + chord.symbol;
+        }
 
         function getEarChordPool(mode) {
             const level = mode.split('-').pop();
@@ -1714,12 +1723,16 @@
             } else if (mode.startsWith('chords-')) {
                 const chordPool = getEarChordPool(mode);
                 const target = chordPool[Math.floor(Math.random() * chordPool.length)];
+                const rootName = getEarRootName(rootMidi);
+                const targetName = formatEarChordName(rootName, target);
                 earState.currentQuestion = {
                     mode: mode,
+                    rootMidi: rootMidi,
+                    rootName: rootName,
                     target: target,
                     notes: target.intervals.map(i => rootMidi + i)
                 };
-                renderEarOptions(chordPool.map(c => c.name), target.name);
+                renderEarOptions(chordPool.map(c => formatEarChordName(rootName, c)), targetName);
             }
 
             playEarQuestion();
