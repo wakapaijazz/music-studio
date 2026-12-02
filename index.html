@@ -596,7 +596,9 @@
                             <label class="text-xs text-slate-400 font-medium block mb-1.5">出題モード</label>
                             <select id="ear-mode" onchange="setupNewEarQuestion()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
                                 <option value="intervals">音程 (Intervals) 聴音</option>
-                                <option value="chords" selected>ジャズ和音 (Chord Quality) 聴音</option>
+                                <option value="chords-easy" selected>&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Easy</option>
+                                <option value="chords-medium">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Medium</option>
+                                <option value="chords-hard">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Hard</option>
                                 <option value="absolute-notes-3">&#x8907;&#x97F3;&#x30FB;&#x7D76;&#x5BFE;&#x97F3;&#x611F; 3&#x97F3;&#x30B3;&#x30FC;&#x30B9;</option>
                                 <option value="absolute-notes-4">&#x8907;&#x97F3;&#x30FB;&#x7D76;&#x5BFE;&#x97F3;&#x611F; 4&#x97F3;&#x30B3;&#x30FC;&#x30B9;</option>
                                 <option value="absolute-notes-5">&#x8907;&#x97F3;&#x30FB;&#x7D76;&#x5BFE;&#x97F3;&#x611F; 5&#x97F3;&#x30B3;&#x30FC;&#x30B9;</option>
@@ -1608,27 +1610,38 @@
         ];
 
         // Extended jazz chord set. Intervals are semitones from the root.
+        // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
         const EAR_CHORDS = [
-            // Major family
-            { name: 'Major 7th (' + String.fromCharCode(0x0394) + '7)', intervals: [0, 4, 7, 11] },
-            { name: 'Maj 7th add 9th (' + String.fromCharCode(0x25B3) + '9)', intervals: [0, 4, 7, 11, 14] },
+            // Easy: triads and basic seventh chords
+            { name: 'Major triad (maj)', intervals: [0, 4, 7], difficulty: 1 },
+            { name: 'Minor triad (min)', intervals: [0, 3, 7], difficulty: 1 },
+            { name: 'Major 7th (' + String.fromCharCode(0x0394) + '7)', intervals: [0, 4, 7, 11], difficulty: 1 },
+            { name: 'Minor 7th (-7)', intervals: [0, 3, 7, 10], difficulty: 1 },
+            { name: 'Dominant 7th (7)', intervals: [0, 4, 7, 10], difficulty: 1 },
 
-            // Minor family
-            { name: 'Minor 7th (-7)', intervals: [0, 3, 7, 10] },
-            { name: 'Min 7th add 9th (-9)', intervals: [0, 3, 7, 10, 14] },
-            { name: 'Min Maj 7th', intervals: [0, 3, 7, 11] },
-            { name: 'Half-diminished (m7b5)', intervals: [0, 3, 6, 10] },
+            // Medium: characteristic chord qualities
+            { name: 'Diminished 7th (dim7)', intervals: [0, 3, 6, 9], difficulty: 2 },
+            { name: 'Half-diminished (m7b5)', intervals: [0, 3, 6, 10], difficulty: 2 },
+            { name: 'Minor Major 7th (m' + String.fromCharCode(0x0394) + '7)', intervals: [0, 3, 7, 11], difficulty: 2 },
+            { name: 'Dominant 7th sus4 (7sus4)', intervals: [0, 5, 7, 10], difficulty: 2 },
 
-            // Dominant 7th family
-            { name: 'Dominant 7th (7)', intervals: [0, 4, 7, 10] },
-            { name: 'Dom 7th sus4 9th', intervals: [0, 5, 7, 10, 14] },
-            { name: 'Dom 7th -9', intervals: [0, 4, 7, 10, 13] },
-            { name: 'Dom 7th -9 13', intervals: [0, 4, 7, 10, 13, 21] },
-            { name: 'Altered 7th (7alt: b9, b13)', intervals: [0, 4, 10, 13, 20] },
-
-            // Other
-            { name: 'Diminished 7th (dim7)', intervals: [0, 3, 6, 9] }
+            // Hard: extended, suspended and altered dominant chords
+            { name: 'Major 9th (' + String.fromCharCode(0x0394) + '9)', intervals: [0, 4, 7, 11, 14], difficulty: 3 },
+            { name: 'Minor 9th (-9)', intervals: [0, 3, 7, 10, 14], difficulty: 3 },
+            { name: 'Major 6/9 (6, 9)', intervals: [0, 4, 7, 9, 14], difficulty: 3 },
+            { name: 'Major 9th sharp 11 (' + String.fromCharCode(0x0394) + '9, #11)', intervals: [0, 4, 7, 11, 14, 18], difficulty: 3 },
+            { name: 'Minor 9th add 11th (-9, 11)', intervals: [0, 3, 7, 10, 14, 17], difficulty: 3 },
+            { name: 'Dominant 7th sus4 9th (7sus4, 9)', intervals: [0, 5, 7, 10, 14], difficulty: 3 },
+            { name: 'Dominant 7th sus4 flat 9 (7sus4, b9)', intervals: [0, 5, 7, 10, 13], difficulty: 3 },
+            { name: 'Dominant 7th flat 9 flat 13 (7b9, b13)', intervals: [0, 4, 7, 10, 13, 20], difficulty: 3 },
+            { name: 'Dominant 7th flat 9 13 (7b9, 13)', intervals: [0, 4, 7, 10, 13, 21], difficulty: 3 }
         ];
+
+        function getEarChordPool(mode) {
+            const level = mode.split('-').pop();
+            const maximumDifficulty = { easy: 1, medium: 2, hard: 3 }[level] || 1;
+            return EAR_CHORDS.filter(chord => chord.difficulty <= maximumDifficulty);
+        }
 
         const EAR_ABSOLUTE_NOTE_NAMES = ['C', 'C#/Db', 'D', 'D#/Eb', 'E', 'F', 'F#/Gb', 'G', 'G#/Ab', 'A', 'A#/Bb', 'B'];
         const EAR_ABSOLUTE_MIN_MIDI = 48; // C3
@@ -1698,14 +1711,15 @@
                     names: target.names
                 };
                 renderAbsoluteNoteGame();
-            } else {
-                const target = EAR_CHORDS[Math.floor(Math.random() * EAR_CHORDS.length)];
+            } else if (mode.startsWith('chords-')) {
+                const chordPool = getEarChordPool(mode);
+                const target = chordPool[Math.floor(Math.random() * chordPool.length)];
                 earState.currentQuestion = {
-                    mode: 'chords',
+                    mode: mode,
                     target: target,
                     notes: target.intervals.map(i => rootMidi + i)
                 };
-                renderEarOptions(EAR_CHORDS.map(c => c.name), target.name);
+                renderEarOptions(chordPool.map(c => c.name), target.name);
             }
 
             playEarQuestion();
