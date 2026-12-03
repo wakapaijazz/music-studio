@@ -594,7 +594,7 @@
 
                         <div>
                             <label class="text-xs text-slate-400 font-medium block mb-1.5">出題モード</label>
-                            <select id="ear-mode" onchange="setupNewEarQuestion()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
+                            <select id="ear-mode" onchange="handleEarModeChange()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
                                 <option value="intervals">音程 (Intervals) 聴音</option>
                                 <option value="chords-easy" selected>&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Easy</option>
                                 <option value="chords-medium">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Medium</option>
@@ -615,6 +615,41 @@
                         </div>
                         <div id="ear-audio-status" class="text-[10px] leading-relaxed text-slate-500">Sample sounds load on first playback</div>
 
+                        <div id="ear-challenge-panel" class="hidden bg-slate-950 p-4 rounded-xl border border-sky-900/60 space-y-3">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <div class="text-xs text-sky-300 font-bold uppercase">1分間チャレンジ</div>
+                                    <div id="ear-challenge-mode-label" class="text-sm text-white font-semibold">Jazz Chord Easy</div>
+                                </div>
+                                <div id="ear-challenge-state" class="text-[10px] text-slate-400">待機中</div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-slate-900 rounded-lg p-2">
+                                    <div class="text-[10px] text-slate-500">残り時間</div>
+                                    <div id="ear-challenge-time" class="text-xl font-extrabold text-amber-300">60.0秒</div>
+                                </div>
+                                <div class="bg-slate-900 rounded-lg p-2">
+                                    <div class="text-[10px] text-slate-500">正解</div>
+                                    <div id="ear-challenge-correct" class="text-xl font-extrabold text-emerald-300">0</div>
+                                </div>
+                                <div class="bg-slate-900 rounded-lg p-2">
+                                    <div class="text-[10px] text-slate-500">コンボ</div>
+                                    <div id="ear-challenge-combo" class="text-xl font-extrabold text-sky-300">0 / 5</div>
+                                </div>
+                            </div>
+                            <button id="ear-challenge-start" onclick="startEarChallenge()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">チャレンジ開始</button>
+                            <div id="ear-challenge-result" class="hidden border-t border-slate-800 pt-3 space-y-2">
+                                <div class="text-sm font-bold text-white">チャレンジ終了</div>
+                                <div class="text-xs text-slate-300">正解問題数: <span id="ear-challenge-result-score" class="font-bold text-emerald-300">0</span>問</div>
+                                <div class="text-xs text-slate-400">経過時間: <span id="ear-challenge-result-time">0.0</span>秒 / ボーナス: <span id="ear-challenge-result-bonus">0</span>秒</div>
+                                <label class="block text-xs text-slate-400" for="ear-challenge-name">ランキング名</label>
+                                <input id="ear-challenge-name" maxlength="16" autocomplete="nickname" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white" placeholder="名前（1〜16文字）">
+                                <div class="text-[10px] leading-relaxed text-slate-500">名前は1〜16文字。改行・HTML記号・先頭の = + - @ は使用できません。</div>
+                                <button id="ear-challenge-submit" onclick="submitEarChallengeScore()" class="w-full py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg transition">ランキングに送信</button>
+                                <div id="ear-challenge-submit-status" class="text-[10px] text-slate-500"></div>
+                            </div>
+                        </div>
+
                         <!-- Score Card -->
                         <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-center">
                             <div class="text-xs text-slate-400 font-semibold uppercase">スコア・正解率</div>
@@ -624,10 +659,10 @@
 
                         <!-- Play / Repeat Sound Button -->
                         <div class="space-y-2">
-                            <button onclick="playEarQuestion()" class="w-full py-3.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl shadow-lg shadow-sky-900/30 transition flex items-center justify-center gap-2">
+                            <button id="ear-play-btn" onclick="playEarQuestion()" class="w-full py-3.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl shadow-lg shadow-sky-900/30 transition flex items-center justify-center gap-2">
                                 <span>🔊</span> 問題の音を聴く / 再生
                             </button>
-                            <button onclick="setupNewEarQuestion()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs rounded-lg transition">
+                            <button id="ear-skip-btn" onclick="setupNewEarQuestion()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs rounded-lg transition">
                                 ⏭️ 次の問題へスキップ
                             </button>
                         </div>
@@ -1610,7 +1645,7 @@
         ];
 
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
-        // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
+        const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzE2S-zwzKK5YSkST4Ux1IvY1_glTRRwkxXPAUO-8JkrSo2r2LCqUBdeOv3xwAyMp-S5g/exec';
         const EAR_ROOT_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
         const EAR_CHORDS = [
             // Easy: triads and basic seventh chords
@@ -1690,6 +1725,209 @@
             answered: false,
             absoluteAnswer: []
         };
+
+        const EAR_CHALLENGE_MODES = ['chords-easy', 'chords-medium', 'chords-hard'];
+        let earChallengeState = {
+            active: false,
+            mode: '',
+            startedAt: 0,
+            deadline: 0,
+            correct: 0,
+            attempts: 0,
+            combo: 0,
+            bonusSeconds: 0,
+            elapsedMs: 0,
+            submitted: false
+        };
+
+        function isEarChallengeMode(mode) {
+            return EAR_CHALLENGE_MODES.includes(mode);
+        }
+
+        function getEarChallengeModeLabel(mode) {
+            return {
+                'chords-easy': 'Jazz Chord Easy',
+                'chords-medium': 'Jazz Chord Medium',
+                'chords-hard': 'Jazz Chord Hard'
+            }[mode] || 'Jazz Chord';
+        }
+
+        function updateEarChallengeAvailability() {
+            const mode = document.getElementById('ear-mode').value;
+            const panel = document.getElementById('ear-challenge-panel');
+            const start = document.getElementById('ear-challenge-start');
+            const skip = document.getElementById('ear-skip-btn');
+            const modeLabel = document.getElementById('ear-challenge-mode-label');
+            if (!panel) return;
+
+            const available = isEarChallengeMode(mode);
+            panel.classList.toggle('hidden', !available);
+            if (modeLabel) modeLabel.textContent = getEarChallengeModeLabel(mode);
+            if (start) {
+                start.disabled = earChallengeState.active;
+                start.textContent = earChallengeState.active ? 'チャレンジ中...' : 'チャレンジ開始';
+                start.classList.toggle('opacity-50', start.disabled);
+                start.classList.toggle('cursor-not-allowed', start.disabled);
+            }
+            if (skip) {
+                skip.disabled = earChallengeState.active;
+                skip.classList.toggle('opacity-50', skip.disabled);
+                skip.classList.toggle('cursor-not-allowed', skip.disabled);
+            }
+        }
+
+        function handleEarModeChange() {
+            if (earChallengeState.active) finishEarChallenge();
+            earChallengeState.submitted = false;
+            const result = document.getElementById('ear-challenge-result');
+            const status = document.getElementById('ear-challenge-submit-status');
+            const name = document.getElementById('ear-challenge-name');
+            const submit = document.getElementById('ear-challenge-submit');
+            if (result) result.classList.add('hidden');
+            if (status) status.textContent = '';
+            if (name) name.value = '';
+            if (submit) {
+                submit.disabled = false;
+                submit.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            updateEarChallengeAvailability();
+            setupNewEarQuestion();
+        }
+
+        function updateEarChallengeUI(remainingMs) {
+            const remaining = Math.max(0, remainingMs);
+            const time = document.getElementById('ear-challenge-time');
+            const correct = document.getElementById('ear-challenge-correct');
+            const combo = document.getElementById('ear-challenge-combo');
+            const state = document.getElementById('ear-challenge-state');
+            if (time) time.textContent = (remaining / 1000).toFixed(1) + '秒';
+            if (correct) correct.textContent = String(earChallengeState.correct);
+            if (combo) combo.textContent = earChallengeState.combo + ' / 5';
+            if (state) state.textContent = earChallengeState.active ? 'プレイ中' : (earChallengeState.elapsedMs ? '終了' : '待機中');
+        }
+
+        function startEarChallenge() {
+            const mode = document.getElementById('ear-mode').value;
+            if (!isEarChallengeMode(mode) || earChallengeState.active) return;
+
+            const now = performance.now();
+            earChallengeState = {
+                active: true,
+                mode: mode,
+                startedAt: now,
+                deadline: now + 60000,
+                correct: 0,
+                attempts: 0,
+                combo: 0,
+                bonusSeconds: 0,
+                elapsedMs: 0,
+                submitted: false
+            };
+            earState.total = 0;
+            earState.correct = 0;
+            earState.streak = 0;
+            earState.currentQuestion = null;
+            earState.answered = false;
+            earState.absoluteAnswer = [];
+
+            const result = document.getElementById('ear-challenge-result');
+            const status = document.getElementById('ear-challenge-submit-status');
+            const name = document.getElementById('ear-challenge-name');
+            if (result) result.classList.add('hidden');
+            if (status) status.textContent = '';
+            if (name) name.value = '';
+            const submit = document.getElementById('ear-challenge-submit');
+            if (submit) {
+                submit.disabled = false;
+                submit.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            updateEarChallengeAvailability();
+            updateEarChallengeUI(60000);
+            updateEarScoreUI();
+            setupNewEarQuestion();
+            requestAnimationFrame(updateEarChallengeClock);
+        }
+
+        function updateEarChallengeClock() {
+            if (!earChallengeState.active) return;
+            const remaining = earChallengeState.deadline - performance.now();
+            if (remaining <= 0) {
+                finishEarChallenge();
+                return;
+            }
+            updateEarChallengeUI(remaining);
+            requestAnimationFrame(updateEarChallengeClock);
+        }
+
+        function finishEarChallenge() {
+            if (!earChallengeState.active) return;
+            const now = performance.now();
+            earChallengeState.active = false;
+            earChallengeState.elapsedMs = Math.max(0, now - earChallengeState.startedAt);
+            earState.answered = true;
+            updateEarChallengeAvailability();
+            updateEarChallengeUI(0);
+
+            const result = document.getElementById('ear-challenge-result');
+            const score = document.getElementById('ear-challenge-result-score');
+            const elapsed = document.getElementById('ear-challenge-result-time');
+            const bonus = document.getElementById('ear-challenge-result-bonus');
+            if (score) score.textContent = String(earChallengeState.correct);
+            if (elapsed) elapsed.textContent = (earChallengeState.elapsedMs / 1000).toFixed(1);
+            if (bonus) bonus.textContent = String(earChallengeState.bonusSeconds);
+            if (result) result.classList.remove('hidden');
+            const state = document.getElementById('ear-challenge-state');
+            if (state) state.textContent = '終了';
+            const name = document.getElementById('ear-challenge-name');
+            if (name) name.focus();
+        }
+
+        function sanitizeEarChallengeName(rawName) {
+            const name = String(rawName || '').trim();
+            if (!name || Array.from(name).length > 16) return null;
+            if (/[\u0000-\u001F\u007F]/.test(name)) return null;
+            if (/[<>&"'`]/.test(name)) return null;
+            if (/^[=+\-@]/.test(name)) return null;
+            return name;
+        }
+
+        async function submitEarChallengeScore() {
+            if (earChallengeState.active || earChallengeState.submitted) return;
+            const nameInput = document.getElementById('ear-challenge-name');
+            const status = document.getElementById('ear-challenge-submit-status');
+            const name = sanitizeEarChallengeName(nameInput ? nameInput.value : '');
+            if (!name) {
+                if (status) status.textContent = '名前は1〜16文字で、使用できない記号を含めないでください。';
+                if (nameInput) nameInput.focus();
+                return;
+            }
+
+            const payload = {
+                name: name,
+                mode: earChallengeState.mode,
+                score: earChallengeState.correct,
+                correct: earChallengeState.correct,
+                elapsedMs: Math.round(earChallengeState.elapsedMs)
+            };
+            if (status) status.textContent = '送信中...';
+            try {
+                await fetch(EAR_RANKING_ENDPOINT, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                earChallengeState.submitted = true;
+                if (status) status.textContent = 'ランキングに送信しました。';
+                const submit = document.getElementById('ear-challenge-submit');
+                if (submit) {
+                    submit.disabled = true;
+                    submit.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            } catch (error) {
+                if (status) status.textContent = '送信できませんでした。通信状態を確認してください。';
+            }
+        }
 
         function setupNewEarQuestion() {
             const mode = document.getElementById('ear-mode').value;
@@ -1868,6 +2106,10 @@
         }
 
         function checkEarAnswer(selected, correct, buttonEl) {
+            if (earChallengeState.active) {
+                handleEarChallengeAnswer(selected, correct, buttonEl);
+                return;
+            }
             if (earState.answered) return;
             earState.answered = true;
             earState.total++;
@@ -1890,6 +2132,48 @@
             updateEarScoreUI();
         }
 
+        function handleEarChallengeAnswer(selected, correct, buttonEl) {
+            if (!earChallengeState.active) return;
+            if (performance.now() >= earChallengeState.deadline) {
+                finishEarChallenge();
+                return;
+            }
+            if (earState.answered) return;
+
+            earState.answered = true;
+            earState.total++;
+            earChallengeState.attempts++;
+            const feedback = document.getElementById('ear-feedback');
+
+            if (selected === correct) {
+                earState.correct++;
+                earState.streak++;
+                earChallengeState.correct++;
+                earChallengeState.combo++;
+                const reachedCombo = earChallengeState.combo === 5;
+                if (reachedCombo) {
+                    earChallengeState.deadline += 5000;
+                    earChallengeState.bonusSeconds += 5;
+                    earChallengeState.combo = 0;
+                }
+                feedback.textContent = reachedCombo ? '🎉 正解！ +5秒' : '🎉 正解です！';
+                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
+                buttonEl.className = 'p-3 bg-emerald-600 text-white font-bold rounded-xl text-xs text-center shadow-lg';
+            } else {
+                earState.streak = 0;
+                earChallengeState.combo = 0;
+                feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
+                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
+                buttonEl.className = 'p-3 bg-rose-600 text-white font-bold rounded-xl text-xs text-center';
+            }
+
+            updateEarChallengeUI(earChallengeState.deadline - performance.now());
+            updateEarScoreUI();
+            setTimeout(() => {
+                if (earChallengeState.active) setupNewEarQuestion();
+            }, 180);
+        }
+
         function updateEarScoreUI() {
             document.getElementById('ear-score').textContent = `${earState.correct} / ${earState.total}`;
             const pct = earState.total > 0 ? Math.round((earState.correct / earState.total) * 100) : 0;
@@ -1900,6 +2184,7 @@
             renderBeatVisualizers();
             setVisualizerMode('shapes');
             renderChord();
+            updateEarChallengeAvailability();
         };
     </script>
 </body>
