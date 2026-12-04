@@ -607,7 +607,8 @@
                     <!-- Control Side -->
                     <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-4">
                         <h2 class="text-base font-semibold text-sky-400 flex items-center gap-2">
-                            <span>🎧</span> イヤートレーニング
+                            <span>🎧</span>
+                            <span>イヤートレーニング <span id="ear-version-label" class="text-xs font-medium text-slate-400"></span></span>
                         </h2>
 
                         <div>
@@ -1792,7 +1793,8 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.0.0';
+        const EAR_APP_VERSION = 'v1.0.1';
+        const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
         const EAR_ROOT_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
@@ -2399,6 +2401,7 @@
             earState.answered = true;
             earState.total++;
             earChallengeState.attempts++;
+            stopEarQuestionAudio();
             const feedback = document.getElementById('ear-feedback');
 
             if (selected === correct) {
@@ -2428,7 +2431,7 @@
             updateEarScoreUI();
             setTimeout(() => {
                 if (earChallengeState.active) setupNewEarQuestion();
-            }, 180);
+            }, EAR_NEXT_QUESTION_DELAY_MS);
         }
 
         function updateEarScoreUI() {
@@ -2446,6 +2449,8 @@
             updateEarChallengeAvailability();
             const versionLabel = document.getElementById('app-version');
             if (versionLabel) versionLabel.textContent = EAR_APP_VERSION;
+            const earVersionLabel = document.getElementById('ear-version-label');
+            if (earVersionLabel) earVersionLabel.textContent = EAR_APP_VERSION;
             loadEarRankings();
         };
     </script>
