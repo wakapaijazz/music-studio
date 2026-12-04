@@ -219,7 +219,10 @@
                     🎹 ジャズ和音視覚化
                 </button>
                 <button type="button" id="tab-eartrain-btn" role="tab" aria-selected="false" aria-controls="tab-eartrain" onclick="switchTab('eartrain')" class="px-4 py-2 rounded-lg text-slate-300 hover:text-white transition">
-                    🎧 イヤートレーニング
+                    🎧 耳トレ①
+                </button>
+                <button type="button" id="tab-eartrain2-btn" role="tab" aria-selected="false" aria-controls="tab-eartrain2" onclick="switchTab('eartrain2')" class="px-4 py-2 rounded-lg text-slate-300 hover:text-white transition">
+                    🎶 イヤトレ②
                 </button>
             </nav>
         </header>
@@ -729,6 +732,79 @@
                     </div>
                 </div>
             </section>
+
+            <!-- ================= TAB 4: FREE EAR TRAINING ================= -->
+            <section id="tab-eartrain2" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-eartrain2-btn">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-4">
+                        <h2 class="text-base font-semibold text-sky-400 flex items-center gap-2">
+                            <span>🎶</span>
+                            <span>イヤトレ② <span id="ear-version-label-free" class="text-xs font-medium text-slate-400"></span></span>
+                        </h2>
+
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium block mb-1.5" for="ear-free-mode">出題コース</label>
+                            <select id="ear-free-mode" onchange="resetFreeEarCourse()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
+                                <option value="intervals" selected>2音・音程 (Intervals)</option>
+                                <option value="absolute-notes-3">3音・絶対音感</option>
+                                <option value="absolute-notes-4">4音・絶対音感</option>
+                                <option value="absolute-notes-5">5音・絶対音感</option>
+                                <option value="absolute-notes-6">6音・絶対音感</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium block mb-1.5" for="ear-free-instrument">再生音色</label>
+                            <select id="ear-free-instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
+                                <option value="piano" selected>🎹 リアル・グランドピアノ</option>
+                                <option value="strings">🎻 ストリングス・アンサンブル</option>
+                            </select>
+                        </div>
+
+                        <div id="free-ear-audio-status" class="text-[10px] leading-relaxed text-slate-500">問題開始後に音源を読み込みます</div>
+
+                        <div class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-[11px] leading-relaxed text-slate-300">
+                            <div class="font-bold text-sky-300">ルール</div>
+                            <div>・時間制限、問題数制限はありません。</div>
+                            <div>・正解または不正解の判定後、0.5秒空けて次の問題へ進みます。</div>
+                            <div>・絶対音感コースは低い音から順番に入力します。</div>
+                        </div>
+
+                        <button id="free-ear-start" onclick="startFreeEarCourse()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">問題を開始</button>
+
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-center">
+                            <div class="text-xs text-slate-400 font-semibold uppercase">スコア</div>
+                            <div class="text-3xl font-extrabold text-emerald-400" id="free-ear-score">0 / 0</div>
+                            <div class="text-xs text-slate-400" id="free-ear-accuracy">正解率: 0% | 連続正解: 0</div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2 bg-slate-900/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-4 gap-3">
+                                <h3 class="text-sm font-bold text-slate-200">音を聴いて回答</h3>
+                                <span id="free-ear-feedback" class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">問題を開始してください</span>
+                            </div>
+
+                            <div id="free-ear-absolute-answer" class="hidden space-y-4">
+                                <div class="flex justify-between items-center text-xs text-slate-400">
+                                    <span>低い音から入力</span>
+                                    <span id="free-ear-absolute-count">0 / 0</span>
+                                </div>
+                                <div id="free-ear-absolute-sequence" class="min-h-12 rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-center text-lg font-bold tracking-wide text-white">—</div>
+                                <div id="free-ear-absolute-note-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="clearAbsoluteAnswer()" class="flex-1 min-w-24 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition">クリア</button>
+                                    <button type="button" onclick="undoAbsoluteAnswer()" class="flex-1 min-w-24 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition">戻す</button>
+                                    <button type="button" id="free-ear-absolute-submit" onclick="submitAbsoluteAnswer()" class="flex-1 min-w-24 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition">回答</button>
+                                </div>
+                            </div>
+
+                            <div id="free-ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
 
         <!-- Footer -->
@@ -752,7 +828,7 @@
         const EAR_SAMPLE_OUTPUT_VOLUMES = { piano: 94, strings: 88 };
 
         function setEarAudioStatus(message, isError = false) {
-            const status = document.getElementById('ear-audio-status');
+            const status = getEarElement('ear-audio-status');
             if (!status) return;
             status.textContent = message;
             status.className = 'text-[10px] leading-relaxed ' + (isError ? 'text-amber-300' : 'text-slate-500');
@@ -1244,9 +1320,26 @@
             'A#': 10, 'Bb': 10, 'B': 11
         };
 
+        function isFreeEarMode(mode) {
+            return mode === 'intervals' || String(mode || '').startsWith('absolute-notes-');
+        }
+
+        function getEarUiPrefix() {
+            return currentTabId === 'eartrain2' || isFreeEarMode(earState.currentQuestion && earState.currentQuestion.mode) ? 'free-' : '';
+        }
+
+        function getEarElement(id) {
+            return document.getElementById(getEarUiPrefix() + id);
+        }
+
+        let currentTabId = 'metronome';
         function switchTab(tabId) {
-            const tabIds = ['metronome', 'chords', 'eartrain'];
-            if (tabId !== 'eartrain') stopEarQuestionAudio();
+            const tabIds = ['metronome', 'chords', 'eartrain', 'eartrain2'];
+            if (currentTabId !== tabId) {
+                if (currentTabId === 'eartrain' && earChallengeState.active) finishEarChallenge();
+                stopEarQuestionAudio();
+            }
+            currentTabId = tabId;
             tabIds.forEach(id => {
                 const selected = id === tabId;
                 document.getElementById('tab-' + id).classList.toggle('hidden', !selected);
@@ -1260,6 +1353,10 @@
             } else if (tabId === 'eartrain') {
                 updateEarChallengeAvailability();
                 loadEarRankings();
+            } else if (tabId === 'eartrain2') {
+                if (!earState.currentQuestion || !isFreeEarMode(earState.currentQuestion.mode)) {
+                    resetFreeEarCourse();
+                }
             }
         }
         let isMetroRunning = false;
@@ -1806,7 +1903,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.0.1';
+        const EAR_APP_VERSION = 'v1.1.0';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -1953,7 +2050,7 @@
             const submit = document.getElementById('ear-challenge-submit');
             const grid = document.getElementById('ear-options-grid');
             const absolutePanel = document.getElementById('ear-absolute-answer');
-            const feedback = document.getElementById('ear-feedback');
+            const feedback = getEarElement('ear-feedback');
             if (result) result.classList.add('hidden');
             if (status) status.textContent = '';
             if (name) name.value = '';
@@ -2195,14 +2292,54 @@
             }
         }
 
-        function setupNewEarQuestion() {
+        function resetFreeEarCourse() {
             stopEarQuestionAudio();
-            const mode = document.getElementById('ear-mode').value;
+            earState.total = 0;
+            earState.correct = 0;
+            earState.streak = 0;
+            earState.currentQuestion = null;
             earState.answered = false;
             earState.absoluteAnswer = [];
 
-            const feedback = document.getElementById('ear-feedback');
-            feedback.textContent = '?????????????';
+            const grid = getEarElement('ear-options-grid');
+            const absolutePanel = getEarElement('ear-absolute-answer');
+            const feedback = getEarElement('ear-feedback');
+            const start = document.getElementById('free-ear-start');
+            if (grid) grid.innerHTML = '';
+            if (absolutePanel) absolutePanel.classList.add('hidden');
+            if (feedback) {
+                feedback.textContent = '問題を開始してください';
+                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
+            }
+            if (start) start.textContent = '問題を開始';
+            updateEarScoreUI();
+        }
+
+        function startFreeEarCourse() {
+            resetFreeEarCourse();
+            const mode = document.getElementById('ear-free-mode').value;
+            const start = document.getElementById('free-ear-start');
+            if (start) start.textContent = '最初からやり直す';
+            setupNewEarQuestion(mode);
+        }
+
+        function queueNextFreeEarQuestion() {
+            if (currentTabId !== 'eartrain2' || !earState.currentQuestion || !isFreeEarMode(earState.currentQuestion.mode)) return;
+            stopEarQuestionAudio();
+            window.setTimeout(() => {
+                if (currentTabId !== 'eartrain2' || !earState.currentQuestion || !isFreeEarMode(earState.currentQuestion.mode)) return;
+                setupNewEarQuestion(document.getElementById('ear-free-mode').value);
+            }, EAR_NEXT_QUESTION_DELAY_MS);
+        }
+
+        function setupNewEarQuestion(modeOverride = '') {
+            stopEarQuestionAudio();
+            const mode = modeOverride || document.getElementById('ear-mode').value;
+            earState.answered = false;
+            earState.absoluteAnswer = [];
+
+            const feedback = getEarElement('ear-feedback');
+            feedback.textContent = isFreeEarMode(mode) ? '音を聴いて回答してください' : 'スタートすると音が鳴ります';
             feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
 
             const rootMidi = 53 + Math.floor(Math.random() * 12);
@@ -2244,8 +2381,8 @@
         }
 
         function renderEarOptions(options, correctAnswerName) {
-            const grid = document.getElementById('ear-options-grid');
-            const absolutePanel = document.getElementById('ear-absolute-answer');
+            const grid = getEarElement('ear-options-grid');
+            const absolutePanel = getEarElement('ear-absolute-answer');
             grid.classList.remove('hidden');
             absolutePanel.classList.add('hidden');
             grid.innerHTML = '';
@@ -2261,9 +2398,9 @@
         }
 
         function renderAbsoluteNoteGame() {
-            const grid = document.getElementById('ear-options-grid');
-            const panel = document.getElementById('ear-absolute-answer');
-            const noteGrid = document.getElementById('ear-absolute-note-grid');
+            const grid = getEarElement('ear-options-grid');
+            const panel = getEarElement('ear-absolute-answer');
+            const noteGrid = getEarElement('ear-absolute-note-grid');
             grid.classList.add('hidden');
             panel.classList.remove('hidden');
             noteGrid.innerHTML = '';
@@ -2283,18 +2420,19 @@
             const question = earState.currentQuestion;
             if (!question || !question.mode.startsWith('absolute-notes-')) return;
             const answer = earState.absoluteAnswer;
-            const count = document.getElementById('ear-absolute-count');
-            const sequence = document.getElementById('ear-absolute-sequence');
+            const count = getEarElement('ear-absolute-count');
+            const sequence = getEarElement('ear-absolute-sequence');
             count.textContent = answer.length + ' / ' + question.names.length;
             sequence.textContent = answer.length ? answer.join(EAR_SEQUENCE_SEPARATOR) : String.fromCharCode(0x2014);
 
-            document.querySelectorAll('#ear-absolute-note-grid button').forEach(button => {
+            const noteGrid = getEarElement('ear-absolute-note-grid');
+            noteGrid.querySelectorAll('button').forEach(button => {
                 const used = answer.includes(button.textContent);
                 button.disabled = used || earState.answered;
                 button.classList.toggle('opacity-40', button.disabled);
                 button.classList.toggle('cursor-not-allowed', button.disabled);
             });
-            const submit = document.getElementById('ear-absolute-submit');
+            const submit = getEarElement('ear-absolute-submit');
             submit.disabled = earState.answered || answer.length !== question.names.length;
             submit.classList.toggle('opacity-40', submit.disabled);
             submit.classList.toggle('cursor-not-allowed', submit.disabled);
@@ -2328,7 +2466,7 @@
             earState.answered = true;
             earState.total++;
             const isCorrect = earState.absoluteAnswer.every((name, index) => name === question.names[index]);
-            const feedback = document.getElementById('ear-feedback');
+            const feedback = getEarElement('ear-feedback');
             const correctAnswer = question.names.join(EAR_SEQUENCE_SEPARATOR);
             if (isCorrect) {
                 earState.correct++;
@@ -2342,6 +2480,7 @@
             }
             updateAbsoluteAnswerUI();
             updateEarScoreUI();
+            queueNextFreeEarQuestion();
         }
 
         async function playEarQuestion() {
@@ -2350,7 +2489,8 @@
             stopEarQuestionAudio();
             const playbackToken = earPlaybackToken;
             const notes = earState.currentQuestion.notes.slice();
-            const inst = document.getElementById('ear-instrument').value;
+            const instrumentId = isFreeEarMode(earState.currentQuestion.mode) ? 'ear-free-instrument' : 'ear-instrument';
+            const inst = document.getElementById(instrumentId).value;
             setEarAudioStatus(inst === 'strings' ? 'Loading string samples...' : 'Loading piano samples...');
             const sampled = await loadSampledInstrument(ctx, inst);
             if (sampled) {
@@ -2386,7 +2526,7 @@
             earState.answered = true;
             earState.total++;
 
-            const feedback = document.getElementById('ear-feedback');
+            const feedback = getEarElement('ear-feedback');
 
             if (selected === correct) {
                 earState.correct++;
@@ -2402,6 +2542,7 @@
             }
 
             updateEarScoreUI();
+            queueNextFreeEarQuestion();
         }
 
         function handleEarChallengeAnswer(selected, correct, buttonEl) {
@@ -2416,7 +2557,7 @@
             earState.total++;
             earChallengeState.attempts++;
             stopEarQuestionAudio();
-            const feedback = document.getElementById('ear-feedback');
+            const feedback = getEarElement('ear-feedback');
 
             if (selected === correct) {
                 earState.correct++;
@@ -2449,8 +2590,8 @@
         }
 
         function updateEarScoreUI() {
-            const score = document.getElementById('ear-score');
-            const accuracy = document.getElementById('ear-accuracy');
+            const score = getEarElement('ear-score');
+            const accuracy = getEarElement('ear-accuracy');
             const pct = earState.total > 0 ? Math.round((earState.correct / earState.total) * 100) : 0;
             if (score) score.textContent = `${earState.correct} / ${earState.total}`;
             if (accuracy) accuracy.textContent = `正解率: ${pct}% | 連続正解: ${earState.streak}`;
@@ -2465,6 +2606,8 @@
             if (versionLabel) versionLabel.textContent = EAR_APP_VERSION;
             const earVersionLabel = document.getElementById('ear-version-label');
             if (earVersionLabel) earVersionLabel.textContent = EAR_APP_VERSION;
+            const freeEarVersionLabel = document.getElementById('ear-version-label-free');
+            if (freeEarVersionLabel) freeEarVersionLabel.textContent = EAR_APP_VERSION;
             loadEarRankings();
         };
     </script>
