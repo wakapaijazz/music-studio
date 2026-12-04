@@ -628,6 +628,8 @@
                             <select id="ear-instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
                                 <option value="piano" selected>🎹 リアル・グランドピアノ (Acoustic Piano)</option>
                                 <option value="strings">🎻 ストリングス・アンサンブル (String Ensemble)</option>
+                                <option value="electric-piano">🎹 エレピ (Rhodes系)</option>
+                                <option value="flute">🎼 フルート</option>
                             </select>
                         </div>
                         <div id="ear-audio-status" class="text-[10px] leading-relaxed text-slate-500">Sample sounds load on first playback</div>
@@ -759,6 +761,8 @@
                             <select id="ear-free-instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
                                 <option value="piano" selected>🎹 リアル・グランドピアノ</option>
                                 <option value="strings">🎻 ストリングス・アンサンブル</option>
+                                <option value="electric-piano">🎹 エレピ (Rhodes系)</option>
+                                <option value="flute">🎼 フルート</option>
                             </select>
                         </div>
 
@@ -825,9 +829,15 @@
         let earActiveNoteStops = [];
         let reverbGraph = null;
         let sampledModulePromise = null;
-        const sampledInstruments = { piano: null, strings: null };
-        const sampledInstrumentPromises = { piano: null, strings: null };
-        const EAR_SAMPLE_OUTPUT_VOLUMES = { piano: 94, strings: 88 };
+        const sampledInstruments = { piano: null, strings: null, 'electric-piano': null, flute: null };
+        const sampledInstrumentPromises = { piano: null, strings: null, 'electric-piano': null, flute: null };
+        const EAR_SAMPLE_OUTPUT_VOLUMES = { piano: 94, strings: 88, 'electric-piano': 90, flute: 92 };
+        const EAR_SAMPLE_LABELS = {
+            piano: 'piano',
+            strings: 'string ensemble',
+            'electric-piano': 'electric piano',
+            flute: 'flute'
+        };
 
         function setEarAudioStatus(message, isError = false) {
             const status = getEarElement('ear-audio-status');
@@ -843,9 +853,16 @@
             sampledModulePromise ||= import('https://unpkg.com/smplr@0.24.0/dist/index.mjs');
             sampledInstrumentPromises[instrumentName] = sampledModulePromise.then(async ({ SplendidGrandPiano, Soundfont }) => {
                 const destination = getEarAudioBus(ctx);
-                const instrument = instrumentName === 'strings'
-                    ? Soundfont(ctx, { instrument: 'string_ensemble_1', kit: 'MusyngKite', destination, volume: 88 })
-                    : SplendidGrandPiano(ctx, { destination, volume: 94, decayTime: 1.2 });
+                let instrument;
+                if (instrumentName === 'strings') {
+                    instrument = Soundfont(ctx, { instrument: 'string_ensemble_1', kit: 'MusyngKite', destination, volume: EAR_SAMPLE_OUTPUT_VOLUMES.strings });
+                } else if (instrumentName === 'electric-piano') {
+                    instrument = Soundfont(ctx, { instrument: 'electric_piano_1', kit: 'MusyngKite', destination, volume: EAR_SAMPLE_OUTPUT_VOLUMES['electric-piano'] });
+                } else if (instrumentName === 'flute') {
+                    instrument = Soundfont(ctx, { instrument: 'flute', kit: 'MusyngKite', destination, volume: EAR_SAMPLE_OUTPUT_VOLUMES.flute });
+                } else {
+                    instrument = SplendidGrandPiano(ctx, { destination, volume: EAR_SAMPLE_OUTPUT_VOLUMES.piano, decayTime: 1.2 });
+                }
                 await instrument.ready;
                 sampledInstruments[instrumentName] = instrument;
                 return instrument;
@@ -1905,7 +1922,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.0';
+        const EAR_APP_VERSION = 'v1.1.1';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2548,10 +2565,11 @@
             const notes = earState.currentQuestion.notes.slice();
             const instrumentId = isFreeEarMode(earState.currentQuestion.mode) ? 'ear-free-instrument' : 'ear-instrument';
             const inst = document.getElementById(instrumentId).value;
-            setEarAudioStatus(inst === 'strings' ? 'Loading string samples...' : 'Loading piano samples...');
+            const sampleLabel = EAR_SAMPLE_LABELS[inst] || 'instrument';
+            setEarAudioStatus('Loading ' + sampleLabel + ' samples...');
             const sampled = await loadSampledInstrument(ctx, inst);
             if (sampled) {
-                setEarAudioStatus(inst === 'strings' ? 'Using sampled strings' : 'Using sampled piano');
+                setEarAudioStatus('Using sampled ' + sampleLabel);
             } else {
                 setEarAudioStatus('Sample loading failed; using synth fallback.', true);
             }
