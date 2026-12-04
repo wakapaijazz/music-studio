@@ -749,6 +749,7 @@
         let sampledModulePromise = null;
         const sampledInstruments = { piano: null, strings: null };
         const sampledInstrumentPromises = { piano: null, strings: null };
+        const EAR_SAMPLE_OUTPUT_VOLUMES = { piano: 94, strings: 88 };
 
         function setEarAudioStatus(message, isError = false) {
             const status = document.getElementById('ear-audio-status');
@@ -823,12 +824,23 @@
             stops.forEach(stop => {
                 try { stop(); } catch (error) { /* A note may already have ended. */ }
             });
-            Object.values(sampledInstruments).forEach(instrument => {
+            Object.entries(sampledInstruments).forEach(([instrumentName, instrument]) => {
                 if (!instrument || typeof instrument.stop !== 'function') return;
                 try { instrument.stop({ time: 0 }); } catch (error) { /* The sampler may already be idle. */ }
+                try { instrument.output.volume = 0; } catch (error) { /* The sampler output may not be ready. */ }
             });
             resetEarReverb();
             muteEarAudio();
+        }
+
+        function setSampledInstrumentMuted(instrumentName, muted) {
+            const instrument = sampledInstruments[instrumentName];
+            if (!instrument || !instrument.output) return;
+            try {
+                instrument.output.volume = muted ? 0 : EAR_SAMPLE_OUTPUT_VOLUMES[instrumentName];
+            } catch (error) {
+                /* The sampler output may be unavailable while loading. */
+            }
         }
 
         function getAudioContext() {
@@ -1201,6 +1213,7 @@
                     note: midi,
                     time: Math.max(time, getAudioContext().currentTime + 0.01),
                     duration,
+                    ampRelease: 0,
                     velocity: Math.round(Math.min(1, volume / 0.3) * 100)
                 });
                 stop = () => {
@@ -2347,6 +2360,7 @@
             }
 
             if (playbackToken !== earPlaybackToken || !earState.currentQuestion) return;
+            if (sampled) setSampledInstrumentMuted(inst, false);
             restoreEarAudio();
             const now = ctx.currentTime + 0.04;
             if (earState.currentQuestion.mode === 'intervals') {
