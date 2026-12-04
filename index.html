@@ -669,7 +669,6 @@
                                 <div>・時間切れで終了し、正解問題数を競います。</div>
                             </div>
                             <button id="ear-challenge-start" onclick="startEarChallenge()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">チャレンジ開始</button>
-                            <button id="ear-replay-btn" type="button" onclick="replayEarQuestion()" disabled class="hidden md:block w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg transition opacity-50 cursor-not-allowed">🔁 もう1回再生する</button>
                             <div id="ear-challenge-result" class="hidden border-t border-slate-800 pt-3 space-y-2">
                                 <div class="text-sm font-bold text-white">チャレンジ終了</div>
                                 <div class="text-xs text-slate-300">正解問題数: <span id="ear-challenge-result-score" class="font-bold text-emerald-300">0</span>問</div>
@@ -705,14 +704,10 @@
                                             <div id="ear-mobile-combo" class="whitespace-nowrap text-base font-extrabold text-sky-300">0 / 5</div>
                                         </div>
                                     </div>
-                                    <button id="ear-mobile-replay-btn" type="button" onclick="replayEarQuestion()" disabled aria-label="もう1回再生する" title="もう1回再生する" class="flex w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border border-slate-700 bg-slate-800 px-0.5 py-1 text-[10px] font-semibold leading-tight text-slate-200 transition opacity-50 cursor-not-allowed">
-                                        <span aria-hidden="true" class="text-sm leading-none">🔁</span>
-                                        <span>もう1回</span>
-                                    </button>
                                 </div>
                             </div>
-                            <div class="flex justify-between items-center mb-4">
-                                <h3 class="text-sm font-bold text-slate-200">チャレンジ開始後に回答を選択</h3>
+                            <div id="ear-feedback-row" class="flex justify-between items-center mb-4">
+                                <h3 id="ear-answer-heading" class="text-sm font-bold text-slate-200">チャレンジ開始後に回答を選択</h3>
                                 <span id="ear-feedback" class="text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">スタートすると音が鳴ります</span>
                             </div>
 
@@ -734,6 +729,7 @@
                             <div id="ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-[9px]">
                                 <!-- Dynamically filled options -->
                             </div>
+                            <button id="ear-replay-btn" type="button" onclick="replayEarQuestion()" disabled class="hidden mt-3 min-h-11 w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 font-semibold rounded-lg transition opacity-50 cursor-not-allowed sm:w-auto sm:min-w-48">🔁 もう1回再生する</button>
                         </div>
                     </div>
                 </div>
@@ -1997,7 +1993,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.8';
+        const EAR_APP_VERSION = 'v1.1.9';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2127,6 +2123,10 @@
             const available = isEarChallengeMode(mode);
             panel.classList.toggle('hidden', !available);
             if (mobileHud) mobileHud.classList.toggle('hidden', !available || !earChallengeState.active);
+            if (!earChallengeState.active) {
+                document.getElementById('ear-feedback-row')?.classList.remove('hidden');
+                document.getElementById('ear-answer-heading')?.classList.remove('hidden');
+            }
             if (modeLabel) modeLabel.textContent = getEarChallengeModeLabel(mode);
             if (start) {
                 start.disabled = earChallengeState.active;
@@ -2142,14 +2142,14 @@
         }
 
         function updateEarReplayAvailability() {
-            const buttons = [getEarElement('ear-replay-btn'), document.getElementById('ear-mobile-replay-btn')].filter(Boolean);
-            if (buttons.length === 0) return;
-            const canReplay = !!earState.currentQuestion && !earState.answered && (earChallengeState.active || currentTabId === 'eartrain2');
-            buttons.forEach(button => {
-                button.disabled = !canReplay;
-                button.classList.toggle('opacity-50', !canReplay);
-                button.classList.toggle('cursor-not-allowed', !canReplay);
-            });
+            const button = getEarElement('ear-replay-btn');
+            if (!button) return;
+            const shouldShow = !!earState.currentQuestion && (earChallengeState.active || currentTabId === 'eartrain2');
+            const canReplay = shouldShow && !earState.answered;
+            button.classList.toggle('hidden', !shouldShow);
+            button.disabled = !canReplay;
+            button.classList.toggle('opacity-50', !canReplay);
+            button.classList.toggle('cursor-not-allowed', !canReplay);
         }
 
         function replayEarQuestion() {
@@ -2308,6 +2308,8 @@
             if (state) state.textContent = '終了';
             const name = document.getElementById('ear-challenge-name');
             if (name && hasScore) name.focus();
+            document.getElementById('ear-feedback-row')?.classList.add('hidden');
+            document.getElementById('ear-answer-heading')?.classList.add('hidden');
         }
 
         function sanitizeEarChallengeName(rawName) {
@@ -2576,7 +2578,10 @@
             earState.absoluteAnswer = [];
 
             const feedback = getEarElement('ear-feedback');
-            feedback.textContent = isFreeEarMode(mode) ? '音を聴いて回答してください' : 'スタートすると音が鳴ります';
+            const activeChallengeQuestion = earChallengeState.active && !isFreeEarMode(mode);
+            document.getElementById('ear-feedback-row')?.classList.toggle('hidden', activeChallengeQuestion);
+            document.getElementById('ear-answer-heading')?.classList.toggle('hidden', activeChallengeQuestion);
+            feedback.textContent = isFreeEarMode(mode) ? '音を聴いて回答してください' : activeChallengeQuestion ? '' : 'スタートすると音が鳴ります';
             feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
 
             const rootMidi = 53 + Math.floor(Math.random() * 12);
@@ -2824,6 +2829,7 @@
             earChallengeState.attempts++;
             stopEarQuestionAudio();
             const feedback = getEarElement('ear-feedback');
+            document.getElementById('ear-feedback-row')?.classList.remove('hidden');
 
             if (selected === correct) {
                 earState.correct++;
