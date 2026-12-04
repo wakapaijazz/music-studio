@@ -674,11 +674,14 @@
                                 <div class="text-sm font-bold text-white">チャレンジ終了</div>
                                 <div class="text-xs text-slate-300">正解問題数: <span id="ear-challenge-result-score" class="font-bold text-emerald-300">0</span>問</div>
                                 <div class="text-xs text-slate-400">経過時間: <span id="ear-challenge-result-time">0.0</span>秒 / ボーナス: <span id="ear-challenge-result-bonus">0</span>秒</div>
-                                <label class="block text-xs text-slate-400" for="ear-challenge-name">ランキング名</label>
-                                <input id="ear-challenge-name" maxlength="16" autocomplete="nickname" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white" placeholder="名前（1〜16文字）">
-                                <div class="text-[10px] leading-relaxed text-slate-500">名前は1〜16文字。改行・HTML記号・先頭の = + - @ は使用できません。</div>
-                                <button id="ear-challenge-submit" onclick="submitEarChallengeScore()" class="w-full py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg transition">ランキングに送信</button>
-                                <div id="ear-challenge-submit-status" class="text-[10px] text-slate-500"></div>
+                                <div id="ear-challenge-zero-score" class="hidden text-xs text-slate-400">0問のため、ランキングには送信できません。</div>
+                                <div id="ear-challenge-submit-area" class="space-y-2">
+                                    <label class="block text-xs text-slate-400" for="ear-challenge-name">ランキング名</label>
+                                    <input id="ear-challenge-name" maxlength="16" autocomplete="nickname" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white" placeholder="名前（1〜16文字）">
+                                    <div class="text-[10px] leading-relaxed text-slate-500">名前は1〜16文字。改行・HTML記号・先頭の = + - @ は使用できません。</div>
+                                    <button id="ear-challenge-submit" onclick="submitEarChallengeScore()" class="w-full py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg transition">ランキングに送信</button>
+                                    <div id="ear-challenge-submit-status" class="text-[10px] text-slate-500"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -722,7 +725,7 @@
                                 </div>
                             </div>
 
-                            <div id="ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div id="ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 <!-- Dynamically filled options -->
                             </div>
                         </div>
@@ -1988,7 +1991,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.5';
+        const EAR_APP_VERSION = 'v1.1.6';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2240,6 +2243,10 @@
             const status = document.getElementById('ear-challenge-submit-status');
             const name = document.getElementById('ear-challenge-name');
             if (result) result.classList.add('hidden');
+            const submitArea = document.getElementById('ear-challenge-submit-area');
+            const zeroScore = document.getElementById('ear-challenge-zero-score');
+            if (submitArea) submitArea.classList.remove('hidden');
+            if (zeroScore) zeroScore.classList.add('hidden');
             if (status) status.textContent = '';
             if (name) name.value = '';
             const submit = document.getElementById('ear-challenge-submit');
@@ -2284,10 +2291,15 @@
             if (elapsed) elapsed.textContent = (earChallengeState.elapsedMs / 1000).toFixed(1);
             if (bonus) bonus.textContent = String(earChallengeState.bonusSeconds);
             if (result) result.classList.remove('hidden');
+            const submitArea = document.getElementById('ear-challenge-submit-area');
+            const zeroScore = document.getElementById('ear-challenge-zero-score');
+            const hasScore = earChallengeState.correct > 0;
+            if (submitArea) submitArea.classList.toggle('hidden', !hasScore);
+            if (zeroScore) zeroScore.classList.toggle('hidden', hasScore);
             const state = document.getElementById('ear-challenge-state');
             if (state) state.textContent = '終了';
             const name = document.getElementById('ear-challenge-name');
-            if (name) name.focus();
+            if (name && hasScore) name.focus();
         }
 
         function sanitizeEarChallengeName(rawName) {
@@ -2301,8 +2313,12 @@
 
         async function submitEarChallengeScore() {
             if (earChallengeState.active || earChallengeState.submitted) return;
-            const nameInput = document.getElementById('ear-challenge-name');
             const status = document.getElementById('ear-challenge-submit-status');
+            if (!Number.isFinite(earChallengeState.correct) || earChallengeState.correct < 1) {
+                if (status) status.textContent = '0問の場合はランキングに送信できません。';
+                return;
+            }
+            const nameInput = document.getElementById('ear-challenge-name');
             const name = sanitizeEarChallengeName(nameInput ? nameInput.value : '');
             if (!name) {
                 if (status) status.textContent = '名前は1〜16文字で、使用できない記号を含めないでください。';
@@ -2447,7 +2463,10 @@
                     if (!list) return;
                     list.innerHTML = '';
                     const modeEntries = rankingEntries
-                        .filter(entry => entry && entry.mode === mode && Number.isFinite(getEarRankingScore(entry)) && isEarRankingEntryInPeriod(entry, period, now))
+                        .filter(entry => {
+                            const score = getEarRankingScore(entry);
+                            return entry && entry.mode === mode && Number.isFinite(score) && score > 0 && isEarRankingEntryInPeriod(entry, period, now);
+                        })
                         .sort((a, b) => getEarRankingScore(b) - getEarRankingScore(a) || Number(a.elapsedMs || 0) - Number(b.elapsedMs || 0))
                         .slice(0, 10);
                     if (modeEntries.length === 0) {
@@ -2605,7 +2624,7 @@
             const addOption = optName => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'p-3 bg-slate-950 hover:bg-slate-800 active:scale-95 border border-slate-800 rounded-xl font-semibold text-[13px] leading-snug break-words text-slate-200 transition text-center';
+                btn.className = 'px-2 py-1.5 bg-slate-950 hover:bg-slate-800 active:scale-95 border border-slate-800 rounded-lg font-semibold text-sm leading-tight break-words text-slate-200 transition text-center';
                 btn.textContent = optName;
                 btn.onclick = () => checkEarAnswer(optName, correctAnswerName, btn);
                 grid.appendChild(btn);
@@ -2771,12 +2790,12 @@
                 earState.streak++;
                 feedback.textContent = '🎉 正解です！';
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
-                buttonEl.className = 'p-3 bg-emerald-600 text-white font-bold rounded-xl text-xs text-center shadow-lg';
+                buttonEl.className = 'px-2 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-sm leading-tight text-center shadow-lg';
             } else {
                 earState.streak = 0;
                 feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
-                buttonEl.className = 'p-3 bg-rose-600 text-white font-bold rounded-xl text-xs text-center';
+                buttonEl.className = 'px-2 py-1.5 bg-rose-600 text-white font-bold rounded-lg text-sm leading-tight text-center';
             }
 
             updateEarScoreUI();
@@ -2812,13 +2831,13 @@
                 }
                 feedback.textContent = reachedCombo ? '🎉 正解！ +3秒' : '🎉 正解です！';
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
-                buttonEl.className = 'p-3 bg-emerald-600 text-white font-bold rounded-xl text-xs text-center shadow-lg';
+                buttonEl.className = 'px-2 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-sm leading-tight text-center shadow-lg';
             } else {
                 earState.streak = 0;
                 earChallengeState.combo = 0;
                 feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
-                buttonEl.className = 'p-3 bg-rose-600 text-white font-bold rounded-xl text-xs text-center';
+                buttonEl.className = 'px-2 py-1.5 bg-rose-600 text-white font-bold rounded-lg text-sm leading-tight text-center';
             }
 
             updateEarChallengeUI(earChallengeState.deadline - performance.now());
