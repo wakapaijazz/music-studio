@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music Studio Pro - Artist & Producer Toolkit</title>
+    <title>Wakapai Music Studio</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -205,13 +205,12 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold tracking-tight text-white">Music Studio Pro</h1>
-                    <p class="text-xs text-slate-400">ピアニスト・作曲家・プロデューサー向け 統合Webツール</p>
+                    <h1 class="text-xl font-bold tracking-tight text-white">Wakapai Music Studio</h1>
                 </div>
             </div>
 
             <!-- Tab Buttons -->
-            <nav class="flex space-x-1 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 text-sm" role="tablist" aria-label="Music Studio Pro tools">
+            <nav class="flex space-x-1 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800 text-sm" role="tablist" aria-label="Wakapai Music Studio tools">
                 <button type="button" id="tab-metronome-btn" role="tab" aria-selected="true" aria-controls="tab-metronome" onclick="switchTab('metronome')" class="px-4 py-2 rounded-lg text-slate-300 hover:text-white transition tab-active">
                     ⏱️ ＆変拍子
                 </button>
@@ -648,7 +647,7 @@
                                 </div>
                                 <div id="ear-challenge-state" class="text-[10px] text-slate-400">待機中</div>
                             </div>
-                            <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="hidden md:grid grid-cols-3 gap-2 text-center">
                                 <div class="bg-slate-900 rounded-lg p-2">
                                     <div class="text-[10px] text-slate-500">残り時間</div>
                                     <div id="ear-challenge-time" class="text-xl font-extrabold text-amber-300">60.0秒</div>
@@ -687,9 +686,25 @@
                     <!-- Answers Grid Side -->
                     <div class="md:col-span-2 bg-slate-900/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
                         <div>
+                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-4 rounded-xl border border-sky-900/80 bg-slate-950/95 p-3 shadow-xl backdrop-blur">
+                                <div class="grid grid-cols-3 gap-2 text-center">
+                                    <div>
+                                        <div class="text-[10px] text-slate-500">残り時間</div>
+                                        <div id="ear-mobile-time" class="text-lg font-extrabold text-amber-300">60.0秒</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] text-slate-500">正解</div>
+                                        <div id="ear-mobile-correct" class="text-lg font-extrabold text-emerald-300">0</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] text-slate-500">コンボ</div>
+                                        <div id="ear-mobile-combo" class="text-lg font-extrabold text-sky-300">0 / 5</div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="flex justify-between items-center mb-4">
                                 <h3 class="text-sm font-bold text-slate-200">チャレンジ開始後に回答を選択</h3>
-                                <span id="ear-feedback" class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">スタートすると音が鳴ります</span>
+                                <span id="ear-feedback" class="text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">スタートすると音が鳴ります</span>
                             </div>
 
                             <!-- Multiple Choice Buttons -->
@@ -715,22 +730,44 @@
                 </div>
                 <div id="ear-ranking-panel" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <div class="text-xs text-slate-300 font-bold uppercase">現在のランキング</div>
+                        <div class="text-xs text-slate-300 font-bold uppercase">耳トレ① ランキング</div>
                         <button type="button" onclick="loadEarRankings()" class="text-xs text-sky-300 hover:text-white transition" title="ランキングを更新">更新</button>
                     </div>
                     <div id="ear-ranking-status" class="text-[10px] text-slate-500">読み込み中...</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
-                            <ol id="ear-ranking-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                        <div class="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
+                            <div class="text-sm font-bold text-white mb-3">今週のランキング</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
+                                    <ol id="ear-ranking-week-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
+                                    <ol id="ear-ranking-week-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
+                                    <ol id="ear-ranking-week-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
-                            <ol id="ear-ranking-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
-                        </div>
-                        <div>
-                            <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
-                            <ol id="ear-ranking-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                        <div class="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
+                            <div class="text-sm font-bold text-white mb-3">今月のランキング</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
+                                    <ol id="ear-ranking-month-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
+                                    <ol id="ear-ranking-month-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
+                                    <ol id="ear-ranking-month-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -789,7 +826,7 @@
                         <div>
                             <div class="flex justify-between items-center mb-4 gap-3">
                                 <h3 class="text-sm font-bold text-slate-200">音を聴いて回答</h3>
-                                <span id="free-ear-feedback" class="text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">問題を開始してください</span>
+                                <span id="free-ear-feedback" class="text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">問題を開始してください</span>
                             </div>
 
                             <div id="free-ear-absolute-answer" class="hidden space-y-4">
@@ -815,7 +852,7 @@
 
         <!-- Footer -->
         <footer class="mt-8 pt-4 border-t border-slate-800/80 text-center text-xs text-slate-500">
-            Music Studio Pro Tools &bull; Powered by Web Audio API Dynamic Synthesis
+            Wakapai Music Studio Tools &bull; Powered by Web Audio API Dynamic Synthesis
             <span class="ml-2" id="app-version"></span>
         </footer>
     </div>
@@ -1922,7 +1959,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.1';
+        const EAR_APP_VERSION = 'v1.1.2';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2046,10 +2083,12 @@
             const start = document.getElementById('ear-challenge-start');
             const skip = document.getElementById('ear-skip-btn');
             const modeLabel = document.getElementById('ear-challenge-mode-label');
+            const mobileHud = document.getElementById('ear-mobile-hud');
             if (!panel) return;
 
             const available = isEarChallengeMode(mode);
             panel.classList.toggle('hidden', !available);
+            if (mobileHud) mobileHud.classList.toggle('hidden', !available || !earChallengeState.active);
             if (modeLabel) modeLabel.textContent = getEarChallengeModeLabel(mode);
             if (start) {
                 start.disabled = earChallengeState.active;
@@ -2100,7 +2139,7 @@
             if (absolutePanel) absolutePanel.classList.add('hidden');
             if (feedback) {
                 feedback.textContent = 'スタートすると音が鳴ります';
-                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
+                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
             }
             if (submit) {
                 submit.disabled = false;
@@ -2116,9 +2155,18 @@
             const correct = document.getElementById('ear-challenge-correct');
             const combo = document.getElementById('ear-challenge-combo');
             const state = document.getElementById('ear-challenge-state');
-            if (time) time.textContent = (remaining / 1000).toFixed(1) + '秒';
-            if (correct) correct.textContent = String(earChallengeState.correct);
-            if (combo) combo.textContent = earChallengeState.combo + ' / 5';
+            const mobileTime = document.getElementById('ear-mobile-time');
+            const mobileCorrect = document.getElementById('ear-mobile-correct');
+            const mobileCombo = document.getElementById('ear-mobile-combo');
+            const timeText = (remaining / 1000).toFixed(1) + '秒';
+            const correctText = String(earChallengeState.correct);
+            const comboText = earChallengeState.combo + ' / 5';
+            if (time) time.textContent = timeText;
+            if (correct) correct.textContent = correctText;
+            if (combo) combo.textContent = comboText;
+            if (mobileTime) mobileTime.textContent = timeText;
+            if (mobileCorrect) mobileCorrect.textContent = correctText;
+            if (mobileCombo) mobileCombo.textContent = comboText;
             if (state) state.textContent = earChallengeState.active ? 'プレイ中' : (earChallengeState.elapsedMs ? '終了' : '待機中');
         }
 
@@ -2267,57 +2315,94 @@
         function formatEarRankingDate(createdAt) {
             const date = new Date(createdAt);
             if (Number.isNaN(date.getTime())) return '-';
-            const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
-            return `${year}/${month}/${day}`;
+            return `${month}/${day}`;
+        }
+
+        function getEarRankingScore(entry) {
+            const correctValue = entry && entry.correct;
+            const correct = Number(correctValue);
+            if (correctValue !== '' && correctValue !== null && correctValue !== undefined && Number.isFinite(correct)) return correct;
+            const scoreValue = entry && entry.score;
+            const score = Number(scoreValue);
+            if (scoreValue === '' || scoreValue === null || scoreValue === undefined) return NaN;
+            return Number.isFinite(score) ? score : NaN;
+        }
+
+        function getEarRankingPeriodStart(period, now = new Date()) {
+            const start = new Date(now);
+            start.setHours(0, 0, 0, 0);
+            if (period === 'month') {
+                start.setDate(1);
+                return start;
+            }
+
+            // Rankings use Monday as the first day of the week.
+            const daysSinceMonday = (start.getDay() + 6) % 7;
+            start.setDate(start.getDate() - daysSinceMonday);
+            return start;
+        }
+
+        function isEarRankingEntryInPeriod(entry, period, now = new Date()) {
+            const date = new Date(entry && entry.createdAt);
+            if (Number.isNaN(date.getTime())) return false;
+            return date >= getEarRankingPeriodStart(period, now) && date <= now;
         }
 
         function renderEarRankings(entries) {
             const groups = {
-                'chords-easy': document.getElementById('ear-ranking-easy'),
-                'chords-medium': document.getElementById('ear-ranking-medium'),
-                'chords-hard': document.getElementById('ear-ranking-hard')
-            };
-            Object.values(groups).forEach(list => {
-                if (list) list.innerHTML = '';
-            });
-
-            Object.entries(groups).forEach(([mode, list]) => {
-                if (!list) return;
-                const modeEntries = (Array.isArray(entries) ? entries : [])
-                    .filter(entry => entry && entry.mode === mode && Number.isFinite(Number(entry.score)))
-                    .sort((a, b) => Number(b.score) - Number(a.score) || Number(a.elapsedMs || 0) - Number(b.elapsedMs || 0))
-                    .slice(0, 5);
-                if (modeEntries.length === 0) {
-                    const empty = document.createElement('li');
-                    empty.className = 'text-slate-600';
-                    empty.textContent = 'まだありません';
-                    list.appendChild(empty);
-                    return;
+                week: {
+                    'chords-easy': document.getElementById('ear-ranking-week-easy'),
+                    'chords-medium': document.getElementById('ear-ranking-week-medium'),
+                    'chords-hard': document.getElementById('ear-ranking-week-hard')
+                },
+                month: {
+                    'chords-easy': document.getElementById('ear-ranking-month-easy'),
+                    'chords-medium': document.getElementById('ear-ranking-month-medium'),
+                    'chords-hard': document.getElementById('ear-ranking-month-hard')
                 }
+            };
+            const rankingEntries = Array.isArray(entries) ? entries : [];
+            const now = new Date();
 
-                modeEntries.forEach((entry, index) => {
-                    const item = document.createElement('li');
-                    item.className = 'grid grid-cols-[1.25rem,minmax(0,1fr)] gap-1.5 items-start';
-                    const rank = document.createElement('span');
-                    rank.className = 'w-3 text-slate-500';
-                    rank.textContent = String(index + 1);
-                    const body = document.createElement('div');
-                    body.className = 'min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5';
-                    const name = document.createElement('span');
-                    name.className = 'max-w-full break-words text-white';
-                    name.textContent = String(entry.name || '名無し');
-                    const score = document.createElement('span');
-                    score.className = 'shrink-0 font-bold text-emerald-300';
-                    const correct = Number.isFinite(Number(entry.correct)) ? Number(entry.correct) : Number(entry.score);
-                    score.textContent = String(correct) + '問';
-                    const date = document.createElement('span');
-                    date.className = 'shrink-0 text-slate-500';
-                    date.textContent = formatEarRankingDate(entry.createdAt);
-                    body.append(name, score, date);
-                    item.append(rank, body);
-                    list.appendChild(item);
+            Object.entries(groups).forEach(([period, modes]) => {
+                Object.entries(modes).forEach(([mode, list]) => {
+                    if (!list) return;
+                    list.innerHTML = '';
+                    const modeEntries = rankingEntries
+                        .filter(entry => entry && entry.mode === mode && Number.isFinite(getEarRankingScore(entry)) && isEarRankingEntryInPeriod(entry, period, now))
+                        .sort((a, b) => getEarRankingScore(b) - getEarRankingScore(a) || Number(a.elapsedMs || 0) - Number(b.elapsedMs || 0))
+                        .slice(0, 10);
+                    if (modeEntries.length === 0) {
+                        const empty = document.createElement('li');
+                        empty.className = 'text-slate-600';
+                        empty.textContent = 'まだありません';
+                        list.appendChild(empty);
+                        return;
+                    }
+
+                    modeEntries.forEach((entry, index) => {
+                        const item = document.createElement('li');
+                        item.className = 'grid grid-cols-[1.25rem,minmax(0,1fr)] gap-1.5 items-start';
+                        const rank = document.createElement('span');
+                        rank.className = 'w-3 text-slate-500';
+                        rank.textContent = String(index + 1);
+                        const body = document.createElement('div');
+                        body.className = 'min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5';
+                        const name = document.createElement('span');
+                        name.className = 'max-w-full break-words text-white';
+                        name.textContent = String(entry.name || '名無し');
+                        const score = document.createElement('span');
+                        score.className = 'shrink-0 font-bold text-emerald-300';
+                        score.textContent = String(getEarRankingScore(entry)) + '問';
+                        const date = document.createElement('span');
+                        date.className = 'shrink-0 text-slate-500';
+                        date.textContent = formatEarRankingDate(entry.createdAt);
+                        body.append(name, score, date);
+                        item.append(rank, body);
+                        list.appendChild(item);
+                    });
                 });
             });
         }
@@ -2355,7 +2440,7 @@
             if (absolutePanel) absolutePanel.classList.add('hidden');
             if (feedback) {
                 feedback.textContent = '問題を開始してください';
-                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
+                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
             }
             if (start) start.textContent = '問題を開始';
             updateEarScoreUI();
@@ -2388,7 +2473,7 @@
 
             const feedback = getEarElement('ear-feedback');
             feedback.textContent = isFreeEarMode(mode) ? '音を聴いて回答してください' : 'スタートすると音が鳴ります';
-            feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
+            feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
 
             const rootMidi = 53 + Math.floor(Math.random() * 12);
 
@@ -2443,7 +2528,7 @@
             const addOption = optName => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'p-3 bg-slate-950 hover:bg-slate-800 active:scale-95 border border-slate-800 rounded-xl font-semibold text-xs leading-tight text-slate-200 transition text-center';
+                btn.className = 'p-3 bg-slate-950 hover:bg-slate-800 active:scale-95 border border-slate-800 rounded-xl font-semibold text-[13px] leading-snug break-words text-slate-200 transition text-center';
                 btn.textContent = optName;
                 btn.onclick = () => checkEarAnswer(optName, correctAnswerName, btn);
                 grid.appendChild(btn);
@@ -2546,11 +2631,11 @@
                 earState.correct++;
                 earState.streak++;
                 feedback.textContent = 'OK!';
-                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
+                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
             } else {
                 earState.streak = 0;
                 feedback.textContent = 'Answer: ' + correctAnswer;
-                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
+                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
             }
             updateAbsoluteAnswerUI();
             updateEarScoreUI();
@@ -2608,12 +2693,12 @@
                 earState.correct++;
                 earState.streak++;
                 feedback.textContent = '🎉 正解です！';
-                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
+                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
                 buttonEl.className = 'p-3 bg-emerald-600 text-white font-bold rounded-xl text-xs text-center shadow-lg';
             } else {
                 earState.streak = 0;
                 feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
-                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
+                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
                 buttonEl.className = 'p-3 bg-rose-600 text-white font-bold rounded-xl text-xs text-center';
             }
 
@@ -2649,13 +2734,13 @@
                     showEarComboBonus();
                 }
                 feedback.textContent = reachedCombo ? '🎉 正解！ +3秒' : '🎉 正解です！';
-                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
+                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
                 buttonEl.className = 'p-3 bg-emerald-600 text-white font-bold rounded-xl text-xs text-center shadow-lg';
             } else {
                 earState.streak = 0;
                 earChallengeState.combo = 0;
                 feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
-                feedback.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
+                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
                 buttonEl.className = 'p-3 bg-rose-600 text-white font-bold rounded-xl text-xs text-center';
             }
 
