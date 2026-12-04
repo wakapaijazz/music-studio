@@ -866,8 +866,10 @@
         let earActiveNoteStops = [];
         let reverbGraph = null;
         let sampledModulePromise = null;
-        const sampledInstruments = { piano: null, strings: null, 'electric-piano': null, flute: null };
-        const sampledInstrumentPromises = { piano: null, strings: null, 'electric-piano': null, flute: null };
+        let sampledLoader = null;
+        let activeSampledInstrument = null;
+        let activeSampledInstrumentName = null;
+        let activeSampleOutputGate = null;
         const EAR_SAMPLE_OUTPUT_VOLUMES = { piano: 94, strings: 88, 'electric-piano': 90, flute: 92 };
         const EAR_SAMPLE_LABELS = {
             piano: 'piano',
@@ -883,32 +885,48 @@
             status.className = 'text-[10px] leading-relaxed ' + (isError ? 'text-amber-300' : 'text-slate-500');
         }
 
-        function loadSampledInstrument(ctx, instrumentName) {
-            if (sampledInstruments[instrumentName]) return Promise.resolve(sampledInstruments[instrumentName]);
-            if (sampledInstrumentPromises[instrumentName]) return sampledInstrumentPromises[instrumentName];
-
+        async function loadSampledInstrument(ctx, instrumentName, playbackToken) {
             sampledModulePromise ||= import('https://unpkg.com/smplr@0.24.0/dist/index.mjs');
-            sampledInstrumentPromises[instrumentName] = sampledModulePromise.then(async ({ SplendidGrandPiano, Soundfont }) => {
-                const destination = getEarAudioBus(ctx);
-                let instrument;
+            let instrument = null;
+            let outputGate = null;
+            try {
+                const { SplendidGrandPiano, Soundfont, SampleLoader } = await sampledModulePromise;
+                if (playbackToken !== earPlaybackToken) return null;
+                if (!sampledLoader && typeof SampleLoader === 'function') sampledLoader = SampleLoader(ctx);
+
+                outputGate = ctx.createGain();
+                outputGate.gain.value = 1;
+                outputGate.connect(getEarAudioBus(ctx));
+                const options = {
+                    destination: outputGate,
+                    volume: EAR_SAMPLE_OUTPUT_VOLUMES[instrumentName],
+                    ...(sampledLoader ? { loader: sampledLoader } : {})
+                };
                 if (instrumentName === 'strings') {
-                    instrument = Soundfont(ctx, { instrument: 'string_ensemble_1', kit: 'MusyngKite', destination, volume: EAR_SAMPLE_OUTPUT_VOLUMES.strings });
+                    instrument = Soundfont(ctx, { ...options, instrument: 'string_ensemble_1', kit: 'MusyngKite' });
                 } else if (instrumentName === 'electric-piano') {
-                    instrument = Soundfont(ctx, { instrument: 'electric_piano_1', kit: 'MusyngKite', destination, volume: EAR_SAMPLE_OUTPUT_VOLUMES['electric-piano'] });
+                    instrument = Soundfont(ctx, { ...options, instrument: 'electric_piano_1', kit: 'MusyngKite' });
                 } else if (instrumentName === 'flute') {
-                    instrument = Soundfont(ctx, { instrument: 'flute', kit: 'MusyngKite', destination, volume: EAR_SAMPLE_OUTPUT_VOLUMES.flute });
+                    instrument = Soundfont(ctx, { ...options, instrument: 'flute', kit: 'MusyngKite' });
                 } else {
-                    instrument = SplendidGrandPiano(ctx, { destination, volume: EAR_SAMPLE_OUTPUT_VOLUMES.piano, decayTime: 1.2 });
+                    instrument = SplendidGrandPiano(ctx, { ...options, decayTime: 1.2 });
                 }
                 await instrument.ready;
-                sampledInstruments[instrumentName] = instrument;
+                if (playbackToken !== earPlaybackToken) {
+                    instrument.dispose();
+                    outputGate.disconnect();
+                    return null;
+                }
+                activeSampledInstrument = instrument;
+                activeSampledInstrumentName = instrumentName;
+                activeSampleOutputGate = outputGate;
                 return instrument;
-            }).catch(error => {
+            } catch (error) {
+                try { instrument?.dispose(); } catch (disposeError) { /* The sampler may not have finished initializing. */ }
+                try { outputGate?.disconnect(); } catch (disconnectError) { /* The gate may already be disconnected. */ }
                 console.warn('Sampled instrument unavailable; using synth fallback.', error);
-                sampledInstrumentPromises[instrumentName] = null;
                 return null;
-            });
-            return sampledInstrumentPromises[instrumentName];
+            }
         }
 
         function getMasterNode(ctx) {
@@ -957,16 +975,28 @@
             stops.forEach(stop => {
                 try { stop(); } catch (error) { /* A note may already have ended. */ }
             });
-            Object.entries(sampledInstruments).forEach(([instrumentName, instrument]) => {
-                if (!instrument || typeof instrument.stop !== 'function') return;
+            const instrument = activeSampledInstrument;
+            const outputGate = activeSampleOutputGate;
+            activeSampledInstrument = null;
+            activeSampledInstrumentName = null;
+            activeSampleOutputGate = null;
+            if (outputGate) {
+                try {
+                    outputGate.gain.cancelScheduledValues(audioCtx.currentTime);
+                    outputGate.gain.setValueAtTime(0, audioCtx.currentTime);
+                    outputGate.disconnect();
+                } catch (error) { /* The gate may already be disconnected. */ }
+            }
+            if (instrument) {
                 try { instrument.stop(); } catch (error) { /* The sampler may already be idle. */ }
-                try { instrument.output.volume = 0; } catch (error) { /* The sampler output may not be ready. */ }
-            });
+                try { instrument.dispose(); } catch (error) { /* The sampler may already be disposed. */ }
+            }
             resetEarReverb();
         }
 
         function setSampledInstrumentMuted(instrumentName, muted) {
-            const instrument = sampledInstruments[instrumentName];
+            if (activeSampledInstrumentName !== instrumentName) return;
+            const instrument = activeSampledInstrument;
             if (!instrument || !instrument.output) return;
             try {
                 instrument.output.volume = muted ? 0 : EAR_SAMPLE_OUTPUT_VOLUMES[instrumentName];
@@ -1337,7 +1367,7 @@
         }
 
         function playToneByInstrument(freq, time, duration = 1.8, volume = 0.25, inst = 'piano') {
-            const sampled = sampledInstruments[inst];
+            const sampled = activeSampledInstrumentName === inst ? activeSampledInstrument : null;
             let stop = null;
             if (sampled) {
                 const midi = Math.round(69 + 12 * Math.log2(freq / 440));
@@ -1958,7 +1988,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.3';
+        const EAR_APP_VERSION = 'v1.1.4';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2651,7 +2681,7 @@
             const inst = document.getElementById(instrumentId).value;
             const sampleLabel = EAR_SAMPLE_LABELS[inst] || 'instrument';
             setEarAudioStatus('Loading ' + sampleLabel + ' samples...');
-            const sampled = await loadSampledInstrument(ctx, inst);
+            const sampled = await loadSampledInstrument(ctx, inst, playbackToken);
             if (sampled) {
                 setEarAudioStatus('Using sampled ' + sampleLabel);
             } else {
