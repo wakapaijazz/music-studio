@@ -733,6 +733,13 @@
                         </div>
                     </div>
                 </div>
+                <div id="ear-challenge-review-panel" class="hidden bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="text-sm font-bold text-white">今回の復習</h3>
+                        <span id="ear-challenge-review-count" class="text-xs text-slate-400"></span>
+                    </div>
+                    <ol id="ear-challenge-review-list" class="divide-y divide-slate-800"></ol>
+                </div>
                 <div id="ear-ranking-panel" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
                     <div class="flex items-center justify-between gap-3">
                         <div class="text-xs text-slate-300 font-bold uppercase">耳トレ① ランキング</div>
@@ -813,12 +820,12 @@
                         <div class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-[11px] leading-relaxed text-slate-300">
                             <div class="font-bold text-sky-300">ルール</div>
                             <div>・時間制限、問題数制限はありません。</div>
-                            <div>・正解または不正解の判定後、0.5秒空けて次の問題へ進みます。</div>
+                            <div>・回答後に自分の回答と正解を確認し、音を聴き直せます。</div>
+                            <div>・「次の問題へ」を押すと次の問題に進みます。</div>
                             <div>・絶対音感コースは低い音から順番に入力します。</div>
                         </div>
 
                         <button id="free-ear-start" onclick="startFreeEarCourse()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">問題を開始</button>
-                        <button id="free-ear-replay-btn" type="button" onclick="replayEarQuestion()" disabled class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg transition opacity-50 cursor-not-allowed">🔁 もう1回再生する</button>
 
                         <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-center">
                             <div class="text-xs text-slate-400 font-semibold uppercase">スコア</div>
@@ -829,9 +836,9 @@
 
                     <div class="md:col-span-2 bg-slate-900/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
                         <div>
-                            <div class="flex justify-between items-center mb-4 gap-3">
+                            <div class="mb-4 space-y-2">
                                 <h3 class="text-sm font-bold text-slate-200">音を聴いて回答</h3>
-                                <span id="free-ear-feedback" class="text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">問題を開始してください</span>
+                                <div id="free-ear-feedback" role="status" class="text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-slate-800 text-slate-400 break-words">問題を開始してください</div>
                             </div>
 
                             <div id="free-ear-absolute-answer" class="hidden space-y-4">
@@ -849,6 +856,10 @@
                             </div>
 
                             <div id="free-ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button id="free-ear-replay-btn" type="button" onclick="replayEarQuestion()" disabled class="hidden min-h-11 w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 font-semibold rounded-lg transition opacity-50 cursor-not-allowed">🔁 もう1回再生する</button>
+                                <button id="free-ear-next-btn" type="button" onclick="nextFreeEarQuestion()" class="hidden min-h-11 w-full px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-sm text-white font-bold rounded-lg transition">次の問題へ</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1993,7 +2004,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.9';
+        const EAR_APP_VERSION = 'v1.2.0';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2082,7 +2093,8 @@
             streak: 0,
             currentQuestion: null,
             answered: false,
-            absoluteAnswer: []
+            absoluteAnswer: [],
+            currentPlaybackInstrument: ''
         };
 
         const EAR_CHALLENGE_MODES = ['chords-easy', 'chords-medium', 'chords-hard'];
@@ -2096,7 +2108,9 @@
             combo: 0,
             bonusSeconds: 0,
             elapsedMs: 0,
-            submitted: false
+            submitted: false,
+            history: [],
+            instrumentId: 'piano'
         };
 
         function isEarChallengeMode(mode) {
@@ -2145,7 +2159,7 @@
             const button = getEarElement('ear-replay-btn');
             if (!button) return;
             const shouldShow = !!earState.currentQuestion && (earChallengeState.active || currentTabId === 'eartrain2');
-            const canReplay = shouldShow && !earState.answered;
+            const canReplay = shouldShow && (!earState.answered || currentTabId === 'eartrain2');
             button.classList.toggle('hidden', !shouldShow);
             button.disabled = !canReplay;
             button.classList.toggle('opacity-50', !canReplay);
@@ -2153,7 +2167,7 @@
         }
 
         function replayEarQuestion() {
-            if (!earState.currentQuestion || earState.answered) return;
+            if (!earState.currentQuestion || (earState.answered && currentTabId !== 'eartrain2')) return;
             if (!earChallengeState.active && currentTabId !== 'eartrain2') return;
             playEarQuestion();
         }
@@ -2238,7 +2252,9 @@
                 combo: 0,
                 bonusSeconds: 0,
                 elapsedMs: 0,
-                submitted: false
+                submitted: false,
+                history: [],
+                instrumentId: document.getElementById('ear-instrument').value
             };
             earState.total = 0;
             earState.correct = 0;
@@ -2248,9 +2264,13 @@
             earState.absoluteAnswer = [];
 
             const result = document.getElementById('ear-challenge-result');
+            const reviewPanel = document.getElementById('ear-challenge-review-panel');
+            const reviewList = document.getElementById('ear-challenge-review-list');
             const status = document.getElementById('ear-challenge-submit-status');
             const name = document.getElementById('ear-challenge-name');
             if (result) result.classList.add('hidden');
+            if (reviewPanel) reviewPanel.classList.add('hidden');
+            if (reviewList) reviewList.innerHTML = '';
             const submitArea = document.getElementById('ear-challenge-submit-area');
             const zeroScore = document.getElementById('ear-challenge-zero-score');
             if (submitArea) submitArea.classList.remove('hidden');
@@ -2310,6 +2330,68 @@
             if (name && hasScore) name.focus();
             document.getElementById('ear-feedback-row')?.classList.add('hidden');
             document.getElementById('ear-answer-heading')?.classList.add('hidden');
+            renderEarChallengeReview();
+        }
+
+        function renderEarChallengeReview() {
+            const panel = document.getElementById('ear-challenge-review-panel');
+            const count = document.getElementById('ear-challenge-review-count');
+            const list = document.getElementById('ear-challenge-review-list');
+            if (!panel || !count || !list) return;
+
+            const history = Array.isArray(earChallengeState.history) ? earChallengeState.history : [];
+            list.innerHTML = '';
+            if (history.length === 0) {
+                panel.classList.add('hidden');
+                count.textContent = '';
+                return;
+            }
+
+            count.textContent = `${history.length}問`;
+            history.forEach((entry, index) => {
+                const row = document.createElement('li');
+                row.className = 'flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between';
+
+                const details = document.createElement('div');
+                details.className = 'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm';
+                const number = document.createElement('span');
+                number.className = 'w-7 shrink-0 text-xs font-bold text-slate-500';
+                number.textContent = String(index + 1);
+                const result = document.createElement('span');
+                result.className = entry.wasCorrect
+                    ? 'rounded bg-emerald-950 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300'
+                    : 'rounded bg-rose-950 px-1.5 py-0.5 text-[10px] font-bold text-rose-300';
+                result.textContent = entry.wasCorrect ? '正解' : '不正解';
+                const question = document.createElement('span');
+                question.className = 'font-semibold text-white';
+                question.textContent = '問題: ' + entry.targetName;
+                const answer = document.createElement('span');
+                answer.className = 'text-slate-300';
+                answer.textContent = '回答: ' + entry.selectedName;
+                details.append(number, result, question, answer);
+                if (!entry.wasCorrect) {
+                    const correctAnswer = document.createElement('span');
+                    correctAnswer.className = 'font-semibold text-emerald-300';
+                    correctAnswer.textContent = '正解: ' + entry.targetName;
+                    details.appendChild(correctAnswer);
+                }
+
+                const play = document.createElement('button');
+                play.type = 'button';
+                play.className = 'min-h-10 shrink-0 self-start rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-slate-700 sm:self-center';
+                play.textContent = '🔊 再生';
+                play.setAttribute('aria-label', `第${index + 1}問を再生`);
+                play.onclick = () => playEarChallengeReview(index);
+                row.append(details, play);
+                list.appendChild(row);
+            });
+            panel.classList.remove('hidden');
+        }
+
+        function playEarChallengeReview(index) {
+            const entry = earChallengeState.history[index];
+            if (!entry) return;
+            playEarQuestion({ mode: entry.mode, notes: entry.notes.slice() }, entry.instrumentId);
         }
 
         function sanitizeEarChallengeName(rawName) {
@@ -2542,8 +2624,10 @@
             const absolutePanel = getEarElement('ear-absolute-answer');
             const feedback = getEarElement('ear-feedback');
             const start = document.getElementById('free-ear-start');
+            const next = document.getElementById('free-ear-next-btn');
             if (grid) grid.innerHTML = '';
             if (absolutePanel) absolutePanel.classList.add('hidden');
+            if (next) next.classList.add('hidden');
             if (feedback) {
                 feedback.textContent = '問題を開始してください';
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
@@ -2561,19 +2645,23 @@
             setupNewEarQuestion(mode);
         }
 
-        function queueNextFreeEarQuestion() {
+        function prepareFreeEarReview() {
             if (currentTabId !== 'eartrain2' || !earState.currentQuestion || !isFreeEarMode(earState.currentQuestion.mode)) return;
             stopEarQuestionAudio();
             updateEarReplayAvailability();
-            window.setTimeout(() => {
-                if (currentTabId !== 'eartrain2' || !earState.currentQuestion || !isFreeEarMode(earState.currentQuestion.mode)) return;
-                setupNewEarQuestion(document.getElementById('ear-free-mode').value);
-            }, EAR_NEXT_QUESTION_DELAY_MS);
+            document.getElementById('free-ear-next-btn')?.classList.remove('hidden');
+        }
+
+        function nextFreeEarQuestion() {
+            if (currentTabId !== 'eartrain2' || !earState.answered || !earState.currentQuestion || !isFreeEarMode(earState.currentQuestion.mode)) return;
+            document.getElementById('free-ear-next-btn')?.classList.add('hidden');
+            setupNewEarQuestion(document.getElementById('ear-free-mode').value);
         }
 
         function setupNewEarQuestion(modeOverride = '') {
             stopEarQuestionAudio();
             const mode = modeOverride || document.getElementById('ear-mode').value;
+            if (isFreeEarMode(mode)) document.getElementById('free-ear-next-btn')?.classList.add('hidden');
             earState.answered = false;
             earState.absoluteAnswer = [];
 
@@ -2703,6 +2791,12 @@
             submit.disabled = earState.answered || answer.length !== question.names.length;
             submit.classList.toggle('opacity-40', submit.disabled);
             submit.classList.toggle('cursor-not-allowed', submit.disabled);
+            if (earState.answered) {
+                getEarElement('ear-absolute-answer').querySelectorAll('button').forEach(button => {
+                    button.disabled = true;
+                    button.classList.add('opacity-40', 'cursor-not-allowed');
+                });
+            }
         }
 
         function selectAbsoluteNote(noteName) {
@@ -2736,29 +2830,32 @@
             const isCorrect = earState.absoluteAnswer.every((name, index) => name === question.names[index]);
             const feedback = getEarElement('ear-feedback');
             const correctAnswer = question.names.join(EAR_SEQUENCE_SEPARATOR);
+            const userAnswer = earState.absoluteAnswer.join(EAR_SEQUENCE_SEPARATOR);
             if (isCorrect) {
                 earState.correct++;
                 earState.streak++;
-                feedback.textContent = 'OK!';
-                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
+                feedback.textContent = `正解 | 回答: ${userAnswer} | 正解: ${correctAnswer}`;
+                feedback.className = 'text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50 break-words';
             } else {
                 earState.streak = 0;
-                feedback.textContent = 'Answer: ' + correctAnswer;
-                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
+                feedback.textContent = `不正解 | 回答: ${userAnswer} | 正解: ${correctAnswer}`;
+                feedback.className = 'text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50 break-words';
             }
             updateAbsoluteAnswerUI();
             updateEarScoreUI();
-            queueNextFreeEarQuestion();
+            prepareFreeEarReview();
         }
 
-        async function playEarQuestion() {
-            if (!earState.currentQuestion) return;
+        async function playEarQuestion(questionOverride = null, instrumentOverride = '') {
+            const question = questionOverride || earState.currentQuestion;
+            if (!question) return;
             const ctx = getAudioContext();
             stopEarQuestionAudio();
             const playbackToken = earPlaybackToken;
-            const notes = earState.currentQuestion.notes.slice();
-            const instrumentId = isFreeEarMode(earState.currentQuestion.mode) ? 'ear-free-instrument' : 'ear-instrument';
-            const inst = document.getElementById(instrumentId).value;
+            const notes = question.notes.slice();
+            const instrumentId = isFreeEarMode(question.mode) ? 'ear-free-instrument' : 'ear-instrument';
+            const inst = instrumentOverride || document.getElementById(instrumentId).value;
+            if (!questionOverride) earState.currentPlaybackInstrument = inst;
             const sampleLabel = EAR_SAMPLE_LABELS[inst] || 'instrument';
             setEarAudioStatus('Loading ' + sampleLabel + ' samples...');
             const sampled = await loadSampledInstrument(ctx, inst, playbackToken);
@@ -2768,14 +2865,14 @@
                 setEarAudioStatus('Sample loading failed; using synth fallback.', true);
             }
 
-            if (playbackToken !== earPlaybackToken || !earState.currentQuestion) return;
+            if (playbackToken !== earPlaybackToken || (!questionOverride && !earState.currentQuestion)) return;
             if (sampled) setSampledInstrumentMuted(inst, false);
             restoreEarAudio();
             const now = ctx.currentTime + 0.04;
-            if (earState.currentQuestion.mode === 'intervals') {
+            if (question.mode === 'intervals') {
                 playToneByInstrument(midiToFreq(notes[0]), now, 1.2, 0.3, inst);
                 playToneByInstrument(midiToFreq(notes[1]), now + 0.6, 1.6, 0.3, inst);
-            } else if (earState.currentQuestion.mode.startsWith('absolute-notes-')) {
+            } else if (question.mode.startsWith('absolute-notes-')) {
                 notes.forEach(midi => {
                     playToneByInstrument(midiToFreq(midi), now, 2.8, 0.18, inst);
                 });
@@ -2796,23 +2893,41 @@
             updateEarReplayAvailability();
             earState.total++;
 
+            const isFreeReview = currentTabId === 'eartrain2' && isFreeEarMode(earState.currentQuestion && earState.currentQuestion.mode);
             const feedback = getEarElement('ear-feedback');
 
             if (selected === correct) {
                 earState.correct++;
                 earState.streak++;
-                feedback.textContent = '🎉 正解です！';
-                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
+                feedback.textContent = isFreeReview ? `正解 | 回答: ${selected} | 正解: ${correct}` : '🎉 正解です！';
+                feedback.className = isFreeReview
+                    ? 'text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50 break-words'
+                    : 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
                 buttonEl.className = 'px-2 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[15px] leading-tight text-center shadow-lg';
             } else {
                 earState.streak = 0;
-                feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
-                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
+                feedback.textContent = isFreeReview ? `不正解 | 回答: ${selected} | 正解: ${correct}` : `❌ 不正解...（正解: ${correct}）`;
+                feedback.className = isFreeReview
+                    ? 'text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50 break-words'
+                    : 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
                 buttonEl.className = 'px-2 py-1.5 bg-rose-600 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
             }
 
+            if (isFreeReview) {
+                getEarElement('ear-options-grid')?.querySelectorAll('button').forEach(option => {
+                    option.disabled = true;
+                    if (option.textContent === correct) {
+                        option.className = 'px-2 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
+                    } else if (option === buttonEl) {
+                        option.className = 'px-2 py-1.5 bg-rose-600 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
+                    } else {
+                        option.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+                });
+            }
+
             updateEarScoreUI();
-            queueNextFreeEarQuestion();
+            prepareFreeEarReview();
         }
 
         function handleEarChallengeAnswer(selected, correct, buttonEl) {
@@ -2823,6 +2938,17 @@
             }
             if (earState.answered) return;
 
+            const question = earState.currentQuestion;
+            if (question) {
+                earChallengeState.history.push({
+                    mode: question.mode,
+                    targetName: correct,
+                    selectedName: selected,
+                    wasCorrect: selected === correct,
+                    notes: question.notes.slice(),
+                    instrumentId: earState.currentPlaybackInstrument || earChallengeState.instrumentId
+                });
+            }
             earState.answered = true;
             updateEarReplayAvailability();
             earState.total++;
