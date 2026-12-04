@@ -733,40 +733,40 @@
                         <div class="text-xs text-slate-300 font-bold uppercase">耳トレ① ランキング</div>
                         <button type="button" onclick="loadEarRankings()" class="text-xs text-sky-300 hover:text-white transition" title="ランキングを更新">更新</button>
                     </div>
+                    <div class="flex w-fit max-w-full gap-1 rounded-lg bg-slate-900 p-1" role="tablist" aria-label="ランキング期間">
+                        <button id="ear-ranking-week-tab" type="button" role="tab" aria-selected="true" aria-controls="ear-ranking-week-panel" tabindex="0" onclick="setEarRankingPeriod('week')" onkeydown="handleEarRankingTabKey(event, 'week')" class="rounded-md px-3 py-1.5 text-xs font-semibold transition bg-sky-600 text-white">今週</button>
+                        <button id="ear-ranking-month-tab" type="button" role="tab" aria-selected="false" aria-controls="ear-ranking-month-panel" tabindex="-1" onclick="setEarRankingPeriod('month')" onkeydown="handleEarRankingTabKey(event, 'month')" class="rounded-md px-3 py-1.5 text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700">今月</button>
+                    </div>
                     <div id="ear-ranking-status" class="text-[10px] text-slate-500">読み込み中...</div>
-                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                        <div class="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
-                            <div class="text-sm font-bold text-white mb-3">今週のランキング</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div>
-                                    <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
-                                    <ol id="ear-ranking-week-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
-                                </div>
-                                <div>
-                                    <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
-                                    <ol id="ear-ranking-week-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
-                                </div>
-                                <div>
-                                    <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
-                                    <ol id="ear-ranking-week-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
-                                </div>
+                    <div id="ear-ranking-week-panel" role="tabpanel" aria-labelledby="ear-ranking-week-tab" class="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
+                                <ol id="ear-ranking-week-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
+                                <ol id="ear-ranking-week-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
+                                <ol id="ear-ranking-week-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
                             </div>
                         </div>
-                        <div class="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
-                            <div class="text-sm font-bold text-white mb-3">今月のランキング</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div>
-                                    <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
-                                    <ol id="ear-ranking-month-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
-                                </div>
-                                <div>
-                                    <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
-                                    <ol id="ear-ranking-month-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
-                                </div>
-                                <div>
-                                    <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
-                                    <ol id="ear-ranking-month-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
-                                </div>
+                    </div>
+                    <div id="ear-ranking-month-panel" role="tabpanel" aria-labelledby="ear-ranking-month-tab" class="hidden rounded-lg border border-slate-800 bg-slate-900/50 p-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
+                                <ol id="ear-ranking-month-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
+                                <ol id="ear-ranking-month-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
+                                <ol id="ear-ranking-month-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
                             </div>
                         </div>
                     </div>
@@ -1988,7 +1988,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.4';
+        const EAR_APP_VERSION = 'v1.1.5';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2373,6 +2373,53 @@
             return start;
         }
 
+        function updateEarRankingPeriodLabels(now = new Date()) {
+            const weekTab = document.getElementById('ear-ranking-week-tab');
+            const monthTab = document.getElementById('ear-ranking-month-tab');
+            const weekStart = getEarRankingPeriodStart('week', now);
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekEnd.getDate() + 6);
+            const formatDate = date => `${date.getMonth() + 1}/${date.getDate()}`;
+            if (weekTab) weekTab.textContent = `今週（${formatDate(weekStart)}〜${formatDate(weekEnd)}）`;
+            if (monthTab) monthTab.textContent = `今月（${now.getMonth() + 1}月）`;
+        }
+
+        function setEarRankingPeriod(period) {
+            const showWeek = period === 'week';
+            const weekPanel = document.getElementById('ear-ranking-week-panel');
+            const monthPanel = document.getElementById('ear-ranking-month-panel');
+            const weekTab = document.getElementById('ear-ranking-week-tab');
+            const monthTab = document.getElementById('ear-ranking-month-tab');
+            if (!weekPanel || !monthPanel || !weekTab || !monthTab) return;
+
+            weekPanel.classList.toggle('hidden', !showWeek);
+            monthPanel.classList.toggle('hidden', showWeek);
+            weekTab.setAttribute('aria-selected', String(showWeek));
+            monthTab.setAttribute('aria-selected', String(!showWeek));
+            weekTab.setAttribute('tabindex', showWeek ? '0' : '-1');
+            monthTab.setAttribute('tabindex', showWeek ? '-1' : '0');
+            weekTab.classList.toggle('bg-sky-600', showWeek);
+            weekTab.classList.toggle('text-white', showWeek);
+            weekTab.classList.toggle('bg-slate-800', !showWeek);
+            weekTab.classList.toggle('text-slate-300', !showWeek);
+            weekTab.classList.toggle('hover:bg-slate-700', !showWeek);
+            monthTab.classList.toggle('bg-sky-600', !showWeek);
+            monthTab.classList.toggle('text-white', !showWeek);
+            monthTab.classList.toggle('bg-slate-800', showWeek);
+            monthTab.classList.toggle('text-slate-300', showWeek);
+            monthTab.classList.toggle('hover:bg-slate-700', showWeek);
+        }
+
+        function handleEarRankingTabKey(event, period) {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const nextPeriod = event.key === 'Home' ? 'week'
+                : event.key === 'End' ? 'month'
+                    : period === 'week' ? 'month' : 'week';
+            setEarRankingPeriod(nextPeriod);
+            document.getElementById('ear-ranking-' + nextPeriod + '-tab').focus();
+        }
+
         function isEarRankingEntryInPeriod(entry, period, now = new Date()) {
             const date = new Date(entry && entry.createdAt);
             if (Number.isNaN(date.getTime())) return false;
@@ -2438,6 +2485,7 @@
 
         async function loadEarRankings() {
             const status = document.getElementById('ear-ranking-status');
+            updateEarRankingPeriodLabels();
             if (status) status.textContent = '読み込み中...';
             try {
                 const response = await fetch(EAR_RANKING_ENDPOINT + '?action=list&ts=' + Date.now(), { cache: 'no-store' });
