@@ -725,7 +725,7 @@
                                 </div>
                             </div>
 
-                            <div id="ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <div id="ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-[9px]">
                                 <!-- Dynamically filled options -->
                             </div>
                         </div>
@@ -1991,7 +1991,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.6';
+        const EAR_APP_VERSION = 'v1.1.7';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2624,7 +2624,7 @@
             const addOption = optName => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'px-2 py-1.5 bg-slate-950 hover:bg-slate-800 active:scale-95 border border-slate-800 rounded-lg font-semibold text-sm leading-tight break-words text-slate-200 transition text-center';
+                btn.className = 'px-2 py-1.5 bg-slate-950 hover:bg-slate-800 active:scale-95 border border-slate-800 rounded-lg font-semibold text-[15px] leading-tight break-words text-slate-200 transition text-center';
                 btn.textContent = optName;
                 btn.onclick = () => checkEarAnswer(optName, correctAnswerName, btn);
                 grid.appendChild(btn);
@@ -2790,12 +2790,12 @@
                 earState.streak++;
                 feedback.textContent = '🎉 正解です！';
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
-                buttonEl.className = 'px-2 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-sm leading-tight text-center shadow-lg';
+                buttonEl.className = 'px-2 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[15px] leading-tight text-center shadow-lg';
             } else {
                 earState.streak = 0;
                 feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
-                buttonEl.className = 'px-2 py-1.5 bg-rose-600 text-white font-bold rounded-lg text-sm leading-tight text-center';
+                buttonEl.className = 'px-2 py-1.5 bg-rose-600 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
             }
 
             updateEarScoreUI();
@@ -2831,13 +2831,13 @@
                 }
                 feedback.textContent = reachedCombo ? '🎉 正解！ +3秒' : '🎉 正解です！';
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
-                buttonEl.className = 'px-2 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-sm leading-tight text-center shadow-lg';
+                buttonEl.className = 'px-2 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[15px] leading-tight text-center shadow-lg';
             } else {
                 earState.streak = 0;
                 earChallengeState.combo = 0;
                 feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
-                buttonEl.className = 'px-2 py-1.5 bg-rose-600 text-white font-bold rounded-lg text-sm leading-tight text-center';
+                buttonEl.className = 'px-2 py-1.5 bg-rose-600 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
             }
 
             updateEarChallengeUI(earChallengeState.deadline - performance.now());
