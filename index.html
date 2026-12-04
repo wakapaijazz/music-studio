@@ -733,6 +733,7 @@
         <!-- Footer -->
         <footer class="mt-8 pt-4 border-t border-slate-800/80 text-center text-xs text-slate-500">
             Music Studio Pro Tools &bull; Powered by Web Audio API Dynamic Synthesis
+            <span class="ml-2" id="app-version"></span>
         </footer>
     </div>
 
@@ -1753,8 +1754,10 @@
             { name: 'オクターブ (Octave)', semitones: 12 }
         ];
 
+        // Update this when scoring rules or playable content changes.
+        const EAR_APP_VERSION = 'v1.0.0';
+        const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
-        const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzE2S-zwzKK5YSkST4Ux1IvY1_glTRRwkxXPAUO-8JkrSo2r2LCqUBdeOv3xwAyMp-S5g/exec';
         const EAR_ROOT_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
         const EAR_CHORDS = [
             // Easy: triads and basic seventh chords
@@ -2040,6 +2043,7 @@
             const payload = {
                 name: name,
                 mode: earChallengeState.mode,
+                appVersion: EAR_APP_VERSION,
                 score: earChallengeState.correct,
                 correct: earChallengeState.correct,
                 elapsedMs: Math.round(earChallengeState.elapsedMs)
@@ -2105,13 +2109,16 @@
                     const name = document.createElement('span');
                     name.className = 'max-w-full break-words text-white';
                     name.textContent = String(entry.name || '名無し');
+                    const version = document.createElement('span');
+                    version.className = 'shrink-0 text-slate-500';
+                    version.textContent = entry.appVersion ? String(entry.appVersion) : '';
                     const score = document.createElement('span');
                     score.className = 'shrink-0 font-bold text-emerald-300';
                     score.textContent = String(Number(entry.score)) + '問';
                     const time = document.createElement('span');
                     time.className = 'shrink-0 text-slate-500';
                     time.textContent = formatEarRankingTime(entry.elapsedMs);
-                    body.append(name, score, time);
+                    body.append(name, version, score, time);
                     item.append(rank, body);
                     list.appendChild(item);
                 });
@@ -2398,6 +2405,8 @@
             setVisualizerMode('shapes');
             renderChord();
             updateEarChallengeAvailability();
+            const versionLabel = document.getElementById('app-version');
+            if (versionLabel) versionLabel.textContent = EAR_APP_VERSION;
             loadEarRankings();
         };
     </script>
