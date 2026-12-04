@@ -669,7 +669,7 @@
                                 <div>・時間切れで終了し、正解問題数を競います。</div>
                             </div>
                             <button id="ear-challenge-start" onclick="startEarChallenge()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">チャレンジ開始</button>
-                            <button id="ear-replay-btn" type="button" onclick="replayEarQuestion()" disabled class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg transition opacity-50 cursor-not-allowed">🔁 もう1回再生する</button>
+                            <button id="ear-replay-btn" type="button" onclick="replayEarQuestion()" disabled class="hidden md:block w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg transition opacity-50 cursor-not-allowed">🔁 もう1回再生する</button>
                             <div id="ear-challenge-result" class="hidden border-t border-slate-800 pt-3 space-y-2">
                                 <div class="text-sm font-bold text-white">チャレンジ終了</div>
                                 <div class="text-xs text-slate-300">正解問題数: <span id="ear-challenge-result-score" class="font-bold text-emerald-300">0</span>問</div>
@@ -689,20 +689,26 @@
                     <!-- Answers Grid Side -->
                     <div class="md:col-span-2 bg-slate-900/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
                         <div>
-                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-4 rounded-xl border border-sky-900/80 bg-slate-950/95 p-3 shadow-xl backdrop-blur">
-                                <div class="grid grid-cols-3 gap-2 text-center">
-                                    <div>
-                                        <div class="text-[10px] text-slate-500">残り時間</div>
-                                        <div id="ear-mobile-time" class="text-lg font-extrabold text-amber-300">60.0秒</div>
+                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-3 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
+                                <div class="flex items-center gap-2">
+                                    <div class="grid min-w-0 flex-1 grid-cols-3 gap-1.5 text-center">
+                                        <div class="min-w-0">
+                                            <div class="text-[9px] text-slate-500">残り時間</div>
+                                            <div id="ear-mobile-time" class="whitespace-nowrap text-base font-extrabold text-amber-300">60.0秒</div>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-[9px] text-slate-500">正解</div>
+                                            <div id="ear-mobile-correct" class="whitespace-nowrap text-base font-extrabold text-emerald-300">0</div>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-[9px] text-slate-500">コンボ</div>
+                                            <div id="ear-mobile-combo" class="whitespace-nowrap text-base font-extrabold text-sky-300">0 / 5</div>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <div class="text-[10px] text-slate-500">正解</div>
-                                        <div id="ear-mobile-correct" class="text-lg font-extrabold text-emerald-300">0</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-[10px] text-slate-500">コンボ</div>
-                                        <div id="ear-mobile-combo" class="text-lg font-extrabold text-sky-300">0 / 5</div>
-                                    </div>
+                                    <button id="ear-mobile-replay-btn" type="button" onclick="replayEarQuestion()" disabled aria-label="もう1回再生する" title="もう1回再生する" class="flex w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg border border-slate-700 bg-slate-800 px-0.5 py-1 text-[10px] font-semibold leading-tight text-slate-200 transition opacity-50 cursor-not-allowed">
+                                        <span aria-hidden="true" class="text-sm leading-none">🔁</span>
+                                        <span>もう1回</span>
+                                    </button>
                                 </div>
                             </div>
                             <div class="flex justify-between items-center mb-4">
@@ -1991,7 +1997,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.7';
+        const EAR_APP_VERSION = 'v1.1.8';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2136,12 +2142,14 @@
         }
 
         function updateEarReplayAvailability() {
-            const button = getEarElement('ear-replay-btn');
-            if (!button) return;
+            const buttons = [getEarElement('ear-replay-btn'), document.getElementById('ear-mobile-replay-btn')].filter(Boolean);
+            if (buttons.length === 0) return;
             const canReplay = !!earState.currentQuestion && !earState.answered && (earChallengeState.active || currentTabId === 'eartrain2');
-            button.disabled = !canReplay;
-            button.classList.toggle('opacity-50', !canReplay);
-            button.classList.toggle('cursor-not-allowed', !canReplay);
+            buttons.forEach(button => {
+                button.disabled = !canReplay;
+                button.classList.toggle('opacity-50', !canReplay);
+                button.classList.toggle('cursor-not-allowed', !canReplay);
+            });
         }
 
         function replayEarQuestion() {
