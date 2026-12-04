@@ -675,27 +675,6 @@
                                 <div id="ear-challenge-submit-status" class="text-[10px] text-slate-500"></div>
                             </div>
                         </div>
-                        <div id="ear-ranking-panel" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-                            <div class="flex items-center justify-between gap-3">
-                                <div class="text-xs text-slate-300 font-bold uppercase">現在のランキング</div>
-                                <button type="button" onclick="loadEarRankings()" class="text-xs text-sky-300 hover:text-white transition" title="ランキングを更新">更新</button>
-                            </div>
-                            <div id="ear-ranking-status" class="text-[10px] text-slate-500">読み込み中...</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <div>
-                                    <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
-                                    <ol id="ear-ranking-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
-                                </div>
-                                <div>
-                                    <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
-                                    <ol id="ear-ranking-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
-                                </div>
-                                <div>
-                                    <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
-                                    <ol id="ear-ranking-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- Answers Grid Side -->
@@ -727,6 +706,27 @@
                         </div>
                     </div>
                 </div>
+                <div id="ear-ranking-panel" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="text-xs text-slate-300 font-bold uppercase">現在のランキング</div>
+                        <button type="button" onclick="loadEarRankings()" class="text-xs text-sky-300 hover:text-white transition" title="ランキングを更新">更新</button>
+                    </div>
+                    <div id="ear-ranking-status" class="text-[10px] text-slate-500">読み込み中...</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
+                            <ol id="ear-ranking-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
+                            <ol id="ear-ranking-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
+                            <ol id="ear-ranking-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                        </div>
+                    </div>
+                </div>
             </section>
         </main>
 
@@ -742,6 +742,7 @@
         let masterNode = null;
         let earAudioBus = null;
         let earPlaybackToken = 0;
+        let earActiveNoteStops = [];
         let sampledModulePromise = null;
         const sampledInstruments = { piano: null, strings: null };
         const sampledInstrumentPromises = { piano: null, strings: null };
@@ -814,6 +815,11 @@
 
         function stopEarQuestionAudio() {
             earPlaybackToken++;
+            const stops = earActiveNoteStops;
+            earActiveNoteStops = [];
+            stops.forEach(stop => {
+                try { stop(); } catch (error) { /* A note may already have ended. */ }
+            });
             muteEarAudio();
         }
 
@@ -1007,6 +1013,7 @@
             try {
                 const ctx = getAudioContext();
                 const spatialRev = getReverbNode(ctx);
+                const sources = [];
 
                 // Master Envelope
                 const noteGain = ctx.createGain();
@@ -1047,6 +1054,7 @@
 
                     osc.start(time);
                     osc.stop(time + duration);
+                    sources.push(osc);
                 });
 
                 // Acoustic Felt Hammer Transient Attack Noise
@@ -1063,12 +1071,27 @@
                 noiseSrc.connect(noiseFilter);
                 noiseFilter.connect(noteGain);
                 noiseSrc.start(time);
+                sources.push(noiseSrc);
 
                 filter.connect(noteGain);
                 noteGain.connect(getEarAudioBus(ctx));
                 noteGain.connect(spatialRev);
+                let stopped = false;
+                return () => {
+                    if (stopped) return;
+                    stopped = true;
+                    const stopAt = ctx.currentTime + 0.005;
+                    try {
+                        noteGain.gain.cancelScheduledValues(stopAt);
+                        noteGain.gain.setValueAtTime(0.0001, stopAt);
+                    } catch (error) { /* The audio context may already be closing. */ }
+                    sources.forEach(source => {
+                        try { source.stop(stopAt); } catch (error) { /* The source may have ended. */ }
+                    });
+                };
             } catch (e) {
                 console.error(e);
+                return null;
             }
         }
 
@@ -1077,6 +1100,8 @@
             try {
                 const ctx = getAudioContext();
                 const spatialRev = getReverbNode(ctx);
+                const oscillators = [];
+                const lfos = [];
 
                 const masterGain = ctx.createGain();
                 masterGain.gain.setValueAtTime(0, time);
@@ -1108,33 +1133,53 @@
                     osc.start(time);
                     lfo.stop(time + duration);
                     osc.stop(time + duration);
+                    lfos.push(lfo);
+                    oscillators.push(osc);
                 });
 
                 bodyFilter.connect(masterGain);
                 masterGain.connect(getEarAudioBus(ctx));
                 masterGain.connect(spatialRev);
+                let stopped = false;
+                return () => {
+                    if (stopped) return;
+                    stopped = true;
+                    const stopAt = ctx.currentTime + 0.005;
+                    try {
+                        masterGain.gain.cancelScheduledValues(stopAt);
+                        masterGain.gain.setValueAtTime(0.0001, stopAt);
+                    } catch (error) { /* The audio context may already be closing. */ }
+                    lfos.forEach(lfo => {
+                        try { lfo.stop(stopAt); } catch (error) { /* The source may have ended. */ }
+                    });
+                    oscillators.forEach(osc => {
+                        try { osc.stop(stopAt); } catch (error) { /* The source may have ended. */ }
+                    });
+                };
             } catch (e) {
                 console.error(e);
+                return null;
             }
         }
 
         function playToneByInstrument(freq, time, duration = 1.8, volume = 0.25, inst = 'piano') {
             const sampled = sampledInstruments[inst];
+            let stop = null;
             if (sampled) {
                 const midi = Math.round(69 + 12 * Math.log2(freq / 440));
-                sampled.start({
+                stop = sampled.start({
                     note: midi,
                     time: Math.max(time, getAudioContext().currentTime + 0.01),
                     duration,
                     velocity: Math.round(Math.min(1, volume / 0.3) * 100)
                 });
-                return;
-            }
-            if (inst === 'strings') {
-                playRealisticStringsNote(freq, time, duration, volume);
+            } else if (inst === 'strings') {
+                stop = playRealisticStringsNote(freq, time, duration, volume);
             } else {
-                playRealisticPianoNote(freq, time, duration, volume);
+                stop = playRealisticPianoNote(freq, time, duration, volume);
             }
+            if (typeof stop === 'function') earActiveNoteStops.push(stop);
+            return stop;
         }
 
         function midiToFreq(midi) {
@@ -2051,20 +2096,23 @@
 
                 modeEntries.forEach((entry, index) => {
                     const item = document.createElement('li');
-                    item.className = 'flex items-center gap-1.5';
+                    item.className = 'grid grid-cols-[1.25rem,minmax(0,1fr)] gap-1.5 items-start';
                     const rank = document.createElement('span');
                     rank.className = 'w-3 text-slate-500';
                     rank.textContent = String(index + 1);
+                    const body = document.createElement('div');
+                    body.className = 'min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5';
                     const name = document.createElement('span');
-                    name.className = 'min-w-0 flex-1 truncate text-white';
+                    name.className = 'max-w-full break-words text-white';
                     name.textContent = String(entry.name || '名無し');
                     const score = document.createElement('span');
-                    score.className = 'font-bold text-emerald-300';
+                    score.className = 'shrink-0 font-bold text-emerald-300';
                     score.textContent = String(Number(entry.score)) + '問';
                     const time = document.createElement('span');
-                    time.className = 'text-slate-500';
+                    time.className = 'shrink-0 text-slate-500';
                     time.textContent = formatEarRankingTime(entry.elapsedMs);
-                    item.append(rank, name, score, time);
+                    body.append(name, score, time);
+                    item.append(rank, body);
                     list.appendChild(item);
                 });
             });
