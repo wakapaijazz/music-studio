@@ -226,6 +226,17 @@
             </nav>
         </header>
 
+        <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
+                <span>更新情報</span>
+                <span class="text-sky-300">最新 v1.2.1</span>
+            </summary>
+            <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.2.1（2026/12/5）</span> 復習問題の絞り込みと正誤件数表示を追加しました。</p>
+                <p><span class="font-bold text-slate-200">v1.2.0（2026/12/4）</span> をリリースしました。チャレンジ後に問題を復習できるようになりました。</p>
+            </div>
+        </details>
+
         <main class="flex-grow">
             <!-- ================= TAB 1: METRONOME ================= -->
             <section id="tab-metronome" class="space-y-6" role="tabpanel" aria-labelledby="tab-metronome-btn">
@@ -291,12 +302,11 @@
                                     <div class="flex justify-between items-center">
                                         <span class="text-sm font-bold text-rose-400">リズム A (基準拍)</span>
                                         <span class="text-xs bg-rose-950 text-rose-300 px-2 py-0.5 rounded border border-rose-800/50 inline-flex items-center gap-1" id="rhythm-a-label">
-                                            <input type="number" id="rhythm-a-beats" min="2" max="13" step="1" value="3" inputmode="numeric" aria-label="Rhythm A divisions" class="w-9 bg-transparent p-0 text-center font-semibold text-rose-300 focus:outline-none" oninput="updateRhythmA(this.value)">
-                                            <span>divisions</span>
+                                            <input type="number" id="rhythm-a-beats" min="2" max="13" step="1" value="3" inputmode="numeric" aria-label="リズムAの分割数" class="w-9 bg-transparent p-0 text-center font-semibold text-rose-300 focus:outline-none" oninput="updateRhythmA(this.value)">
                                         </span>
                                     </div>
                                     <div>
-                                        <label class="text-xs text-slate-400 block mb-1">音色 (Sound Tone)</label>
+                                        <label class="text-xs text-slate-400 block mb-1">音色</label>
                                         <select id="sound-a" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
                                             <option value="shaker">&#x30B7;&#x30A7;&#x30A4;&#x30AB;&#x30FC; (Shaker)</option>
                                             <option value="clap">&#x30CF;&#x30F3;&#x30C9;&#x30AF;&#x30E9;&#x30C3;&#x30D7; (Hand Clap)</option>
@@ -323,12 +333,11 @@
                                     <div class="flex justify-between items-center">
                                         <span class="text-sm font-bold text-sky-400">リズム B (均等分割)</span>
                                         <span class="text-xs bg-sky-950 text-sky-300 px-2 py-0.5 rounded border border-sky-800/50 inline-flex items-center gap-1" id="rhythm-b-label">
-                                            <input type="number" id="rhythm-b-beats" min="2" max="13" step="1" value="4" inputmode="numeric" aria-label="Rhythm B divisions" class="w-9 bg-transparent p-0 text-center font-semibold text-sky-300 focus:outline-none" oninput="updateRhythmB(this.value)">
-                                            <span>divisions</span>
+                                            <input type="number" id="rhythm-b-beats" min="2" max="13" step="1" value="4" inputmode="numeric" aria-label="リズムBの分割数" class="w-9 bg-transparent p-0 text-center font-semibold text-sky-300 focus:outline-none" oninput="updateRhythmB(this.value)">
                                         </span>
                                     </div>
                                     <div>
-                                        <label class="text-xs text-slate-400 block mb-1">音色 (Sound Tone)</label>
+                                        <label class="text-xs text-slate-400 block mb-1">音色</label>
                                         <select id="sound-b" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
                                             <option value="shaker">&#x30B7;&#x30A7;&#x30A4;&#x30AB;&#x30FC; (Shaker)</option>
                                             <option value="clap">&#x30CF;&#x30F3;&#x30C9;&#x30AF;&#x30E9;&#x30C3;&#x30D7; (Hand Clap)</option>
@@ -356,12 +365,11 @@
                                 <div class="flex justify-between items-center">
                                     <span class="text-sm font-bold text-emerald-400">&#x30EA;&#x30BA;&#x30E0; C (&#x5747;&#x7B49;&#x5206;&#x5272;)</span>
                                         <span class="text-xs bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800/50 inline-flex items-center gap-1" id="rhythm-c-label">
-                                            <input type="number" id="rhythm-c-beats" min="2" max="13" step="1" value="5" inputmode="numeric" aria-label="Rhythm C divisions" class="w-9 bg-transparent p-0 text-center font-semibold text-emerald-300 focus:outline-none" oninput="updateRhythmC(this.value)">
-                                            <span>divisions</span>
+                                            <input type="number" id="rhythm-c-beats" min="2" max="13" step="1" value="5" inputmode="numeric" aria-label="リズムCの分割数" class="w-9 bg-transparent p-0 text-center font-semibold text-emerald-300 focus:outline-none" oninput="updateRhythmC(this.value)">
                                         </span>
                                     </div>
                                 <div>
-                                    <label class="text-xs text-slate-400 block mb-1">&#x97F3;&#x8272; (Sound Tone)</label>
+                                    <label class="text-xs text-slate-400 block mb-1">&#x97F3;&#x8272;</label>
                                     <select id="sound-c" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
                                             <option value="shaker">&#x30B7;&#x30A7;&#x30A4;&#x30AB;&#x30FC; (Shaker)</option>
                                             <option value="clap">&#x30CF;&#x30F3;&#x30C9;&#x30AF;&#x30E9;&#x30C3;&#x30D7; (Hand Clap)</option>
@@ -388,12 +396,11 @@
                                 <div class="flex justify-between items-center">
                                     <span class="text-sm font-bold text-amber-400">&#x30EA;&#x30BA;&#x30E0; D (&#x5747;&#x7B49;&#x5206;&#x5272;)</span>
                                         <span class="text-xs bg-amber-950 text-amber-300 px-2 py-0.5 rounded border border-amber-800/50 inline-flex items-center gap-1" id="rhythm-d-label">
-                                            <input type="number" id="rhythm-d-beats" min="2" max="13" step="1" value="7" inputmode="numeric" aria-label="Rhythm D divisions" class="w-9 bg-transparent p-0 text-center font-semibold text-amber-300 focus:outline-none" oninput="updateRhythmD(this.value)">
-                                            <span>divisions</span>
+                                            <input type="number" id="rhythm-d-beats" min="2" max="13" step="1" value="7" inputmode="numeric" aria-label="リズムDの分割数" class="w-9 bg-transparent p-0 text-center font-semibold text-amber-300 focus:outline-none" oninput="updateRhythmD(this.value)">
                                         </span>
                                     </div>
                                 <div>
-                                    <label class="text-xs text-slate-400 block mb-1">&#x97F3;&#x8272; (Sound Tone)</label>
+                                    <label class="text-xs text-slate-400 block mb-1">&#x97F3;&#x8272;</label>
                                     <select id="sound-d" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
                                             <option value="shaker">&#x30B7;&#x30A7;&#x30A4;&#x30AB;&#x30FC; (Shaker)</option>
                                             <option value="clap">&#x30CF;&#x30F3;&#x30C9;&#x30AF;&#x30E9;&#x30C3;&#x30D7; (Hand Clap)</option>
@@ -623,7 +630,7 @@
                         </div>
 
                         <div>
-                            <label class="text-xs text-slate-400 font-medium block mb-1.5">再生音色 (Real Sound Engine)</label>
+                            <label class="text-xs text-slate-400 font-medium block mb-1.5">再生音色</label>
                             <select id="ear-instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
                                 <option value="piano" selected>🎹 リアル・グランドピアノ (Acoustic Piano)</option>
                                 <option value="strings">🎻 ストリングス・アンサンブル (String Ensemble)</option>
@@ -631,7 +638,7 @@
                                 <option value="flute">🎼 フルート</option>
                             </select>
                         </div>
-                        <div id="ear-audio-status" class="text-[10px] leading-relaxed text-slate-500">Sample sounds load on first playback</div>
+                        <div id="ear-audio-status" class="hidden text-[10px] leading-relaxed text-slate-500" aria-live="polite"></div>
 
                         <div id="ear-challenge-panel" class="hidden relative bg-slate-950 p-4 rounded-xl border border-sky-900/60 space-y-3">
                             <div id="ear-combo-bonus" class="ear-bonus-burst absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-sky-400/20 backdrop-blur-[2px]">
@@ -666,6 +673,7 @@
                                 <div>・持ち時間は60秒です。</div>
                                 <div>・正解すると自動で次の和音が鳴ります。</div>
                                 <div>・5連続正解で持ち時間が3秒追加され、コンボは0に戻ります。</div>
+                                <div>・和音は何度でも聴き直せます。ペナルティはありません。</div>
                                 <div>・時間切れで終了し、正解問題数を競います。</div>
                             </div>
                             <button id="ear-challenge-start" onclick="startEarChallenge()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">チャレンジ開始</button>
@@ -734,9 +742,15 @@
                     </div>
                 </div>
                 <div id="ear-challenge-review-panel" class="hidden bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-                    <div class="flex items-center justify-between gap-3">
-                        <h3 class="text-sm font-bold text-white">今回の復習</h3>
-                        <span id="ear-challenge-review-count" class="text-xs text-slate-400"></span>
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">今回の復習</h3>
+                            <span id="ear-challenge-review-count" class="text-xs text-slate-400"></span>
+                        </div>
+                        <div class="inline-flex self-start gap-1 rounded-lg bg-slate-900 p-1" role="group" aria-label="復習問題の絞り込み">
+                            <button id="ear-review-filter-all" type="button" aria-pressed="true" onclick="setEarChallengeReviewFilter('all')" class="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white">すべて</button>
+                            <button id="ear-review-filter-wrong" type="button" aria-pressed="false" onclick="setEarChallengeReviewFilter('wrong')" class="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700">間違いだけ</button>
+                        </div>
                     </div>
                     <ol id="ear-challenge-review-list" class="divide-y divide-slate-800"></ol>
                 </div>
@@ -868,8 +882,7 @@
 
         <!-- Footer -->
         <footer class="mt-8 pt-4 border-t border-slate-800/80 text-center text-xs text-slate-500">
-            Wakapai Music Studio Tools &bull; Powered by Web Audio API Dynamic Synthesis
-            <span class="ml-2" id="app-version"></span>
+            <span id="app-version"></span>
         </footer>
     </div>
 
@@ -888,10 +901,10 @@
         let activeSampleOutputGate = null;
         const EAR_SAMPLE_OUTPUT_VOLUMES = { piano: 94, strings: 88, 'electric-piano': 90, flute: 92 };
         const EAR_SAMPLE_LABELS = {
-            piano: 'piano',
-            strings: 'string ensemble',
-            'electric-piano': 'electric piano',
-            flute: 'flute'
+            piano: 'ピアノ',
+            strings: 'ストリングス',
+            'electric-piano': 'エレピ',
+            flute: 'フルート'
         };
 
         function setEarAudioStatus(message, isError = false) {
@@ -2004,7 +2017,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.2.0';
+        const EAR_APP_VERSION = 'v1.2.1';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
@@ -2110,7 +2123,8 @@
             elapsedMs: 0,
             submitted: false,
             history: [],
-            instrumentId: 'piano'
+            instrumentId: 'piano',
+            reviewFilter: 'all'
         };
 
         function isEarChallengeMode(mode) {
@@ -2254,7 +2268,8 @@
                 elapsedMs: 0,
                 submitted: false,
                 history: [],
-                instrumentId: document.getElementById('ear-instrument').value
+                instrumentId: document.getElementById('ear-instrument').value,
+                reviewFilter: 'all'
             };
             earState.total = 0;
             earState.correct = 0;
@@ -2347,8 +2362,39 @@
                 return;
             }
 
-            count.textContent = `${history.length}問`;
-            history.forEach((entry, index) => {
+            const correctCount = history.filter(entry => entry.wasCorrect).length;
+            const incorrectCount = history.length - correctCount;
+            const reviewFilter = earChallengeState.reviewFilter === 'wrong' ? 'wrong' : 'all';
+            count.textContent = `全${history.length}問｜正解 ${correctCount}問｜不正解 ${incorrectCount}問`;
+
+            const allFilter = document.getElementById('ear-review-filter-all');
+            const wrongFilter = document.getElementById('ear-review-filter-wrong');
+            if (allFilter) {
+                const selected = reviewFilter === 'all';
+                allFilter.setAttribute('aria-pressed', String(selected));
+                allFilter.className = selected
+                    ? 'rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white'
+                    : 'rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700';
+            }
+            if (wrongFilter) {
+                const selected = reviewFilter === 'wrong';
+                wrongFilter.setAttribute('aria-pressed', String(selected));
+                wrongFilter.className = selected
+                    ? 'rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white'
+                    : 'rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700';
+            }
+
+            const visibleEntries = history
+                .map((entry, index) => ({ entry, index }))
+                .filter(({ entry }) => reviewFilter !== 'wrong' || !entry.wasCorrect);
+            if (visibleEntries.length === 0) {
+                const empty = document.createElement('li');
+                empty.className = 'py-3 text-sm text-slate-400';
+                empty.textContent = '間違えた問題はありません。';
+                list.appendChild(empty);
+            }
+
+            visibleEntries.forEach(({ entry, index }) => {
                 const row = document.createElement('li');
                 row.className = 'flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between';
 
@@ -2386,6 +2432,12 @@
                 list.appendChild(row);
             });
             panel.classList.remove('hidden');
+        }
+
+        function setEarChallengeReviewFilter(filter) {
+            if (filter !== 'all' && filter !== 'wrong') return;
+            earChallengeState.reviewFilter = filter;
+            renderEarChallengeReview();
         }
 
         function playEarChallengeReview(index) {
@@ -2856,13 +2908,13 @@
             const instrumentId = isFreeEarMode(question.mode) ? 'ear-free-instrument' : 'ear-instrument';
             const inst = instrumentOverride || document.getElementById(instrumentId).value;
             if (!questionOverride) earState.currentPlaybackInstrument = inst;
-            const sampleLabel = EAR_SAMPLE_LABELS[inst] || 'instrument';
-            setEarAudioStatus('Loading ' + sampleLabel + ' samples...');
+            const sampleLabel = EAR_SAMPLE_LABELS[inst] || '音源';
+            setEarAudioStatus(sampleLabel + 'の音源を読み込み中...');
             const sampled = await loadSampledInstrument(ctx, inst, playbackToken);
             if (sampled) {
-                setEarAudioStatus('Using sampled ' + sampleLabel);
+                setEarAudioStatus(sampleLabel + '音源で再生中');
             } else {
-                setEarAudioStatus('Sample loading failed; using synth fallback.', true);
+                setEarAudioStatus('音源を読み込めませんでした。合成音で再生します。', true);
             }
 
             if (playbackToken !== earPlaybackToken || (!questionOverride && !earState.currentQuestion)) return;
