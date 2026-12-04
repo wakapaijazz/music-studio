@@ -951,6 +951,7 @@
 
         function stopEarQuestionAudio() {
             earPlaybackToken++;
+            muteEarAudio(0.005);
             const stops = earActiveNoteStops;
             earActiveNoteStops = [];
             stops.forEach(stop => {
@@ -958,11 +959,10 @@
             });
             Object.entries(sampledInstruments).forEach(([instrumentName, instrument]) => {
                 if (!instrument || typeof instrument.stop !== 'function') return;
-                try { instrument.stop({ time: 0 }); } catch (error) { /* The sampler may already be idle. */ }
+                try { instrument.stop(); } catch (error) { /* The sampler may already be idle. */ }
                 try { instrument.output.volume = 0; } catch (error) { /* The sampler output may not be ready. */ }
             });
             resetEarReverb();
-            muteEarAudio();
         }
 
         function setSampledInstrumentMuted(instrumentName, muted) {
@@ -1350,11 +1350,10 @@
                 });
                 stop = () => {
                     try {
-                        // smplr applies a release tail when stopped at the current time.
-                        // Time zero forces an immediate stop for already scheduled voices.
-                        cancelSample(0);
-                    } catch (error) {
+                        // Omitting the time stops at the current audio-context time.
                         cancelSample();
+                    } catch (error) {
+                        try { sampled.stop(midi); } catch (stopError) { /* The sampler may already be idle. */ }
                     }
                 };
             } else if (inst === 'strings') {
@@ -1959,7 +1958,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.1.2';
+        const EAR_APP_VERSION = 'v1.1.3';
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
         // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
