@@ -744,6 +744,7 @@
         let earAudioBus = null;
         let earPlaybackToken = 0;
         let earActiveNoteStops = [];
+        let reverbGraph = null;
         let sampledModulePromise = null;
         const sampledInstruments = { piano: null, strings: null };
         const sampledInstrumentPromises = { piano: null, strings: null };
@@ -821,6 +822,11 @@
             stops.forEach(stop => {
                 try { stop(); } catch (error) { /* A note may already have ended. */ }
             });
+            Object.values(sampledInstruments).forEach(instrument => {
+                if (!instrument || typeof instrument.stop !== 'function') return;
+                try { instrument.stop({ time: 0 }); } catch (error) { /* The sampler may already be idle. */ }
+            });
+            resetEarReverb();
             muteEarAudio();
         }
 
@@ -983,7 +989,7 @@
 
         let reverbNode = null;
         function getReverbNode(ctx) {
-            if (reverbNode) return reverbNode;
+            if (reverbGraph) return reverbGraph.input;
             const delay1 = ctx.createDelay();
             const delay2 = ctx.createDelay();
             const feedback = ctx.createGain();
@@ -1005,8 +1011,30 @@
             filter.connect(reverbMix);
             reverbMix.connect(getEarAudioBus(ctx));
 
+            reverbGraph = {
+                input: delay1,
+                diffuse: delay2,
+                filter: filter,
+                feedback: feedback,
+                output: reverbMix
+            };
             reverbNode = delay1;
             return reverbNode;
+        }
+
+        function resetEarReverb() {
+            if (!reverbGraph) return;
+            [
+                reverbGraph.input,
+                reverbGraph.diffuse,
+                reverbGraph.filter,
+                reverbGraph.feedback,
+                reverbGraph.output
+            ].forEach(node => {
+                try { node.disconnect(); } catch (error) { /* The node may already be disconnected. */ }
+            });
+            reverbGraph = null;
+            reverbNode = null;
         }
 
         // Dynamic Acoustic Piano Synthesizer with String Resonance & Body Tone
@@ -1168,12 +1196,21 @@
             let stop = null;
             if (sampled) {
                 const midi = Math.round(69 + 12 * Math.log2(freq / 440));
-                stop = sampled.start({
+                const cancelSample = sampled.start({
                     note: midi,
                     time: Math.max(time, getAudioContext().currentTime + 0.01),
                     duration,
                     velocity: Math.round(Math.min(1, volume / 0.3) * 100)
                 });
+                stop = () => {
+                    try {
+                        // smplr applies a release tail when stopped at the current time.
+                        // Time zero forces an immediate stop for already scheduled voices.
+                        cancelSample(0);
+                    } catch (error) {
+                        cancelSample();
+                    }
+                };
             } else if (inst === 'strings') {
                 stop = playRealisticStringsNote(freq, time, duration, volume);
             } else {
@@ -2046,6 +2083,8 @@
                 appVersion: EAR_APP_VERSION,
                 score: earChallengeState.correct,
                 correct: earChallengeState.correct,
+                incorrect: Math.max(0, earChallengeState.attempts - earChallengeState.correct),
+                attempts: earChallengeState.attempts,
                 elapsedMs: Math.round(earChallengeState.elapsedMs)
             };
             if (status) status.textContent = '送信中...';
