@@ -211,7 +211,7 @@
 
             <!-- Tab Buttons -->
             <nav class="flex max-w-full space-x-1 overflow-x-auto whitespace-nowrap rounded-xl border border-slate-800 bg-slate-900/80 p-1.5 text-sm sm:max-w-none" role="tablist" aria-label="Wakapai Music Studio tools">
-                <button type="button" id="tab-eartrain-btn" role="tab" aria-selected="false" aria-controls="tab-eartrain" onclick="switchTab('eartrain')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white sm:px-4">
+                <button type="button" id="tab-eartrain-btn" role="tab" aria-selected="true" aria-controls="tab-eartrain" onclick="switchTab('eartrain')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white tab-active sm:px-4">
                     🎧 耳トレ①
                 </button>
                 <button type="button" id="tab-eartrain2-btn" role="tab" aria-selected="false" aria-controls="tab-eartrain2" onclick="switchTab('eartrain2')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white sm:px-4">
@@ -220,7 +220,7 @@
                 <button type="button" id="tab-chords-btn" role="tab" aria-selected="false" aria-controls="tab-chords" onclick="switchTab('chords')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white sm:px-4">
                     🎹 ジャズ和音視覚化
                 </button>
-                <button type="button" id="tab-metronome-btn" role="tab" aria-selected="true" aria-controls="tab-metronome" onclick="switchTab('metronome')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white tab-active sm:px-4">
+                <button type="button" id="tab-metronome-btn" role="tab" aria-selected="false" aria-controls="tab-metronome" onclick="switchTab('metronome')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white sm:px-4">
                     ⏱️ 変拍子メトロノーム
                 </button>
             </nav>
@@ -241,7 +241,7 @@
 
         <main class="flex-grow">
             <!-- ================= TAB 1: METRONOME ================= -->
-            <section id="tab-metronome" class="space-y-6" role="tabpanel" aria-labelledby="tab-metronome-btn">
+            <section id="tab-metronome" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-metronome-btn">
                 <div class="grid grid-cols-1 md:grid-cols-[300px_minmax(0,1fr)] gap-6">
                     <!-- Control Panel Left -->
                     <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-5">
@@ -613,7 +613,7 @@
             </section>
 
             <!-- ================= TAB 3: EAR TRAINING ================= -->
-            <section id="tab-eartrain" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-eartrain-btn">
+            <section id="tab-eartrain" class="space-y-6" role="tabpanel" aria-labelledby="tab-eartrain-btn">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <!-- Control Side -->
                     <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-4">
@@ -1458,7 +1458,7 @@
             return document.getElementById(getEarUiPrefix() + id);
         }
 
-        let currentTabId = 'metronome';
+        let currentTabId = 'eartrain';
         function switchTab(tabId) {
             const tabIds = ['metronome', 'chords', 'eartrain', 'eartrain2'];
             if (currentTabId !== tabId) {
@@ -2688,7 +2688,7 @@
                 Object.entries(modes).forEach(([mode, list]) => {
                     if (!list) return;
                     list.innerHTML = '';
-                    const columns = 'grid grid-cols-[1.75rem_minmax(3.5rem,1fr)_2.5rem_2.5rem_4.1rem] gap-x-1';
+                    const columns = 'grid grid-cols-[1.5rem_4.5rem_2.5rem_2.5rem_3.8rem] gap-x-1';
                     const header = document.createElement('li');
                     header.className = `${columns} border-b border-slate-800 pb-1 text-[9px] leading-tight text-slate-500`;
                     header.setAttribute('role', 'presentation');
