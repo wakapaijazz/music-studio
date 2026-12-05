@@ -2694,7 +2694,7 @@
                     header.setAttribute('role', 'presentation');
                     ['順位', 'ユーザー名', 'スコア', '正解数', '日時'].forEach((label, index) => {
                         const cell = document.createElement('span');
-                        cell.className = index === 1 ? 'min-w-0' : 'text-right';
+                        cell.className = index === 1 ? 'min-w-0' : (index === 0 || index === 3 ? 'pr-2 text-right' : 'text-right');
                         cell.textContent = label;
                         header.appendChild(cell);
                     });
@@ -2718,7 +2718,7 @@
                         const item = document.createElement('li');
                         item.className = `${columns} items-start text-[10px] leading-tight`;
                         const rank = document.createElement('span');
-                        rank.className = 'text-right text-slate-500 tabular-nums';
+                        rank.className = 'pr-2 text-right text-slate-500 tabular-nums';
                         rank.textContent = String(index + 1);
                         const name = document.createElement('span');
                         name.className = 'min-w-0 break-words text-white';
@@ -2727,7 +2727,7 @@
                         score.className = 'text-right font-bold text-emerald-300 tabular-nums';
                         score.textContent = String(getEarRankingScore(entry)) + '点';
                         const correct = document.createElement('span');
-                        correct.className = 'text-right text-slate-300 tabular-nums';
+                        correct.className = 'pr-2 text-right text-slate-300 tabular-nums';
                         correct.textContent = String(getEarRankingCorrect(entry));
                         const date = document.createElement('span');
                         date.className = 'whitespace-nowrap text-right text-slate-500 tabular-nums';
