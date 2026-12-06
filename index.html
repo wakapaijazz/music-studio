@@ -229,9 +229,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.2.4</span>
+                <span class="text-sky-300">最新 v1.2.5</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.2.5（2026/12/6）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.4（2026/12/6）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.3（2026/12/5）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.2（2026/12/5）</span> 不正解数とコンボ数を反映した新スコアを導入しました。</p>
@@ -2030,7 +2031,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.2.4';
+        const EAR_APP_VERSION = 'v1.2.5';
         const EAR_ANSWER_SEQUENCE_MAX_LENGTH = 1024;
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
@@ -2456,13 +2457,10 @@
                     ? 'rounded bg-emerald-950 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300'
                     : 'rounded bg-rose-950 px-1.5 py-0.5 text-[10px] font-bold text-rose-300';
                 result.textContent = entry.wasCorrect ? '正解' : '不正解';
-                const question = document.createElement('span');
-                question.className = 'font-semibold text-white';
-                question.textContent = '問題: ' + entry.targetName;
                 const answer = document.createElement('span');
                 answer.className = 'text-slate-300';
                 answer.textContent = '回答: ' + entry.selectedName;
-                details.append(number, result, question, answer);
+                details.append(number, result, answer);
                 if (!entry.wasCorrect) {
                     const correctAnswer = document.createElement('span');
                     correctAnswer.className = 'font-semibold text-emerald-300';
