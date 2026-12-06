@@ -229,9 +229,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.2.5</span>
+                <span class="text-sky-300">最新 v1.2.6</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.2.6（2026/12/6）</span> ジャズ和音 Super Hardコースを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.5（2026/12/6）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.4（2026/12/6）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.3（2026/12/5）</span> 微修正を行いました。</p>
@@ -630,6 +631,7 @@
                                 <option value="chords-easy" selected>&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Easy</option>
                                 <option value="chords-medium">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Medium</option>
                                 <option value="chords-hard">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Hard</option>
+                                <option value="chords-super-hard">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Super Hard</option>
                             </select>
                         </div>
 
@@ -779,7 +781,7 @@
                     </div>
                     <div id="ear-ranking-status" class="text-[10px] text-slate-500">読み込み中...</div>
                     <div id="ear-ranking-week-panel" role="tabpanel" aria-labelledby="ear-ranking-week-tab" class="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
-                        <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                             <div>
                                 <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
                                 <ol id="ear-ranking-week-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
@@ -792,10 +794,14 @@
                                 <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
                                 <ol id="ear-ranking-week-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
                             </div>
+                            <div>
+                                <div class="text-[10px] font-bold text-cyan-300 mb-1">SUPER HARD</div>
+                                <ol id="ear-ranking-week-super-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                            </div>
                         </div>
                     </div>
                     <div id="ear-ranking-month-panel" role="tabpanel" aria-labelledby="ear-ranking-month-tab" class="hidden rounded-lg border border-slate-800 bg-slate-900/50 p-3">
-                        <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                             <div>
                                 <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
                                 <ol id="ear-ranking-month-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
@@ -807,6 +813,10 @@
                             <div>
                                 <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
                                 <ol id="ear-ranking-month-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[10px] font-bold text-cyan-300 mb-1">SUPER HARD</div>
+                                <ol id="ear-ranking-month-super-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
                             </div>
                         </div>
                     </div>
@@ -2031,11 +2041,11 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.2.5';
+        const EAR_APP_VERSION = 'v1.2.6';
         const EAR_ANSWER_SEQUENCE_MAX_LENGTH = 1024;
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzwIwmpuIVr73yghPr9S2Y7c4fZ8uAVoTwi26kaCzBStudwAm9-nmoB9JO7M3vDlb1-Xw/exec';
-        // Jazz chord pools. Difficulty is cumulative: Medium includes Easy, Hard includes both.
+        // Jazz chord pools. Difficulty is cumulative through Hard; Super Hard has its own exclusions.
         const EAR_ROOT_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
         const EAR_CHORDS = [
             // Major: major triads, major seventh chords and major extensions
@@ -2044,6 +2054,7 @@
             { name: 'Major 9th', symbol: String.fromCharCode(0x25B3) + '9', intervals: [0, 4, 7, 11, 14], difficulty: 3 },
             { name: 'Major 6/9', symbol: String.fromCharCode(0x25B3) + '(6,9)', intervals: [0, 4, 7, 9, 14], difficulty: 3 },
             { name: 'Major 9th sharp 11', symbol: String.fromCharCode(0x25B3) + '7(9,#11)', intervals: [0, 4, 7, 11, 14, 18], difficulty: 3 },
+            { name: 'Major 9th sharp 11 13', symbol: String.fromCharCode(0x25B3) + '7(9,#11,13)', intervals: [0, 4, 7, 11, 14, 18, 21], difficulty: 4 },
 
             // Minor: minor triads, minor seventh chords and minor extensions
             { name: 'Minor triad', symbol: '-', intervals: [0, 3, 7], difficulty: 1 },
@@ -2055,6 +2066,11 @@
             // Minor group tail: half-diminished and diminished chords
             { name: 'Half-diminished', symbol: '-7(b5)', intervals: [0, 3, 6, 10], difficulty: 2 },
             { name: 'Diminished 7th', symbol: 'dim7', intervals: [0, 3, 6, 9], difficulty: 2 },
+            { name: 'Half-diminished 9th', symbol: '-7(b5,9)', intervals: [0, 3, 6, 10, 14], difficulty: 4 },
+            { name: 'Half-diminished 9th 11th', symbol: '-7(b5,9,11)', intervals: [0, 3, 6, 10, 14, 17], difficulty: 4 },
+            { name: 'Half-diminished flat 9', symbol: '-7(b5,b9)', intervals: [0, 3, 6, 10, 13], difficulty: 4 },
+            { name: 'Diminished 7th with major 7th', symbol: 'dim7(' + String.fromCharCode(0x25B3) + '7)', intervals: [0, 3, 6, 9, 11], difficulty: 4 },
+            { name: 'Diminished 7th with 9th', symbol: 'dim7(9)', intervals: [0, 3, 6, 9, 14], difficulty: 4 },
 
             // Dominant seventh family
             { name: 'Dominant 7th', symbol: '7', intervals: [0, 4, 7, 10], difficulty: 1 },
@@ -2062,8 +2078,17 @@
             { name: 'Dominant 7th sus4 9th', symbol: '7sus4(9)', intervals: [0, 5, 7, 10, 14], difficulty: 3 },
             { name: 'Dominant 7th sus4 flat 9', symbol: '7sus4(b9)', intervals: [0, 5, 7, 10, 13], difficulty: 3 },
             { name: 'Dominant 7th flat 9 flat 13', symbol: '7(b9,b13)', intervals: [0, 4, 7, 10, 13, 20], difficulty: 3 },
-            { name: 'Dominant 7th flat 9 13', symbol: '7(b9,13)', intervals: [0, 4, 7, 10, 13, 21], difficulty: 3 }
+            { name: 'Dominant 7th flat 9 13', symbol: '7(b9,13)', intervals: [0, 4, 7, 10, 13, 21], difficulty: 3 },
+            { name: 'Dominant 7th 9 sharp 11 13', symbol: '7(9,#11,13)', intervals: [0, 4, 7, 10, 14, 18, 21], difficulty: 4 },
+            { name: 'Dominant 7th 9 flat 13', symbol: '7(9,b13)', intervals: [0, 4, 7, 10, 14, 20], difficulty: 4 },
+            { name: 'Dominant 7th flat 9 sharp 9 flat 13', symbol: '7(b9,#9,b13)', intervals: [0, 4, 7, 10, 13, 15, 20], difficulty: 4 },
+            { name: 'Dominant 7th flat 9 sharp 11 13', symbol: '7(b9,#11,13)', intervals: [0, 4, 7, 10, 13, 18, 21], difficulty: 4 }
         ];
+
+        const EAR_SUPER_HARD_EXCLUDED_CHORDS = new Set([
+            'Major triad', 'Major 7th', 'Minor triad', 'Minor 7th',
+            'Dominant 7th', 'Dominant 7th sus4', 'Half-diminished', 'Diminished 7th'
+        ]);
 
         function getEarRootName(rootMidi) {
             return EAR_ROOT_NAMES[rootMidi % 12];
@@ -2075,14 +2100,17 @@
 
         function getEarChordFamily(chord) {
             if (chord.name.startsWith('Major')) return 'major';
-            if (chord.name.startsWith('Minor') || chord.name === 'Half-diminished' || chord.name === 'Diminished 7th') return 'minor';
+            if (chord.name.startsWith('Minor') || chord.name.startsWith('Half-diminished') || chord.name.startsWith('Diminished')) return 'minor';
             return 'dominant';
         }
 
         function getEarChordPool(mode) {
-            const level = mode.split('-').pop();
-            const maximumDifficulty = { easy: 1, medium: 2, hard: 3 }[level] || 1;
-            return EAR_CHORDS.filter(chord => chord.difficulty <= maximumDifficulty);
+            const level = mode.replace(/^chords-/, '');
+            const maximumDifficulty = { easy: 1, medium: 2, hard: 3, 'super-hard': 4 }[level] || 1;
+            const eligibleChords = EAR_CHORDS.filter(chord => chord.difficulty <= maximumDifficulty);
+            return mode === 'chords-super-hard'
+                ? eligibleChords.filter(chord => !EAR_SUPER_HARD_EXCLUDED_CHORDS.has(chord.name))
+                : eligibleChords;
         }
 
         const EAR_ABSOLUTE_NOTE_NAMES = ['C', 'C#/Db', 'D', 'D#/Eb', 'E', 'F', 'F#/Gb', 'G', 'G#/Ab', 'A', 'A#/Bb', 'B'];
@@ -2125,7 +2153,7 @@
             currentPlaybackInstrument: ''
         };
 
-        const EAR_CHALLENGE_MODES = ['chords-easy', 'chords-medium', 'chords-hard'];
+        const EAR_CHALLENGE_MODES = ['chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard'];
         let earChallengeState = {
             active: false,
             mode: '',
@@ -2150,7 +2178,8 @@
             return {
                 'chords-easy': 'Jazz Chord Easy',
                 'chords-medium': 'Jazz Chord Medium',
-                'chords-hard': 'Jazz Chord Hard'
+                'chords-hard': 'Jazz Chord Hard',
+                'chords-super-hard': 'Jazz Chord Super Hard'
             }[mode] || 'Jazz Chord';
         }
 
@@ -2672,12 +2701,14 @@
                 week: {
                     'chords-easy': document.getElementById('ear-ranking-week-easy'),
                     'chords-medium': document.getElementById('ear-ranking-week-medium'),
-                    'chords-hard': document.getElementById('ear-ranking-week-hard')
+                    'chords-hard': document.getElementById('ear-ranking-week-hard'),
+                    'chords-super-hard': document.getElementById('ear-ranking-week-super-hard')
                 },
                 month: {
                     'chords-easy': document.getElementById('ear-ranking-month-easy'),
                     'chords-medium': document.getElementById('ear-ranking-month-medium'),
-                    'chords-hard': document.getElementById('ear-ranking-month-hard')
+                    'chords-hard': document.getElementById('ear-ranking-month-hard'),
+                    'chords-super-hard': document.getElementById('ear-ranking-month-super-hard')
                 }
             };
             const rankingEntries = Array.isArray(entries) ? entries : [];
