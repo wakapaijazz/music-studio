@@ -229,9 +229,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.2.8</span>
+                <span class="text-sky-300">最新 v1.2.9</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.2.9（2026/12/6）</span> コードネーム表記とSuper Hardコースを調整しました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.8（2026/12/6）</span> Super Hard コースに和音を追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.7（2026/12/6）</span> 不具合を修正しました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.6（2026/12/6）</span> ジャズ和音 Super Hard コースを追加しました。</p>
@@ -657,8 +658,7 @@
                             </div>
                             <div class="flex items-center justify-between gap-3">
                                 <div>
-                                    <div class="text-xs text-sky-300 font-bold uppercase">1分間チャレンジ</div>
-                                    <div id="ear-challenge-mode-label" class="text-sm text-white font-semibold">Jazz Chord Easy</div>
+                                    <div class="text-base text-sky-300 font-bold uppercase">1分間チャレンジ</div>
                                 </div>
                                 <div id="ear-challenge-state" class="text-[10px] text-slate-400">待機中</div>
                             </div>
@@ -2043,7 +2043,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.2.8';
+        const EAR_APP_VERSION = 'v1.2.9';
         const EAR_ANSWER_SEQUENCE_MAX_LENGTH = 1024;
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxUMgQIlollVP4eLPVJiPQzvcmnRWAmKycRcaIMeW3OEfugBRrmVDfNWNZ0qAtSyND1Mw/exec';
@@ -2054,19 +2054,20 @@
             // Major: major triads, major seventh chords and major extensions
             { name: 'Major triad', symbol: '', intervals: [0, 4, 7], difficulty: 1 },
             { name: 'Major 7th', symbol: String.fromCharCode(0x25B3) + '7', intervals: [0, 4, 7, 11], difficulty: 1 },
-            { name: 'Major 9th', symbol: String.fromCharCode(0x25B3) + '9', intervals: [0, 4, 7, 11, 14], difficulty: 3 },
+            { name: 'Major 9th', symbol: String.fromCharCode(0x25B3) + '7(9)', intervals: [0, 4, 7, 11, 14], difficulty: 3 },
             { name: 'Major 6/9', symbol: String.fromCharCode(0x25B3) + '(6,9)', intervals: [0, 4, 7, 9, 14], difficulty: 3 },
             { name: 'Major 9th sharp 11', symbol: String.fromCharCode(0x25B3) + '7(9,#11)', intervals: [0, 4, 7, 11, 14, 18], difficulty: 3 },
             { name: 'Major 9th sharp 11 13', symbol: String.fromCharCode(0x25B3) + '7(9,#11,13)', intervals: [0, 4, 7, 11, 14, 18, 21], difficulty: 4 },
+            { name: 'Major 7th sharp 5 9th', symbol: String.fromCharCode(0x25B3) + '7(#5,9)', intervals: [0, 4, 8, 11, 14], difficulty: 4 },
 
             // Minor: minor triads, minor seventh chords and minor extensions
             { name: 'Minor triad', symbol: '-', intervals: [0, 3, 7], difficulty: 1 },
             { name: 'Minor 7th', symbol: '-7', intervals: [0, 3, 7, 10], difficulty: 1 },
             { name: 'Minor Major 7th', symbol: '-' + String.fromCharCode(0x25B3) + '7', intervals: [0, 3, 7, 11], difficulty: 2 },
-            { name: 'Minor 6/9', symbol: '-6(9)', intervals: [0, 3, 7, 9, 14], difficulty: 4 },
-            { name: 'Minor 6th major 7th', symbol: '-6(' + String.fromCharCode(0x25B3) + '7)', intervals: [0, 3, 7, 9, 11], difficulty: 4 },
+            { name: 'Minor 6/9', symbol: '-(6,9)', intervals: [0, 3, 7, 9, 14], difficulty: 4 },
+            { name: 'Minor 6th major 7th', symbol: '-' + String.fromCharCode(0x25B3) + '7(6)', intervals: [0, 3, 7, 9, 11], difficulty: 4 },
             { name: 'Minor Major 9th', symbol: '-' + String.fromCharCode(0x25B3) + '7(9)', intervals: [0, 3, 7, 11, 14], difficulty: 4 },
-            { name: 'Minor 9th', symbol: '-9', intervals: [0, 3, 7, 10, 14], difficulty: 3 },
+            { name: 'Minor 9th', symbol: '-7(9)', intervals: [0, 3, 7, 10, 14], difficulty: 3 },
             { name: 'Minor 9th add 11th', symbol: '-7(9,11)', intervals: [0, 3, 7, 10, 14, 17], difficulty: 3 },
 
             // Minor group tail: half-diminished and diminished chords
@@ -2181,21 +2182,11 @@
             return EAR_CHALLENGE_MODES.includes(mode);
         }
 
-        function getEarChallengeModeLabel(mode) {
-            return {
-                'chords-easy': 'Jazz Chord Easy',
-                'chords-medium': 'Jazz Chord Medium',
-                'chords-hard': 'Jazz Chord Hard',
-                'chords-super-hard': 'Jazz Chord Super Hard'
-            }[mode] || 'Jazz Chord';
-        }
-
         function updateEarChallengeAvailability() {
             const mode = document.getElementById('ear-mode').value;
             const panel = document.getElementById('ear-challenge-panel');
             const start = document.getElementById('ear-challenge-start');
             const skip = document.getElementById('ear-skip-btn');
-            const modeLabel = document.getElementById('ear-challenge-mode-label');
             const mobileHud = document.getElementById('ear-mobile-hud');
             if (!panel) return;
 
@@ -2206,7 +2197,6 @@
                 document.getElementById('ear-feedback-row')?.classList.remove('hidden');
                 document.getElementById('ear-answer-heading')?.classList.remove('hidden');
             }
-            if (modeLabel) modeLabel.textContent = getEarChallengeModeLabel(mode);
             if (start) {
                 start.disabled = earChallengeState.active;
                 start.textContent = earChallengeState.active ? 'チャレンジ中...' : 'チャレンジ開始';
