@@ -229,9 +229,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.3.1</span>
+                <span class="text-sky-300">最新 v1.3.2</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.3.2（2026/12/7）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.1（2026/12/6）</span> Super Hard コースに和音を追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.0（2026/12/6）</span> 異名同音の表記とコードネームの並び順を調整しました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.9（2026/12/6）</span> コードネーム表記と Super Hard コースを調整しました。</p>
@@ -643,9 +644,9 @@
                         <div>
                             <label class="text-xs text-slate-400 font-medium block mb-1.5">再生音色</label>
                             <select id="ear-instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
-                                <option value="piano" selected>🎹 リアル・グランドピアノ (Acoustic Piano)</option>
-                                <option value="strings">🎻 ストリングス・アンサンブル (String Ensemble)</option>
-                                <option value="electric-piano">🎹 エレピ (Rhodes系)</option>
+                                <option value="piano" selected>🎹 グランドピアノ</option>
+                                <option value="strings">🎻 ストリングス</option>
+                                <option value="electric-piano">🎹 エレピ (Rhodes)</option>
                                 <option value="flute">🎼 フルート</option>
                             </select>
                         </div>
@@ -697,7 +698,7 @@
                                 <div class="text-xs text-slate-400">経過時間: <span id="ear-challenge-result-time">0.0</span>秒 / ボーナス: <span id="ear-challenge-result-bonus">0</span>秒</div>
                                 <div id="ear-challenge-zero-score" class="hidden text-xs text-slate-400">0問のため、ランキングには送信できません。</div>
                                 <div id="ear-challenge-submit-area" class="space-y-2">
-                                    <label class="block text-xs text-slate-400" for="ear-challenge-name">ランキング名</label>
+                                    <label class="block text-xs text-slate-400" for="ear-challenge-name">ユーザー名</label>
                                     <input id="ear-challenge-name" maxlength="16" autocomplete="nickname" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white" placeholder="名前（1〜16文字）">
                                     <div class="text-[10px] leading-relaxed text-slate-500">名前は1〜16文字。改行・HTML記号・先頭の = + - @ は使用できません。</div>
                                     <button id="ear-challenge-submit" onclick="submitEarChallengeScore()" class="w-full py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg transition">ランキングに送信</button>
@@ -848,9 +849,9 @@
                         <div>
                             <label class="text-xs text-slate-400 font-medium block mb-1.5" for="ear-free-instrument">再生音色</label>
                             <select id="ear-free-instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
-                                <option value="piano" selected>🎹 リアル・グランドピアノ</option>
-                                <option value="strings">🎻 ストリングス・アンサンブル</option>
-                                <option value="electric-piano">🎹 エレピ (Rhodes系)</option>
+                                <option value="piano" selected>🎹 グランドピアノ</option>
+                                <option value="strings">🎻 ストリングス</option>
+                                <option value="electric-piano">🎹 エレピ (Rhodes)</option>
                                 <option value="flute">🎼 フルート</option>
                             </select>
                         </div>
@@ -2043,7 +2044,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.3.1';
+        const EAR_APP_VERSION = 'v1.3.2';
         const EAR_ANSWER_SEQUENCE_MAX_LENGTH = 1024;
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxUMgQIlollVP4eLPVJiPQzvcmnRWAmKycRcaIMeW3OEfugBRrmVDfNWNZ0qAtSyND1Mw/exec';
@@ -2602,7 +2603,7 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
-                if (status) status.textContent = '送信リクエストを送信しました。実際の登録結果はランキングを更新してご確認ください。';
+                if (status) status.textContent = 'チャレンジ結果を送信しました。';
                 window.setTimeout(loadEarRankings, 800);
             } catch (error) {
                 if (status) status.textContent = '送信できませんでした。通信状態を確認してください。';
