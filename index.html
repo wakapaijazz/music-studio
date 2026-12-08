@@ -232,7 +232,7 @@
                 <span class="text-sky-300">最新 v1.3.4</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
-                <p><span class="font-bold text-slate-200">v1.3.4（2026/12/8）</span> 音声テストと再生安定性を改善しました。</p>
+                <p><span class="font-bold text-slate-200">v1.3.4（2026/12/8）</span> サンプル音源の音声テストに対応しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.3（2026/12/7）</span> コードネームの並び順を調整しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.2（2026/12/7）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.1（2026/12/6）</span> Super Hard コースに和音を追加しました。</p>
@@ -1025,39 +1025,31 @@
                 }
                 if (testToken !== earAudioTestToken) return;
 
-                const oscillator = ctx.createOscillator();
-                const gain = ctx.createGain();
-                const startAt = ctx.currentTime + 0.03;
-                gain.gain.setValueAtTime(0.0001, startAt);
-                gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.025);
-                gain.gain.setValueAtTime(0.18, startAt + 0.25);
-                gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.48);
-                oscillator.frequency.setValueAtTime(880, startAt);
-                oscillator.connect(gain);
-                gain.connect(ctx.destination);
-                let stopTestTone;
-                const removeStopHandler = () => {
-                    earActiveNoteStops = earActiveNoteStops.filter(stop => stop !== stopTestTone);
-                };
-                oscillator.onended = () => {
-                    removeStopHandler();
-                    oscillator.disconnect();
-                    gain.disconnect();
-                };
-                stopTestTone = () => {
-                    try { oscillator.stop(); } catch (error) { /* The test tone may already have ended. */ }
-                    removeStopHandler();
-                    try { oscillator.disconnect(); } catch (error) { /* Already disconnected. */ }
-                    try { gain.disconnect(); } catch (error) { /* Already disconnected. */ }
-                };
-                earActiveNoteStops.push(stopTestTone);
-                oscillator.start(startAt);
-                oscillator.stop(startAt + 0.5);
-                setEarAudioStatus('テスト音を再生しました。聞こえたか確認してください。');
+                const instrumentName = getEarElement('ear-instrument').value;
+                const sampleLabel = EAR_SAMPLE_LABELS[instrumentName] || '選択中の音色';
+                setEarAudioStatus(sampleLabel + 'のサンプル音源を読み込み中...');
+                const playbackToken = earPlaybackToken;
+                const loadResult = await loadSampledInstrumentWithTimeout(ctx, instrumentName, playbackToken);
+                if (testToken !== earAudioTestToken || playbackToken !== earPlaybackToken) return;
+
+                if (!loadResult.instrument) {
+                    const message = loadResult.reason === 'timeout'
+                        ? 'サンプル音源の読み込みがタイムアウトしました。通信環境を確認してください。'
+                        : 'サンプル音源をロードできませんでした。通信環境を確認してください。';
+                    setEarAudioStatus(message, true);
+                    return;
+                }
+
+                setSampledInstrumentMuted(instrumentName, false);
+                restoreEarAudio();
+                const stopTestNote = playToneByInstrument(midiToFreq(69), ctx.currentTime + 0.04, 0.8, 0.22, instrumentName);
+                if (typeof stopTestNote !== 'function') throw new Error('Sample test note could not be scheduled');
+                setEarAudioStatus(sampleLabel + 'のサンプル音を再生しました。聞こえたか確認してください。');
             } catch (error) {
                 if (testToken !== undefined && testToken !== earAudioTestToken) return;
                 console.error('Audio test failed.', error);
-                setEarAudioStatus('音声テストに失敗しました。ページを再読み込みしてお試しください。', true);
+                if (testToken !== undefined) stopEarQuestionAudio();
+                setEarAudioStatus('サンプル音源を再生できませんでした。', true);
             }
         }
 
