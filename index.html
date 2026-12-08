@@ -735,7 +735,7 @@
                     </div>
 
                     <!-- Answers Grid Side -->
-                    <div class="md:col-span-2 bg-slate-900/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
+                    <div class="md:col-span-2 bg-slate-900/60 px-1 py-5 sm:p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
                         <div>
                             <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-3 scroll-mt-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
                                 <div class="flex items-center gap-2">
@@ -779,7 +779,7 @@
                                 </div>
                             </div>
 
-                            <div id="ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-y-[9px] gap-x-1">
+                            <div id="ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-y-[9px] gap-x-[9px] sm:gap-x-1">
                                 <!-- Dynamically filled options -->
                             </div>
                             <button id="ear-replay-btn" type="button" onclick="replayEarQuestion()" disabled class="hidden mt-3 min-h-11 w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 font-semibold rounded-lg transition opacity-50 cursor-not-allowed sm:w-auto sm:min-w-48">🔁 もう1回再生する</button>
@@ -3192,7 +3192,7 @@
             const addOption = optName => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'min-w-0 whitespace-nowrap px-1 py-2.5 bg-slate-950 hover:bg-slate-800 hover:border-slate-300 active:scale-95 border border-slate-500 rounded-lg font-semibold text-[15px] leading-tight text-slate-200 transition text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-900';
+                btn.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-slate-950 hover:bg-slate-800 hover:border-slate-300 active:scale-95 border border-slate-500 rounded-lg font-semibold text-[15px] leading-tight text-slate-200 transition text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-900';
                 btn.textContent = optName;
                 btn.onclick = () => checkEarAnswer(optName, correctAnswerName, btn);
                 grid.appendChild(btn);
@@ -3425,23 +3425,23 @@
                 feedback.className = isFreeReview
                     ? 'text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50 break-words'
                     : 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
-                buttonEl.className = 'min-w-0 whitespace-nowrap px-1 py-2.5 bg-emerald-600 border border-emerald-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center shadow-lg';
+                buttonEl.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-emerald-600 border border-emerald-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center shadow-lg';
             } else {
                 earState.streak = 0;
                 feedback.textContent = isFreeReview ? `不正解 | 回答: ${selected} | 正解: ${correct}` : `❌ 不正解...（正解: ${correct}）`;
                 feedback.className = isFreeReview
                     ? 'text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50 break-words'
                     : 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
-                buttonEl.className = 'min-w-0 whitespace-nowrap px-1 py-2.5 bg-rose-600 border border-rose-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
+                buttonEl.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-rose-600 border border-rose-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
             }
 
             if (isFreeReview) {
                 getEarElement('ear-options-grid')?.querySelectorAll('button').forEach(option => {
                     option.disabled = true;
                     if (option.textContent === correct) {
-                        option.className = 'min-w-0 whitespace-nowrap px-1 py-2.5 bg-emerald-600 border border-emerald-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
+                        option.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-emerald-600 border border-emerald-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
                     } else if (option === buttonEl) {
-                        option.className = 'min-w-0 whitespace-nowrap px-1 py-2.5 bg-rose-600 border border-rose-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
+                        option.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-rose-600 border border-rose-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
                     } else {
                         option.classList.add('opacity-50', 'cursor-not-allowed');
                     }
@@ -3493,13 +3493,13 @@
                 }
                 feedback.textContent = reachedCombo ? '🎉 正解！ +3秒' : '🎉 正解です！';
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
-                buttonEl.className = 'min-w-0 whitespace-nowrap px-1 py-2.5 bg-emerald-600 border border-emerald-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center shadow-lg';
+                buttonEl.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-emerald-600 border border-emerald-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center shadow-lg';
             } else {
                 earState.streak = 0;
                 earChallengeState.combo = 0;
                 feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
-                buttonEl.className = 'min-w-0 whitespace-nowrap px-1 py-2.5 bg-rose-600 border border-rose-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
+                buttonEl.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-rose-600 border border-rose-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
             }
 
             updateEarChallengeUI(earChallengeState.deadline - performance.now());
