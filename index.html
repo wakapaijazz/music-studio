@@ -759,9 +759,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div id="ear-feedback-row" class="flex justify-between items-center mb-4">
-                                <h3 id="ear-answer-heading" class="text-sm font-bold text-slate-200">チャレンジ開始後に回答を選択</h3>
-                                <span id="ear-feedback" class="text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">スタートすると音が鳴ります</span>
+                            <div id="ear-feedback-row" class="hidden flex justify-between items-center mb-4">
+                                <span id="ear-feedback" role="status" aria-live="polite" class="text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400"></span>
                             </div>
 
                             <!-- Multiple Choice Buttons -->
@@ -2373,11 +2372,9 @@
 
         function setEarChallengeFeedbackLayout(active) {
             const row = document.getElementById('ear-feedback-row');
-            const heading = document.getElementById('ear-answer-heading');
-            row?.classList.remove('hidden');
+            row?.classList.toggle('hidden', !active);
             row?.classList.toggle('h-11', active);
             row?.classList.toggle('overflow-hidden', active);
-            heading?.classList.toggle('hidden', active);
         }
 
         function scrollToEarChallengePlayArea() {
@@ -2469,7 +2466,7 @@
             if (grid) grid.innerHTML = '';
             if (absolutePanel) absolutePanel.classList.add('hidden');
             if (feedback) {
-                feedback.textContent = 'スタートすると音が鳴ります';
+                feedback.textContent = '';
                 feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
             }
             if (submit) {
@@ -2668,7 +2665,6 @@
             const name = document.getElementById('ear-challenge-name');
             if (name && hasScore) name.focus();
             document.getElementById('ear-feedback-row')?.classList.add('hidden');
-            document.getElementById('ear-answer-heading')?.classList.add('hidden');
             renderEarChallengeReview();
         }
 
@@ -3134,7 +3130,7 @@
             const feedback = getEarElement('ear-feedback');
             const activeChallengeQuestion = earChallengeState.active && !isFreeEarMode(mode);
             setEarChallengeFeedbackLayout(activeChallengeQuestion);
-            feedback.textContent = isFreeEarMode(mode) ? '音を聴いて回答してください' : activeChallengeQuestion ? '' : 'スタートすると音が鳴ります';
+            feedback.textContent = isFreeEarMode(mode) ? '音を聴いて回答してください' : '';
             feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
 
             const rootMidi = 53 + Math.floor(Math.random() * 12);
