@@ -18,7 +18,7 @@
         .ear-ranking-row {
             display: grid;
             width: max-content;
-            grid-template-columns: var(--ear-ranking-rank-width, 24px) 4px minmax(var(--ear-ranking-name-width, 60px), max-content) 4px var(--ear-ranking-score-width, 36px) 4px var(--ear-ranking-correct-width, 36px) 8px var(--ear-ranking-date-width, 64px);
+            grid-template-columns: var(--ear-ranking-rank-width, 24px) 4px minmax(var(--ear-ranking-name-width, 60px), max-content) 4px var(--ear-ranking-score-width, 36px) 4px var(--ear-ranking-correct-width, 36px) 10px var(--ear-ranking-date-width, 64px);
         }
         .ear-ranking-row > :nth-child(1) { grid-column: 1; }
         .ear-ranking-row > :nth-child(2) { grid-column: 3; }
@@ -30,7 +30,7 @@
         }
         @media (max-width: 639px) {
             .ear-ranking-row {
-                grid-template-columns: var(--ear-ranking-rank-width-mobile, 22px) 6px minmax(var(--ear-ranking-name-width, 60px), max-content) 2px var(--ear-ranking-score-width-mobile, 32px) 2px var(--ear-ranking-correct-width-mobile, 32px) 6px var(--ear-ranking-date-width-mobile, 60px);
+                grid-template-columns: var(--ear-ranking-rank-width-mobile, 22px) 8px minmax(var(--ear-ranking-name-width, 60px), max-content) 2px var(--ear-ranking-score-width-mobile, 32px) 2px var(--ear-ranking-correct-width-mobile, 32px) 8px var(--ear-ranking-date-width-mobile, 60px);
             }
         }
         .tab-active {
