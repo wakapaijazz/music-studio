@@ -12,6 +12,24 @@
             background-color: #0f172a;
             color: #f8fafc;
         }
+        .ear-ranking-list {
+            overflow-x: auto;
+        }
+        .ear-ranking-row {
+            display: grid;
+            width: max-content;
+            grid-template-columns: 1.5rem minmax(var(--ear-ranking-name-min-width, 60px), max-content) 2.5rem 2.75rem 4rem;
+            column-gap: 4px;
+        }
+        .ear-ranking-row > :nth-child(2) {
+            white-space: nowrap;
+        }
+        @media (max-width: 639px) {
+            .ear-ranking-row {
+                grid-template-columns: 1.25rem minmax(var(--ear-ranking-name-min-width, 60px), max-content) 2rem 2rem 4rem;
+                column-gap: 1px;
+            }
+        }
         .tab-active {
             border-bottom: 3px solid #38bdf8;
             color: #38bdf8;
@@ -2935,27 +2953,34 @@
             const now = new Date();
 
             Object.entries(groups).forEach(([period, modes]) => {
+                const entriesByMode = Object.fromEntries(Object.keys(modes).map(mode => [mode, rankingEntries
+                    .filter(entry => {
+                        const score = getEarRankingScore(entry);
+                        return entry && entry.mode === mode && Number.isFinite(score) && isEarRankingEntryInPeriod(entry, period, now);
+                    })
+                    .sort(compareEarRankingEntries)
+                    .slice(0, 10)
+                ]));
+                const maxNameLength = Object.values(entriesByMode).reduce((longest, modeEntries) =>
+                    modeEntries.reduce((max, entry) => Math.max(max, Array.from(String(entry.name || '名無し')).length), longest), 0);
+                const nameMinWidth = `${Math.max(5, maxNameLength) * 12}px`;
+
                 Object.entries(modes).forEach(([mode, list]) => {
                     if (!list) return;
                     list.innerHTML = '';
-                    const columns = 'grid grid-cols-[1.5rem_3.5rem_2.5rem_2.75rem_4rem] gap-x-0.5 sm:grid-cols-[1.5rem_16em_2.5rem_2.75rem_4rem] sm:gap-x-1';
+                    list.classList.add('ear-ranking-list');
+                    list.style.setProperty('--ear-ranking-name-min-width', nameMinWidth);
                     const header = document.createElement('li');
-                    header.className = `${columns} border-b border-slate-800 pb-1 text-[11px] leading-tight text-slate-500`;
+                    header.className = 'ear-ranking-row border-b border-slate-800 pb-1 text-[10px] leading-tight text-slate-500 sm:text-[11px]';
                     header.setAttribute('role', 'presentation');
                     ['順位', 'ユーザー名', 'スコア', '正解数', '日時'].forEach((label, index) => {
                         const cell = document.createElement('span');
-                        cell.className = index === 1 ? 'min-w-0' : (index === 3 ? 'pr-2 text-right' : 'text-right');
+                        cell.className = index === 1 ? 'min-w-0' : 'text-right';
                         cell.textContent = label;
                         header.appendChild(cell);
                     });
                     list.appendChild(header);
-                    const modeEntries = rankingEntries
-                        .filter(entry => {
-                            const score = getEarRankingScore(entry);
-                            return entry && entry.mode === mode && Number.isFinite(score) && isEarRankingEntryInPeriod(entry, period, now);
-                        })
-                        .sort(compareEarRankingEntries)
-                        .slice(0, 10);
+                    const modeEntries = entriesByMode[mode] || [];
                     if (modeEntries.length === 0) {
                         const empty = document.createElement('li');
                         empty.className = 'col-span-5 text-slate-600';
@@ -2966,18 +2991,18 @@
 
                     modeEntries.forEach((entry, index) => {
                         const item = document.createElement('li');
-                        item.className = `${columns} items-start text-[12px] leading-tight`;
+                        item.className = 'ear-ranking-row items-start text-[12px] leading-tight';
                         const rank = document.createElement('span');
-                        rank.className = 'pr-2 text-right text-slate-500 tabular-nums';
+                        rank.className = 'text-right text-slate-500 tabular-nums sm:pr-2';
                         rank.textContent = String(index + 1);
                         const name = document.createElement('span');
-                        name.className = 'min-w-0 break-words text-white sm:whitespace-nowrap';
+                        name.className = 'min-w-0 text-white';
                         name.textContent = String(entry.name || '名無し');
                         const score = document.createElement('span');
                         score.className = 'text-right font-bold text-emerald-300 tabular-nums';
                         score.textContent = String(getEarRankingScore(entry)) + '点';
                         const correct = document.createElement('span');
-                        correct.className = 'pr-2 text-right text-slate-300 tabular-nums';
+                        correct.className = 'text-right text-slate-300 tabular-nums';
                         correct.textContent = String(getEarRankingCorrect(entry));
                         const date = document.createElement('span');
                         date.className = 'whitespace-nowrap text-right text-slate-500 tabular-nums';
