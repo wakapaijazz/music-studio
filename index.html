@@ -759,8 +759,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div id="ear-feedback-row" class="hidden flex justify-between items-center mb-4">
-                                <span id="ear-feedback" role="status" aria-live="polite" class="text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400"></span>
+                            <div id="ear-feedback-row" class="hidden flex justify-between items-center mb-1 md:mb-4">
+                                <span id="ear-feedback" role="status" aria-live="polite" class="text-[13px] leading-none md:leading-snug font-bold text-slate-400"></span>
                             </div>
 
                             <!-- Multiple Choice Buttons -->
@@ -2373,7 +2373,8 @@
         function setEarChallengeFeedbackLayout(active) {
             const row = document.getElementById('ear-feedback-row');
             row?.classList.toggle('hidden', !active);
-            row?.classList.toggle('h-11', active);
+            row?.classList.toggle('h-6', active);
+            row?.classList.toggle('md:h-11', active);
             row?.classList.toggle('overflow-hidden', active);
         }
 
@@ -2467,7 +2468,7 @@
             if (absolutePanel) absolutePanel.classList.add('hidden');
             if (feedback) {
                 feedback.textContent = '';
-                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
+                feedback.className = 'text-[13px] leading-none md:leading-snug font-bold text-slate-400';
             }
             if (submit) {
                 submit.disabled = false;
@@ -3131,7 +3132,9 @@
             const activeChallengeQuestion = earChallengeState.active && !isFreeEarMode(mode);
             setEarChallengeFeedbackLayout(activeChallengeQuestion);
             feedback.textContent = isFreeEarMode(mode) ? '音を聴いて回答してください' : '';
-            feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
+            feedback.className = isFreeEarMode(mode)
+                ? 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400'
+                : 'text-[13px] leading-none md:leading-snug font-bold text-slate-400';
 
             const rootMidi = 53 + Math.floor(Math.random() * 12);
 
@@ -3488,13 +3491,13 @@
                     showEarComboBonus();
                 }
                 feedback.textContent = reachedCombo ? '🎉 正解！ +3秒' : '🎉 正解です！';
-                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
+                feedback.className = 'whitespace-nowrap text-[13px] leading-none md:leading-snug font-bold px-2 md:px-2.5 py-0.5 md:py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-800/50';
                 buttonEl.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-emerald-600 border border-emerald-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center shadow-lg';
             } else {
                 earState.streak = 0;
                 earChallengeState.combo = 0;
                 feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
-                feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
+                feedback.className = 'whitespace-nowrap text-[13px] leading-none md:leading-snug font-bold px-2 md:px-2.5 py-0.5 md:py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
                 buttonEl.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-rose-600 border border-rose-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
             }
 
