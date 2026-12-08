@@ -229,9 +229,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.3.4</span>
+                <span class="text-sky-300">最新 v1.3.5</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.3.5（2026/12/8）</span> ランキング表示を見やすくしました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.4（2026/12/8）</span> サンプル音源の音声テストに対応しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.3（2026/12/7）</span> コードネームの並び順を調整しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.2（2026/12/7）</span> 微修正を行いました。</p>
@@ -625,7 +626,7 @@
 
             <!-- ================= TAB 3: EAR TRAINING ================= -->
             <section id="tab-eartrain" class="space-y-6" role="tabpanel" aria-labelledby="tab-eartrain-btn">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div id="ear-challenge-layout" class="grid grid-cols-1 scroll-mt-2 md:grid-cols-3 gap-6">
                     <!-- Control Side -->
                     <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-4">
                         <h2 class="text-base font-semibold text-sky-400 flex items-center gap-2">
@@ -714,7 +715,7 @@
                     <!-- Answers Grid Side -->
                     <div class="md:col-span-2 bg-slate-900/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
                         <div>
-                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-3 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
+                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-3 scroll-mt-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
                                 <div class="flex items-center gap-2">
                                     <div class="grid min-w-0 flex-1 grid-cols-4 gap-1 text-center">
                                         <div class="min-w-0">
@@ -789,40 +790,40 @@
                     <div id="ear-ranking-week-panel" role="tabpanel" aria-labelledby="ear-ranking-week-tab" class="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                             <div>
-                                <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
-                                <ol id="ear-ranking-week-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                <div class="text-[12px] font-bold text-emerald-300 mb-1">EASY</div>
+                                <ol id="ear-ranking-week-easy" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
                             <div>
-                                <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
-                                <ol id="ear-ranking-week-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                <div class="text-[12px] font-bold text-amber-300 mb-1">MEDIUM</div>
+                                <ol id="ear-ranking-week-medium" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
                             <div>
-                                <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
-                                <ol id="ear-ranking-week-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                <div class="text-[12px] font-bold text-rose-300 mb-1">HARD</div>
+                                <ol id="ear-ranking-week-hard" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
                             <div>
-                                <div class="text-[10px] font-bold text-cyan-300 mb-1">SUPER HARD</div>
-                                <ol id="ear-ranking-week-super-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                <div class="text-[12px] font-bold text-cyan-300 mb-1">SUPER HARD</div>
+                                <ol id="ear-ranking-week-super-hard" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
                         </div>
                     </div>
                     <div id="ear-ranking-month-panel" role="tabpanel" aria-labelledby="ear-ranking-month-tab" class="hidden rounded-lg border border-slate-800 bg-slate-900/50 p-3">
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                             <div>
-                                <div class="text-[10px] font-bold text-emerald-300 mb-1">EASY</div>
-                                <ol id="ear-ranking-month-easy" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                <div class="text-[12px] font-bold text-emerald-300 mb-1">EASY</div>
+                                <ol id="ear-ranking-month-easy" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
                             <div>
-                                <div class="text-[10px] font-bold text-amber-300 mb-1">MEDIUM</div>
-                                <ol id="ear-ranking-month-medium" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                <div class="text-[12px] font-bold text-amber-300 mb-1">MEDIUM</div>
+                                <ol id="ear-ranking-month-medium" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
                             <div>
-                                <div class="text-[10px] font-bold text-rose-300 mb-1">HARD</div>
-                                <ol id="ear-ranking-month-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                <div class="text-[12px] font-bold text-rose-300 mb-1">HARD</div>
+                                <ol id="ear-ranking-month-hard" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
                             <div>
-                                <div class="text-[10px] font-bold text-cyan-300 mb-1">SUPER HARD</div>
-                                <ol id="ear-ranking-month-super-hard" class="space-y-1 text-[10px] text-slate-300"></ol>
+                                <div class="text-[12px] font-bold text-cyan-300 mb-1">SUPER HARD</div>
+                                <ol id="ear-ranking-month-super-hard" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
                         </div>
                     </div>
@@ -2193,7 +2194,7 @@
         ];
 
         // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.3.4';
+        const EAR_APP_VERSION = 'v1.3.5';
         const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
         const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
         const EAR_ANSWER_SEQUENCE_MAX_LENGTH = 1024;
@@ -2347,20 +2348,41 @@
             return EAR_CHALLENGE_MODES.includes(mode);
         }
 
+        function setEarChallengeFeedbackLayout(active) {
+            const row = document.getElementById('ear-feedback-row');
+            const heading = document.getElementById('ear-answer-heading');
+            row?.classList.remove('hidden');
+            row?.classList.toggle('h-11', active);
+            row?.classList.toggle('overflow-hidden', active);
+            heading?.classList.toggle('hidden', active);
+        }
+
+        function scrollToEarChallengePlayArea() {
+            const isMobile = window.matchMedia?.('(max-width: 767px)').matches;
+            const target = document.getElementById(isMobile ? 'ear-mobile-hud' : 'ear-challenge-layout');
+            if (!target) return;
+            const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            window.requestAnimationFrame(() => {
+                target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            });
+        }
+
         function updateEarChallengeAvailability() {
             const mode = document.getElementById('ear-mode').value;
             const panel = document.getElementById('ear-challenge-panel');
             const start = document.getElementById('ear-challenge-start');
             const skip = document.getElementById('ear-skip-btn');
             const mobileHud = document.getElementById('ear-mobile-hud');
+            const optionGrid = document.getElementById('ear-options-grid');
             if (!panel) return;
 
             const available = isEarChallengeMode(mode);
             panel.classList.toggle('hidden', !available);
             if (mobileHud) mobileHud.classList.toggle('hidden', !available || !earChallengeState.active);
-            if (!earChallengeState.active) {
-                document.getElementById('ear-feedback-row')?.classList.remove('hidden');
-                document.getElementById('ear-answer-heading')?.classList.remove('hidden');
+            setEarChallengeFeedbackLayout(earChallengeState.active);
+            if (optionGrid) {
+                optionGrid.classList.remove('grid-cols-2', 'grid-cols-3');
+                optionGrid.classList.add(earChallengeState.active ? 'grid-cols-3' : 'grid-cols-2');
             }
             if (start) {
                 start.disabled = earChallengeState.active;
@@ -2552,6 +2574,7 @@
             updateEarScoreUI();
             const initialAudioReady = setupNewEarQuestion();
             updateEarAnswerAvailability();
+            scrollToEarChallengePlayArea();
             Promise.resolve(initialAudioReady).then(audioReady => {
                 if (!earChallengeState.active || !earChallengeState.starting) return;
                 if (!audioReady) {
@@ -2915,13 +2938,13 @@
                 Object.entries(modes).forEach(([mode, list]) => {
                     if (!list) return;
                     list.innerHTML = '';
-                    const columns = 'grid grid-cols-[1.75rem_3.5rem_2.5rem_2.75rem_3.8rem] gap-x-1';
+                    const columns = 'grid grid-cols-[1.5rem_3.5rem_2.5rem_2.75rem_4rem] gap-x-0.5 sm:gap-x-1';
                     const header = document.createElement('li');
-                    header.className = `${columns} border-b border-slate-800 pb-1 text-[9px] leading-tight text-slate-500`;
+                    header.className = `${columns} border-b border-slate-800 pb-1 text-[11px] leading-tight text-slate-500`;
                     header.setAttribute('role', 'presentation');
                     ['順位', 'ユーザー名', 'スコア', '正解数', '日時'].forEach((label, index) => {
                         const cell = document.createElement('span');
-                        cell.className = index === 1 ? 'min-w-0' : (index === 0 || index === 3 ? 'pr-2 text-right' : 'text-right');
+                        cell.className = index === 1 ? 'min-w-0' : (index === 3 ? 'pr-2 text-right' : 'text-right');
                         cell.textContent = label;
                         header.appendChild(cell);
                     });
@@ -2943,7 +2966,7 @@
 
                     modeEntries.forEach((entry, index) => {
                         const item = document.createElement('li');
-                        item.className = `${columns} items-start text-[10px] leading-tight`;
+                        item.className = `${columns} items-start text-[12px] leading-tight`;
                         const rank = document.createElement('span');
                         rank.className = 'pr-2 text-right text-slate-500 tabular-nums';
                         rank.textContent = String(index + 1);
@@ -3041,8 +3064,7 @@
 
             const feedback = getEarElement('ear-feedback');
             const activeChallengeQuestion = earChallengeState.active && !isFreeEarMode(mode);
-            document.getElementById('ear-feedback-row')?.classList.toggle('hidden', activeChallengeQuestion);
-            document.getElementById('ear-answer-heading')?.classList.toggle('hidden', activeChallengeQuestion);
+            setEarChallengeFeedbackLayout(activeChallengeQuestion);
             feedback.textContent = isFreeEarMode(mode) ? '音を聴いて回答してください' : activeChallengeQuestion ? '' : 'スタートすると音が鳴ります';
             feedback.className = 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
 
