@@ -250,9 +250,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.3.6</span>
+                <span class="text-sky-300">最新 v1.4.0</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.4.0（2026/12/10）</span> 特定の端末で音が再生されない問題に対応しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.6（2026/12/9）</span> コード表示の不具合を修正しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.5（2026/12/8）</span> ランキング表示を見やすくしました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.4（2026/12/8）</span> サンプル音源の音声テストに対応しました。</p>
@@ -668,14 +669,14 @@
 
                         <div>
                             <label class="text-xs text-slate-400 font-medium block mb-1.5">再生音色</label>
-                            <select id="ear-instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
+                            <select id="ear-instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none disabled:opacity-50">
                                 <option value="piano" selected>🎹 グランドピアノ</option>
                                 <option value="strings">🎻 ストリングス</option>
                                 <option value="electric-piano">🎹 エレピ (Rhodes)</option>
                                 <option value="flute">🎼 フルート</option>
                             </select>
                         </div>
-                        <button type="button" onclick="testEarAudio()" class="min-h-9 self-start rounded-lg border border-sky-700/70 bg-sky-950/60 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-900/70">🔊 音声テスト</button>
+                        <button id="ear-audio-test" type="button" onclick="testEarAudio()" class="min-h-9 self-start rounded-lg border border-sky-700/70 bg-sky-950/60 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-900/70 disabled:opacity-50 disabled:cursor-not-allowed">🔊 音声テスト</button>
                         <div id="ear-audio-status" class="hidden text-[10px] leading-relaxed text-slate-500" aria-live="polite"></div>
 
                         <div id="ear-challenge-panel" class="hidden relative bg-slate-950 px-4 pt-2 pb-4 rounded-xl border border-sky-900/60 space-y-3">
@@ -947,12 +948,10 @@
         let masterNode = null;
         let earAudioBus = null;
         let earPlaybackToken = 0;
-        let earAudioTestToken = 0;
-        let earSampleLoadToken = 0;
+        let earSampleLoadController = null;
         let earActiveNoteStops = [];
         let reverbGraph = null;
         let sampledModulePromise = null;
-        let sampledLoader = null;
         let activeSampledInstrument = null;
         let activeSampledInstrumentName = null;
         let activeSampleOutputGate = null;
@@ -1031,125 +1030,106 @@
         }
 
         async function testEarAudio() {
-            let ctx;
-            let testToken;
+            if (earChallengeState.active) return;
+            stopEarQuestionAudio();
+            const playbackToken = earPlaybackToken;
+            const note = 69;
+            const volume = 0.22;
             try {
-                ctx = getAudioContext();
-                stopEarQuestionAudio();
+                const ctx = getAudioContext();
                 earState.audioReady = false;
                 updateEarAnswerAvailability();
-                testToken = earAudioTestToken;
                 setEarAudioStatus('音声を準備しています...');
-                if (!await ensureAudioContextRunning(ctx)) {
-                    if (testToken !== earAudioTestToken) return;
+                const audioReady = await ensureAudioContextRunning(ctx);
+                if (playbackToken !== earPlaybackToken) return;
+                if (!audioReady) {
                     setEarAudioStatus('音声を開始できません。音量・消音モード・出力先を確認してください。', true);
                     return;
                 }
-                if (testToken !== earAudioTestToken) return;
 
                 const instrumentId = currentTabId === 'eartrain2' ? 'ear-free-instrument' : 'ear-instrument';
                 const instrumentName = document.getElementById(instrumentId).value;
                 const sampleLabel = EAR_SAMPLE_LABELS[instrumentName] || '選択中の音色';
                 setEarAudioStatus(sampleLabel + 'のサンプル音源を読み込み中...');
-                const playbackToken = earPlaybackToken;
-                const loadResult = await loadSampledInstrumentWithTimeout(ctx, instrumentName, playbackToken);
-                if (testToken !== earAudioTestToken || playbackToken !== earPlaybackToken) return;
+                const loadResult = await loadSampledInstrumentWithTimeout(ctx, instrumentName, [note], getEarSampleVelocity(volume), playbackToken);
+                if (playbackToken !== earPlaybackToken) return;
 
                 if (!loadResult.instrument) {
                     const message = loadResult.reason === 'timeout'
                         ? 'サンプル音源の読み込みがタイムアウトしました。通信環境を確認してください。'
-                        : 'サンプル音源をロードできませんでした。通信環境を確認してください。';
+                        : 'サンプル音源を読み込めませんでした。';
                     setEarAudioStatus(message, true);
                     return;
                 }
 
-                setSampledInstrumentMuted(instrumentName, false);
+                if (ctx.state !== 'running') throw new Error('Audio was interrupted during sample loading');
                 restoreEarAudio();
-                const stopTestNote = playToneByInstrument(midiToFreq(69), ctx.currentTime + 0.04, 0.8, 0.22, instrumentName);
-                if (typeof stopTestNote !== 'function') throw new Error('Sample test note could not be scheduled');
+                playEarNote(note, ctx.currentTime + 0.04, 0.8, volume, instrumentName);
                 setEarAudioStatus(sampleLabel + 'のサンプル音を再生しました。聞こえたか確認してください。');
             } catch (error) {
-                if (testToken !== undefined && testToken !== earAudioTestToken) return;
+                if (playbackToken !== earPlaybackToken) return;
                 console.error('Audio test failed.', error);
-                if (testToken !== undefined) stopEarQuestionAudio();
+                stopEarQuestionAudio();
                 setEarAudioStatus('サンプル音源を再生できませんでした。', true);
             }
         }
 
-        async function loadSampledInstrument(ctx, instrumentName, playbackToken, loadToken) {
+        async function loadSampledInstrumentWithTimeout(ctx, instrumentName, notes, velocity, playbackToken) {
+            const controller = new AbortController();
+            earSampleLoadController = controller;
+            const { signal } = controller;
             let instrument = null;
             let outputGate = null;
-            let moduleLoaded = false;
-            let modulePromise;
-            try {
-                sampledModulePromise ||= import('https://unpkg.com/smplr@0.24.0/dist/index.mjs');
-                modulePromise = sampledModulePromise;
-                const { SplendidGrandPiano, Soundfont, SampleLoader } = await modulePromise;
-                moduleLoaded = true;
-                if (playbackToken !== earPlaybackToken || loadToken !== earSampleLoadToken) return null;
-                if (!sampledLoader && typeof SampleLoader === 'function') sampledLoader = SampleLoader(ctx);
-
+            let timeoutId;
+            const load = async () => {
+                sampledModulePromise ||= import('./assets/ear-samples.mjs').catch(error => {
+                    sampledModulePromise = null;
+                    throw error;
+                });
+                const { createEarSampleInstrument } = await sampledModulePromise;
+                if (signal.aborted) return;
                 outputGate = ctx.createGain();
-                outputGate.gain.value = 1;
                 outputGate.connect(getEarAudioBus(ctx));
-                const options = {
+                instrument = createEarSampleInstrument(ctx, {
+                    instrument: instrumentName,
+                    notes,
+                    velocity,
+                    signal,
                     destination: outputGate,
-                    volume: EAR_SAMPLE_OUTPUT_VOLUMES[instrumentName],
-                    ...(sampledLoader ? { loader: sampledLoader } : {})
-                };
-                if (instrumentName === 'strings') {
-                    instrument = Soundfont(ctx, { ...options, instrument: 'string_ensemble_1', kit: 'MusyngKite' });
-                } else if (instrumentName === 'electric-piano') {
-                    instrument = Soundfont(ctx, { ...options, instrument: 'electric_piano_1', kit: 'MusyngKite' });
-                } else if (instrumentName === 'flute') {
-                    instrument = Soundfont(ctx, { ...options, instrument: 'flute', kit: 'MusyngKite' });
-                } else {
-                    instrument = SplendidGrandPiano(ctx, { ...options, decayTime: 1.2 });
-                }
+                    volume: EAR_SAMPLE_OUTPUT_VOLUMES[instrumentName]
+                });
                 await instrument.ready;
-                if (playbackToken !== earPlaybackToken || loadToken !== earSampleLoadToken) {
-                    instrument.dispose();
-                    outputGate.disconnect();
-                    return null;
+            };
+
+            let accepted = false;
+            try {
+                const ready = await Promise.race([
+                    load().then(() => true),
+                    new Promise(resolve => {
+                        timeoutId = window.setTimeout(() => resolve(false), EAR_SAMPLE_LOAD_TIMEOUT_MS);
+                    })
+                ]);
+                if (!ready) return { instrument: null, reason: 'timeout' };
+                if (signal.aborted || playbackToken !== earPlaybackToken || !instrument) {
+                    return { instrument: null, reason: 'cancelled' };
                 }
                 activeSampledInstrument = instrument;
                 activeSampledInstrumentName = instrumentName;
                 activeSampleOutputGate = outputGate;
-                return instrument;
+                accepted = true;
+                return { instrument, reason: 'ready' };
             } catch (error) {
-                if (!moduleLoaded && sampledModulePromise === modulePromise) sampledModulePromise = null;
-                try { instrument?.dispose(); } catch (disposeError) { /* The sampler may not have finished initializing. */ }
-                try { outputGate?.disconnect(); } catch (disconnectError) { /* The gate may already be disconnected. */ }
-                console.warn('Sampled instrument unavailable; using synth fallback.', error);
-                return null;
-            }
-        }
-
-        async function loadSampledInstrumentWithTimeout(ctx, instrumentName, playbackToken) {
-            const loadToken = ++earSampleLoadToken;
-            const loadPromise = loadSampledInstrument(ctx, instrumentName, playbackToken, loadToken);
-            let timeoutId;
-            let outcome;
-            try {
-                outcome = await Promise.race([
-                    loadPromise.then(
-                        instrument => ({ instrument }),
-                        error => ({ error })
-                    ),
-                    new Promise(resolve => {
-                        timeoutId = window.setTimeout(() => resolve({ timedOut: true }), EAR_SAMPLE_LOAD_TIMEOUT_MS);
-                    })
-                ]);
+                if (!signal.aborted) console.warn('Sampled instrument unavailable.', error);
+                return { instrument: null, reason: 'failed' };
             } finally {
                 window.clearTimeout(timeoutId);
+                if (earSampleLoadController === controller) earSampleLoadController = null;
+                if (!accepted) {
+                    controller.abort();
+                    try { instrument?.dispose(); } catch (error) { /* Loading may not have completed. */ }
+                    outputGate?.disconnect();
+                }
             }
-
-            if (outcome.timedOut) {
-                if (loadToken === earSampleLoadToken) earSampleLoadToken++;
-                return { instrument: null, reason: 'timeout' };
-            }
-            if (outcome.error || !outcome.instrument) return { instrument: null, reason: 'failed' };
-            return { instrument: outcome.instrument, reason: 'ready' };
         }
 
         function getMasterNode(ctx) {
@@ -1192,8 +1172,8 @@
 
         function stopEarQuestionAudio() {
             earPlaybackToken++;
-            earAudioTestToken++;
-            earSampleLoadToken++;
+            earSampleLoadController?.abort();
+            earSampleLoadController = null;
             muteEarAudio(0.005);
             const stops = earActiveNoteStops;
             earActiveNoteStops = [];
@@ -1217,17 +1197,6 @@
                 try { instrument.dispose(); } catch (error) { /* The sampler may already be disposed. */ }
             }
             resetEarReverb();
-        }
-
-        function setSampledInstrumentMuted(instrumentName, muted) {
-            if (activeSampledInstrumentName !== instrumentName) return;
-            const instrument = activeSampledInstrument;
-            if (!instrument || !instrument.output) return;
-            try {
-                instrument.output.volume = muted ? 0 : EAR_SAMPLE_OUTPUT_VOLUMES[instrumentName];
-            } catch (error) {
-                /* The sampler output may be unavailable while loading. */
-            }
         }
 
         function getAudioContext() {
@@ -1593,18 +1562,22 @@
             }
         }
 
-        function playToneByInstrument(freq, time, duration = 1.8, volume = 0.25, inst = 'piano') {
+        function getEarSampleVelocity(volume) {
+            return Math.round(Math.min(1, volume / 0.3) * 100);
+        }
+
+        function playEarNote(midi, time, duration, volume, inst) {
             const sampled = activeSampledInstrumentName === inst ? activeSampledInstrument : null;
             let stop = null;
             if (sampled) {
-                const midi = Math.round(69 + 12 * Math.log2(freq / 440));
                 const cancelSample = sampled.start({
                     note: midi,
-                    time: Math.max(time, getAudioContext().currentTime + 0.01),
+                    time: Math.max(time, audioCtx.currentTime + 0.01),
                     duration,
                     ampRelease: 0,
-                    velocity: Math.round(Math.min(1, volume / 0.3) * 100)
+                    velocity: getEarSampleVelocity(volume)
                 });
+                if (typeof cancelSample !== 'function') throw new Error(`Unable to schedule MIDI note ${midi}`);
                 stop = () => {
                     try {
                         // Omitting the time stops at the current audio-context time.
@@ -1614,12 +1587,12 @@
                     }
                 };
             } else if (inst === 'strings') {
-                stop = playRealisticStringsNote(freq, time, duration, volume);
+                stop = playRealisticStringsNote(midiToFreq(midi), time, duration, volume);
             } else {
-                stop = playRealisticPianoNote(freq, time, duration, volume);
+                stop = playRealisticPianoNote(midiToFreq(midi), time, duration, volume);
             }
-            if (typeof stop === 'function') earActiveNoteStops.push(stop);
-            return stop;
+            if (typeof stop !== 'function') throw new Error(`Unable to schedule MIDI note ${midi}`);
+            earActiveNoteStops.push(stop);
         }
 
         function midiToFreq(midi) {
@@ -1637,7 +1610,7 @@
         }
 
         function getEarUiPrefix() {
-            return currentTabId === 'eartrain2' || isFreeEarMode(earState.currentQuestion && earState.currentQuestion.mode) ? 'free-' : '';
+            return currentTabId === 'eartrain2' ? 'free-' : '';
         }
 
         function getEarElement(id) {
@@ -2214,10 +2187,10 @@
             { name: 'オクターブ (Octave)', semitones: 12 }
         ];
 
-        // Update this when scoring rules or playable content changes.
-        const EAR_APP_VERSION = 'v1.3.6';
+        const EAR_APP_VERSION = 'v1.4.0';
         const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
         const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
+        const EAR_ROOT_MIN_MIDI = 53;
         const EAR_ANSWER_SEQUENCE_MAX_LENGTH = 1024;
         const EAR_NEXT_QUESTION_DELAY_MS = 500;
         const EAR_RANKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxUMgQIlollVP4eLPVJiPQzvcmnRWAmKycRcaIMeW3OEfugBRrmVDfNWNZ0qAtSyND1Mw/exec';
@@ -2306,6 +2279,17 @@
                 : eligibleChords;
         }
 
+        function getEarChallengeMidiNotes(mode) {
+            const chords = getEarChordPool(mode);
+            const notes = new Set();
+            for (let root = EAR_ROOT_MIN_MIDI; root < EAR_ROOT_MIN_MIDI + 12; root++) {
+                for (const chord of chords) {
+                    for (const interval of chord.intervals) notes.add(root + interval);
+                }
+            }
+            return [...notes];
+        }
+
         const EAR_ABSOLUTE_NOTE_NAMES = ['C', 'C#/Db', 'D', 'D#/Eb', 'E', 'F', 'F#/Gb', 'G', 'G#/Ab', 'A', 'A#/Bb', 'B'];
         const EAR_ABSOLUTE_MIN_MIDI = 48; // C3
         const EAR_ABSOLUTE_MAX_MIDI = 72; // C5
@@ -2344,7 +2328,8 @@
             answered: false,
             audioReady: false,
             absoluteAnswer: [],
-            currentPlaybackInstrument: ''
+            currentPlaybackInstrument: '',
+            currentPlaybackSynth: false
         };
 
         const EAR_CHALLENGE_MODES = ['chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard'];
@@ -2363,6 +2348,7 @@
             submitted: false,
             history: [],
             instrumentId: 'piano',
+            pianoFallback: false,
             reviewFilter: 'all'
         };
 
@@ -2439,6 +2425,8 @@
             const mode = document.getElementById('ear-mode').value;
             const panel = document.getElementById('ear-challenge-panel');
             const start = document.getElementById('ear-challenge-start');
+            const instrument = document.getElementById('ear-instrument');
+            const audioTest = document.getElementById('ear-audio-test');
             const skip = document.getElementById('ear-skip-btn');
             const mobileHud = document.getElementById('ear-mobile-hud');
             const optionGrid = document.getElementById('ear-options-grid');
@@ -2458,6 +2446,8 @@
                 start.classList.toggle('opacity-50', start.disabled);
                 start.classList.toggle('cursor-not-allowed', start.disabled);
             }
+            if (instrument) instrument.disabled = earChallengeState.active;
+            if (audioTest) audioTest.disabled = earChallengeState.active;
             if (skip) {
                 skip.disabled = earChallengeState.active;
                 skip.classList.toggle('opacity-50', skip.disabled);
@@ -2490,7 +2480,7 @@
         function replayEarQuestion() {
             if (!earState.currentQuestion || (earState.answered && currentTabId !== 'eartrain2')) return;
             if (!earChallengeState.active && currentTabId !== 'eartrain2') return;
-            playEarQuestion();
+            playEarQuestion(null, earState.currentPlaybackInstrument, earState.currentPlaybackSynth);
         }
 
         function handleEarModeChange() {
@@ -2594,6 +2584,7 @@
         function startEarChallenge() {
             const mode = document.getElementById('ear-mode').value;
             if (!isEarChallengeMode(mode) || earChallengeState.active) return;
+            stopEarQuestionAudio();
 
             earChallengeState = {
                 active: true,
@@ -2610,8 +2601,10 @@
                 submitted: false,
                 history: [],
                 instrumentId: document.getElementById('ear-instrument').value,
+                pianoFallback: false,
                 reviewFilter: 'all'
             };
+            const challenge = earChallengeState;
             earState.total = 0;
             earState.correct = 0;
             earState.streak = 0;
@@ -2653,14 +2646,14 @@
             }
 
             scrollToEarChallengePlayArea().then(async () => {
-                if (!earChallengeState.active || !earChallengeState.starting) return;
+                if (earChallengeState !== challenge || !challenge.active || !challenge.starting) return;
                 let audioReady = false;
                 try {
                     audioReady = await setupNewEarQuestion();
                 } catch (error) {
                     console.error('Initial ear challenge question could not start.', error);
                 }
-                if (!earChallengeState.active || !earChallengeState.starting) return;
+                if (earChallengeState !== challenge || !challenge.active || !challenge.starting) return;
                 if (!audioReady) {
                     earChallengeState.active = false;
                     earChallengeState.starting = false;
@@ -2822,7 +2815,7 @@
         function playEarChallengeReview(index) {
             const entry = earChallengeState.history[index];
             if (!entry) return;
-            playEarQuestion({ mode: entry.mode, notes: entry.notes.slice() }, entry.instrumentId);
+            playEarQuestion({ mode: entry.mode, notes: entry.notes.slice() }, entry.instrumentId, entry.playedWithSynth);
         }
 
         function sanitizeEarChallengeName(rawName) {
@@ -3188,6 +3181,8 @@
             earState.answered = false;
             earState.audioReady = false;
             earState.absoluteAnswer = [];
+            earState.currentPlaybackInstrument = '';
+            earState.currentPlaybackSynth = false;
 
             const feedback = getEarElement('ear-feedback');
             const activeChallengeQuestion = earChallengeState.active && !isFreeEarMode(mode);
@@ -3197,7 +3192,7 @@
                 ? 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400'
                 : 'text-[13px] leading-none md:leading-snug font-bold text-slate-400';
 
-            const rootMidi = 53 + Math.floor(Math.random() * 12);
+            const rootMidi = EAR_ROOT_MIN_MIDI + Math.floor(Math.random() * 12);
 
             if (mode === 'intervals') {
                 const target = EAR_INTERVALS[Math.floor(Math.random() * EAR_INTERVALS.length)];
@@ -3374,7 +3369,7 @@
             prepareFreeEarReview();
         }
 
-        async function playEarQuestion(questionOverride = null, instrumentOverride = '') {
+        async function playEarQuestion(questionOverride = null, instrumentOverride = '', forceSynth = false) {
             const question = questionOverride || earState.currentQuestion;
             if (!question) return false;
             if (!questionOverride) {
@@ -3391,63 +3386,78 @@
             }
             stopEarQuestionAudio();
             const playbackToken = earPlaybackToken;
+            const isCurrent = () => playbackToken === earPlaybackToken && (questionOverride || earState.currentQuestion === question);
             const notes = question.notes.slice();
-            const instrumentId = isFreeEarMode(question.mode) ? 'ear-free-instrument' : 'ear-instrument';
-            const inst = instrumentOverride || document.getElementById(instrumentId).value;
-            if (!questionOverride) earState.currentPlaybackInstrument = inst;
+            const freeMode = isFreeEarMode(question.mode);
+            const challenge = !freeMode && !questionOverride && earChallengeState.active ? earChallengeState : null;
+            const instrumentId = freeMode ? 'ear-free-instrument' : 'ear-instrument';
+            const inst = instrumentOverride || challenge?.instrumentId || document.getElementById(instrumentId).value;
             const sampleLabel = EAR_SAMPLE_LABELS[inst] || '音源';
+            const isInterval = question.mode === 'intervals';
+            const isAbsolute = question.mode.startsWith('absolute-notes-');
+            const volume = isInterval ? 0.3 : isAbsolute ? 0.18 : 0.22;
+            let useSynth = forceSynth || (inst === 'piano' && challenge?.pianoFallback);
 
             setEarAudioStatus('音声の準備を確認しています...');
             const audioReady = await ensureAudioContextRunning(ctx);
-            if (playbackToken !== earPlaybackToken || (!questionOverride && !earState.currentQuestion)) return false;
+            if (!isCurrent()) return false;
             if (!audioReady) {
                 setEarAudioStatus('音声を開始できません。音量・消音モード・出力先を確認してください。', true);
                 return false;
             }
 
-            setEarAudioStatus(sampleLabel + 'の音源を読み込み中...');
-            const loadResult = await loadSampledInstrumentWithTimeout(ctx, inst, playbackToken);
-            if (playbackToken !== earPlaybackToken || (!questionOverride && !earState.currentQuestion)) return false;
-            const sampled = loadResult.instrument;
-            if (sampled) {
-                setEarAudioStatus(sampleLabel + '音源で再生中');
-            } else if (loadResult.reason === 'timeout') {
-                setEarAudioStatus('音源の読み込みが長引いたため、合成音に切り替えます。', true);
+            if (useSynth) {
+                setEarAudioStatus('合成音で再生中');
             } else {
-                setEarAudioStatus('音源のロードに失敗しました。合成音に切り替えます。', true);
+                setEarAudioStatus(sampleLabel + 'の音源を読み込み中...');
+                const requiredNotes = inst === 'piano' && challenge?.starting ? getEarChallengeMidiNotes(challenge.mode) : notes;
+                const loadResult = await loadSampledInstrumentWithTimeout(ctx, inst, requiredNotes, getEarSampleVelocity(volume), playbackToken);
+                if (!isCurrent()) return false;
+                useSynth = !loadResult.instrument;
+                if (!useSynth) {
+                    setEarAudioStatus(sampleLabel + '音源で再生中');
+                } else if (loadResult.reason === 'timeout') {
+                    setEarAudioStatus('音源の読み込みが長引いたため、合成音に切り替えます。', true);
+                } else {
+                    setEarAudioStatus('音源を読み込めなかったため、合成音に切り替えます。', true);
+                }
             }
 
-            if (sampled) setSampledInstrumentMuted(inst, false);
-            restoreEarAudio();
+            if (ctx.state !== 'running') {
+                const resumed = await ensureAudioContextRunning(ctx);
+                if (!isCurrent()) return false;
+                if (!resumed) {
+                    stopEarQuestionAudio();
+                    setEarAudioStatus('音声を再開できません。音声テストをお試しください。', true);
+                    return false;
+                }
+            }
+
             const scheduleNotes = () => {
+                restoreEarAudio();
                 const now = ctx.currentTime + 0.04;
-                if (question.mode === 'intervals') {
-                    playToneByInstrument(midiToFreq(notes[0]), now, 1.2, 0.3, inst);
-                    playToneByInstrument(midiToFreq(notes[1]), now + 0.6, 1.6, 0.3, inst);
-                } else if (question.mode.startsWith('absolute-notes-')) {
-                    notes.forEach(midi => {
-                        playToneByInstrument(midiToFreq(midi), now, 2.8, 0.18, inst);
-                    });
+                if (isInterval) {
+                    playEarNote(notes[0], now, 1.2, volume, inst);
+                    playEarNote(notes[1], now + 0.6, 1.6, volume, inst);
                 } else {
-                    notes.forEach((m, idx) => {
-                        playToneByInstrument(midiToFreq(m), now + (idx * 0.03), 2.2, 0.22, inst);
-                    });
+                    const spacing = isAbsolute ? 0 : 0.03;
+                    const duration = isAbsolute ? 2.8 : 2.2;
+                    notes.forEach((midi, i) => playEarNote(midi, now + i * spacing, duration, volume, inst));
                 }
             };
 
             try {
                 scheduleNotes();
             } catch (error) {
-                console.warn('Sampled instrument playback failed.', error);
-                if (!sampled) {
-                    stopEarQuestionAudio();
+                console.warn('Ear question playback failed.', error);
+                stopEarQuestionAudio();
+                if (useSynth) {
                     setEarAudioStatus('合成音の再生にも失敗しました。音声テストをお試しください。', true);
                     return false;
                 }
 
-                stopEarQuestionAudio();
+                useSynth = true;
                 setEarAudioStatus('音源の再生に失敗しました。合成音に切り替えます。', true);
-                restoreEarAudio();
                 try {
                     scheduleNotes();
                 } catch (fallbackError) {
@@ -3457,7 +3467,10 @@
                     return false;
                 }
             }
+            if (useSynth && inst === 'piano' && challenge) challenge.pianoFallback = true;
             if (!questionOverride) {
+                earState.currentPlaybackInstrument = inst;
+                earState.currentPlaybackSynth = useSynth;
                 earState.audioReady = true;
                 updateEarAnswerAvailability();
             }
@@ -3528,7 +3541,8 @@
                     selectedName: selected,
                     wasCorrect: selected === correct,
                     notes: question.notes.slice(),
-                    instrumentId: earState.currentPlaybackInstrument || earChallengeState.instrumentId
+                    instrumentId: earState.currentPlaybackInstrument || earChallengeState.instrumentId,
+                    playedWithSynth: earState.currentPlaybackSynth
                 });
             }
             earState.answered = true;
@@ -3564,8 +3578,9 @@
 
             updateEarChallengeUI(earChallengeState.deadline - performance.now());
             updateEarScoreUI();
+            const challenge = earChallengeState;
             setTimeout(() => {
-                if (earChallengeState.active) setupNewEarQuestion();
+                if (earChallengeState === challenge && challenge.active) setupNewEarQuestion();
             }, EAR_NEXT_QUESTION_DELAY_MS);
         }
 
