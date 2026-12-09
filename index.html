@@ -737,7 +737,7 @@
                     <!-- Answers Grid Side -->
                     <div class="md:col-span-2 bg-slate-900/60 px-1 py-5 sm:p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
                         <div>
-                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-3 scroll-mt-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
+                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-2 scroll-mt-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
                                 <div class="flex items-center gap-2">
                                     <div class="grid min-w-0 flex-1 grid-cols-4 gap-1 text-center">
                                         <div class="min-w-0">
@@ -2381,10 +2381,57 @@
         function scrollToEarChallengePlayArea() {
             const isMobile = window.matchMedia?.('(max-width: 767px)').matches;
             const target = document.getElementById(isMobile ? 'ear-mobile-hud' : 'ear-challenge-layout');
-            if (!target) return;
+            if (!target) return Promise.resolve();
             const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-            window.requestAnimationFrame(() => {
-                target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            const behavior = reduceMotion ? 'auto' : 'smooth';
+            return new Promise(resolve => {
+                let settled = false;
+                let moved = false;
+                let lastScrollY = window.scrollY;
+                let lastMovementAt = performance.now();
+                let animationFrameId;
+                let fallbackTimer;
+                const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    window.clearTimeout(fallbackTimer);
+                    window.removeEventListener('scroll', handleScroll);
+                    window.removeEventListener('scrollend', finish);
+                    document.removeEventListener('scrollend', finish);
+                    window.cancelAnimationFrame(animationFrameId);
+                    resolve();
+                };
+                const handleScroll = () => {
+                    const currentScrollY = window.scrollY;
+                    if (Math.abs(currentScrollY - lastScrollY) > 0.5) {
+                        moved = true;
+                        lastScrollY = currentScrollY;
+                        lastMovementAt = performance.now();
+                    }
+                };
+                const waitForScrollToSettle = now => {
+                    if (settled) return;
+                    handleScroll();
+                    const elapsed = now - startedAt;
+                    if ((moved && now - lastMovementAt >= 180) || (!moved && elapsed >= 250) || elapsed >= 3000) {
+                        finish();
+                        return;
+                    }
+                    animationFrameId = window.requestAnimationFrame(waitForScrollToSettle);
+                };
+                const startedAt = performance.now();
+
+                window.addEventListener('scroll', handleScroll, { passive: true });
+                window.addEventListener('scrollend', finish);
+                document.addEventListener('scrollend', finish);
+                fallbackTimer = window.setTimeout(finish, 3200);
+                try {
+                    target.scrollIntoView({ behavior, block: 'start' });
+                } catch (error) {
+                    finish();
+                    return;
+                }
+                animationFrameId = window.requestAnimationFrame(waitForScrollToSettle);
             });
         }
 
@@ -2595,10 +2642,24 @@
             updateEarChallengeAvailability();
             updateEarChallengeUI(60000);
             updateEarScoreUI();
-            const initialAudioReady = setupNewEarQuestion();
             updateEarAnswerAvailability();
-            scrollToEarChallengePlayArea();
-            Promise.resolve(initialAudioReady).then(audioReady => {
+            updateEarReplayAvailability();
+            const optionGrid = document.getElementById('ear-options-grid');
+            if (optionGrid) optionGrid.innerHTML = '';
+            try {
+                getAudioContext();
+            } catch (error) {
+                console.warn('AudioContext could not be initialized before scrolling.', error);
+            }
+
+            scrollToEarChallengePlayArea().then(async () => {
+                if (!earChallengeState.active || !earChallengeState.starting) return;
+                let audioReady = false;
+                try {
+                    audioReady = await setupNewEarQuestion();
+                } catch (error) {
+                    console.error('Initial ear challenge question could not start.', error);
+                }
                 if (!earChallengeState.active || !earChallengeState.starting) return;
                 if (!audioReady) {
                     earChallengeState.active = false;
