@@ -39,25 +39,57 @@
             font-weight: 600;
         }
         /* Piano Keyboard Styles */
+        .piano-keyboard {
+            --white-key-count: 15;
+            --white-key-width: 28px;
+            display: grid;
+            grid-template-columns: repeat(var(--white-key-count), minmax(0, 1fr));
+            position: relative;
+            width: calc(var(--white-key-count) * var(--white-key-width));
+            height: 9rem;
+            margin-inline: auto;
+            user-select: none;
+        }
+        .piano-keyboard.is-fit { width: 100%; }
+        .piano-keyboard > button {
+            appearance: none;
+            padding: 0;
+            cursor: pointer;
+        }
+        @media (min-width: 640px) {
+            .piano-keyboard { --white-key-width: 36px; }
+        }
+        @media (max-width: 639px) {
+            .piano-keyboard.is-fit .piano-key-label { display: none; }
+        }
         .piano-key-white {
+            position: relative;
+            min-width: 0;
+            height: 8rem;
             background: linear-gradient(to bottom, #ffffff 0%, #e2e8f0 100%);
             border: 1px solid #94a3b8;
             border-bottom-left-radius: 4px;
             border-bottom-right-radius: 4px;
             box-shadow: inset 0 -3px 0 #cbd5e1;
-            transition: all 0.1s ease;
+            transition: box-shadow 0.1s ease;
         }
         .piano-key-white.active {
             background: linear-gradient(to bottom, #38bdf8 0%, #0284c7 100%) !important;
             box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
         }
         .piano-key-black {
+            position: absolute;
+            top: 0;
+            z-index: 1;
+            width: calc(68% / var(--white-key-count));
+            height: 5rem;
+            transform: translateX(-50%);
             background: linear-gradient(to bottom, #334155 0%, #0f172a 100%);
             border: 1px solid #1e293b;
             border-bottom-left-radius: 3px;
             border-bottom-right-radius: 3px;
             box-shadow: inset 0 -2px 0 #020617;
-            transition: all 0.1s ease;
+            transition: box-shadow 0.1s ease;
         }
         .piano-key-black.active {
             background: linear-gradient(to bottom, #0284c7 0%, #0369a1 100%) !important;
@@ -250,9 +282,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.4.0</span>
+                <span class="text-sky-300">最新 v1.4.1</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.4.1（2026/12/11）</span> 音声と鍵盤表示を修正し、短6度を追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.0（2026/12/10）</span> 特定の端末で音が再生されない問題に対応しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.6（2026/12/9）</span> コード表示の不具合を修正しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.5（2026/12/8）</span> ランキング表示を見やすくしました。</p>
@@ -617,7 +650,7 @@
                         <!-- Responsive Keyboard Wrapper -->
                         <div class="w-full relative bg-slate-900/90 p-3 rounded-xl border border-slate-800/80">
                             <div id="keyboard-scroll-wrapper" class="w-full overflow-x-auto pb-2 pt-1 keyboard-scroll-container">
-                                <div id="piano-keyboard" class="flex relative h-36 select-none justify-center mx-auto min-w-max px-2">
+                                <div id="piano-keyboard" class="piano-keyboard">
                                     <!-- Dynamically generated piano keys -->
                                 </div>
                             </div>
@@ -950,7 +983,8 @@
         let earPlaybackToken = 0;
         let earSampleLoadController = null;
         let earActiveNoteStops = [];
-        let reverbGraph = null;
+        let earReverbGraph = null;
+        let chordAudioRoute = null;
         let sampledModulePromise = null;
         let activeSampledInstrument = null;
         let activeSampledInstrumentName = null;
@@ -1358,9 +1392,7 @@
 
         /* --- HIGH QUALITY INSTRUMENT SYNTHESIZERS (ENHANCED AUDIO ENGINE) --- */
 
-        let reverbNode = null;
-        function getReverbNode(ctx) {
-            if (reverbGraph) return reverbGraph.input;
+        function createReverbGraph(ctx, destination) {
             const delay1 = ctx.createDelay();
             const delay2 = ctx.createDelay();
             const feedback = ctx.createGain();
@@ -1380,39 +1412,54 @@
             const reverbMix = ctx.createGain();
             reverbMix.gain.value = 0.28;
             filter.connect(reverbMix);
-            reverbMix.connect(getEarAudioBus(ctx));
+            reverbMix.connect(destination);
 
-            reverbGraph = {
+            return {
                 input: delay1,
                 diffuse: delay2,
                 filter: filter,
                 feedback: feedback,
                 output: reverbMix
             };
-            reverbNode = delay1;
-            return reverbNode;
+        }
+
+        function getEarReverbInput(ctx) {
+            earReverbGraph ||= createReverbGraph(ctx, getEarAudioBus(ctx));
+            return earReverbGraph.input;
+        }
+
+        function disconnectReverbGraph(graph) {
+            if (!graph) return;
+            Object.values(graph).forEach(node => node.disconnect());
         }
 
         function resetEarReverb() {
-            if (!reverbGraph) return;
-            [
-                reverbGraph.input,
-                reverbGraph.diffuse,
-                reverbGraph.filter,
-                reverbGraph.feedback,
-                reverbGraph.output
-            ].forEach(node => {
-                try { node.disconnect(); } catch (error) { /* The node may already be disconnected. */ }
-            });
-            reverbGraph = null;
-            reverbNode = null;
+            disconnectReverbGraph(earReverbGraph);
+            earReverbGraph = null;
+        }
+
+        function getChordAudioRoute(ctx) {
+            if (!chordAudioRoute) {
+                const output = ctx.createGain();
+                output.connect(getMasterNode(ctx));
+                chordAudioRoute = { output, reverb: createReverbGraph(ctx, output) };
+            }
+            return chordAudioRoute;
+        }
+
+        function stopChordAudio() {
+            if (!chordAudioRoute) return;
+            chordAudioRoute.output.disconnect();
+            disconnectReverbGraph(chordAudioRoute.reverb);
+            chordAudioRoute = null;
         }
 
         // Dynamic Acoustic Piano Synthesizer with String Resonance & Body Tone
-        function playRealisticPianoNote(freq, time, duration = 2.2, volume = 0.35) {
+        function playRealisticPianoNote(freq, time, duration = 2.2, volume = 0.35, route = null) {
             try {
                 const ctx = getAudioContext();
-                const spatialRev = getReverbNode(ctx);
+                const destination = route ? route.output : getEarAudioBus(ctx);
+                const spatialRev = route ? route.reverb.input : getEarReverbInput(ctx);
                 const sources = [];
 
                 // Master Envelope
@@ -1474,7 +1521,7 @@
                 sources.push(noiseSrc);
 
                 filter.connect(noteGain);
-                noteGain.connect(getEarAudioBus(ctx));
+                noteGain.connect(destination);
                 noteGain.connect(spatialRev);
                 let stopped = false;
                 return () => {
@@ -1499,7 +1546,7 @@
         function playRealisticStringsNote(freq, time, duration = 2.8, volume = 0.28) {
             try {
                 const ctx = getAudioContext();
-                const spatialRev = getReverbNode(ctx);
+                const spatialRev = getEarReverbInput(ctx);
                 const oscillators = [];
                 const lfos = [];
 
@@ -1621,8 +1668,18 @@
         function switchTab(tabId) {
             const tabIds = ['metronome', 'chords', 'eartrain', 'eartrain2'];
             if (currentTabId !== tabId) {
-                if (currentTabId === 'eartrain' && earChallengeState.active) finishEarChallenge();
-                stopEarQuestionAudio();
+                if (currentTabId === 'chords') {
+                    stopChordAudio();
+                } else if (currentTabId === 'eartrain') {
+                    if (earChallengeState.active) finishEarChallenge();
+                    else stopEarQuestionAudio();
+                } else if (currentTabId === 'eartrain2') {
+                    stopEarQuestionAudio();
+                    if (earState.currentQuestion && !earState.answered) {
+                        earState.audioReady = false;
+                        updateEarAnswerAvailability();
+                    }
+                }
             }
             currentTabId = tabId;
             tabIds.forEach(id => {
@@ -1922,14 +1979,17 @@
         const KEYBOARD_BASE_MAX_MIDI = 72; // C5
         let isKeyboardFitMode = false;
 
+        function isBlackPianoKey(midi) {
+            return [1, 3, 6, 8, 10].includes(midi % 12);
+        }
+
         function getKeyboardRange(activeMidis) {
             const validMidis = activeMidis.filter(Number.isFinite);
             const minActive = validMidis.length ? Math.min(...validMidis) : KEYBOARD_BASE_MIN_MIDI;
             const maxActive = validMidis.length ? Math.max(...validMidis) : KEYBOARD_BASE_MAX_MIDI;
-            return {
-                min: Math.max(24, Math.min(KEYBOARD_BASE_MIN_MIDI, minActive - 2)),
-                max: Math.min(96, Math.max(KEYBOARD_BASE_MAX_MIDI, maxActive + 2))
-            };
+            const min = Math.max(24, Math.min(KEYBOARD_BASE_MIN_MIDI, minActive - 2));
+            const max = Math.min(96, Math.max(KEYBOARD_BASE_MAX_MIDI, maxActive + 2));
+            return { min: min - Number(isBlackPianoKey(min)), max: max + Number(isBlackPianoKey(max)) };
         }
 
         function toggleKeyboardFit() {
@@ -2004,24 +2064,19 @@
         const ROOT_LETTER_INDICES = { C: 0, Db: 1, D: 1, Eb: 2, E: 2, F: 3, Gb: 4, G: 4, Ab: 5, A: 5, Bb: 6, B: 6 };
         const NOTE_LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
-        function getChordNoteName(root, interval, degree) {
-            if (!degree || degree === 'Root') return degree === 'Root' ? root : getNoteNameFromMidi(48 + NOTE_OFFSET[root] + interval);
-            const match = degree.match(/(\d+)/);
-            if (!match) return getNoteNameFromMidi(48 + NOTE_OFFSET[root] + interval);
-            const degreeNumber = Number(match[1]);
-            const letterOffset = CHORD_DEGREE_LETTER_OFFSETS[degreeNumber];
-            if (letterOffset === undefined) return getNoteNameFromMidi(48 + NOTE_OFFSET[root] + interval);
+        function getChordNoteNameWithOctave(root, interval, degree = '') {
+            const midi = 48 + NOTE_OFFSET[root] + interval;
+            if (degree === 'Root') return root + (Math.floor(midi / 12) - 1);
+            const letterOffset = CHORD_DEGREE_LETTER_OFFSETS[Number(degree.match(/\d+/)?.[0])];
+            if (letterOffset === undefined) return getNoteNameWithOctaveFromMidi(midi);
             const rootLetterIndex = ROOT_LETTER_INDICES[root];
             const letterIndex = (rootLetterIndex + letterOffset) % 7;
             const naturalPitch = NATURAL_PITCH_CLASSES[letterIndex];
-            const actualPitch = (NOTE_OFFSET[root] + interval) % 12;
-            const accidental = ((actualPitch - naturalPitch + 6) % 12) - 6;
-            const accidentalText = accidental === -2 ? String.fromCharCode(0x266D, 0x266D) : accidental === -1 ? String.fromCharCode(0x266D) : accidental === 1 ? String.fromCharCode(0x266F) : accidental === 2 ? String.fromCharCode(0x266F, 0x266F) : '';
-            return NOTE_LETTERS[letterIndex] + accidentalText;
-        }
-        function getChordNoteNameWithOctave(root, interval, degree) {
-            const midi = 48 + NOTE_OFFSET[root] + interval;
-            return getChordNoteName(root, interval, degree) + (Math.floor(midi / 12) - 1);
+            const accidental = ((midi % 12 - naturalPitch + 18) % 12) - 6;
+            const accidentalText = (accidental < 0 ? '♭' : '♯').repeat(Math.abs(accidental));
+            // An accidental can cross the C boundary without changing the spelled octave.
+            const octave = (midi - naturalPitch - accidental) / 12 - 1;
+            return NOTE_LETTERS[letterIndex] + accidentalText + octave;
         }
         function getVoicingData(quality, style, tension = 'default') {
             const fallback = VOICING_DATABASE['7']['rootlessA'];
@@ -2033,15 +2088,11 @@
             const shell = M7B5_SHELLS[style] || M7B5_SHELLS.rootlessA;
             const tensionKey = tension === 'default' ? M7B5_DEFAULT_TENSIONS[style] : tension;
             const extension = M7B5_TENSIONS[tensionKey] || M7B5_TENSIONS.none;
-            let intervals = shell.intervals.slice();
-            let degrees = shell.degrees.slice();
-            if (style === 'rootlessB') {
-                intervals = [10].concat(extension.intervals, [15, 18]);
-                degrees = ['?7th'].concat(extension.degrees, ['?3rd', '?5th']);
-            } else {
-                intervals = intervals.concat(extension.intervals);
-                degrees = degrees.concat(extension.degrees);
-            }
+            const intervals = shell.intervals.slice();
+            const degrees = shell.degrees.slice();
+            const index = style === 'rootlessB' ? 1 : intervals.length;
+            intervals.splice(index, 0, ...extension.intervals);
+            degrees.splice(index, 0, ...extension.degrees);
             return Object.assign({}, base, { intervals, degrees });
         }
         let currentActiveMidiNotes = [];
@@ -2065,8 +2116,8 @@
             const qualName = document.getElementById('chord-quality').options[document.getElementById('chord-quality').selectedIndex].text;
             document.getElementById('chord-name-display').textContent = `${root} ${qualName}`;
             
-            const noteNames = voicingData.intervals.map((interval, index) => getChordNoteNameWithOctave(root, interval, voicingData.degrees[index] || '')).join(' - ');
-            document.getElementById('chord-notes-display').textContent = `構成音 (Notes): ${noteNames}`;
+            const noteNames = voicingData.intervals.map((interval, index) => getChordNoteNameWithOctave(root, interval, voicingData.degrees[index]));
+            document.getElementById('chord-notes-display').textContent = `構成音 (Notes): ${noteNames.join(' - ')}`;
 
             document.getElementById('voicing-info').textContent = getVoicingDescription(root, quality, style, voicingData);
 
@@ -2079,7 +2130,7 @@
                 badgeContainer.appendChild(badge);
             });
 
-            renderPianoKeyboard(currentActiveMidiNotes);
+            renderPianoKeyboard(new Map(currentActiveMidiNotes.map((midi, index) => [midi, noteNames[index]])));
         }
 
         function getNoteNameFromMidi(midi) {
@@ -2114,63 +2165,72 @@
             return 'Upper Structure: ' + upperNotes.join(' - ') + ' is displayed as real notes and follows the selected root.';
         }
 
-        function renderPianoKeyboard(activeMidis) {
+        function renderPianoKeyboard(activeNotes) {
             const container = document.getElementById('piano-keyboard');
-            container.innerHTML = '';
-            const range = getKeyboardRange(activeMidis);
+            const wrapper = container.parentElement;
+            const range = getKeyboardRange([...activeNotes.keys()]);
             const lowLabel = document.getElementById('keyboard-low-label');
             const highLabel = document.getElementById('keyboard-high-label');
             if (lowLabel) lowLabel.textContent = '\uD83D\uDC48 ' + getNoteNameWithOctaveFromMidi(range.min) + ' (\u4F4E\u97F3)';
             if (highLabel) highLabel.textContent = getNoteNameWithOctaveFromMidi(range.max) + ' (\u9AD8\u97F3) \uD83D\uDC49';
 
-            if (isKeyboardFitMode) {
-                container.className = 'flex relative h-36 select-none w-full max-w-full px-1';
-            } else {
-                container.className = 'flex relative h-36 select-none justify-center mx-auto min-w-max px-2';
-            }
-
-            for (let midi = range.min; midi <= range.max; midi++) {
-                const isBlack = [1, 3, 6, 8, 10].includes(midi % 12);
-                const isActive = activeMidis.includes(midi);
-
+            const midis = Array.from({ length: range.max - range.min + 1 }, (_, i) => range.min + i);
+            const whiteKeyCount = midis.filter(midi => !isBlackPianoKey(midi)).length;
+            container.style.setProperty('--white-key-count', whiteKeyCount);
+            container.classList.toggle('is-fit', isKeyboardFitMode);
+            const keys = document.createDocumentFragment();
+            const activeKeys = [];
+            let whiteKeysBefore = 0;
+            for (const midi of midis) {
+                const isBlack = isBlackPianoKey(midi);
+                const name = activeNotes.get(midi) || getNoteNameWithOctaveFromMidi(midi);
                 const key = document.createElement('button');
                 key.type = 'button';
-                key.setAttribute('aria-label', getNoteNameWithOctaveFromMidi(midi) + '\u3092\u518D\u751F');
-                if (isKeyboardFitMode) {
-                    if (isBlack) {
-                        key.className = `piano-key-black appearance-none p-0 border-0 flex-1 h-20 -mx-[1.8%] z-10 relative cursor-pointer min-w-0 ${isActive ? 'active' : ''}`;
-                    } else {
-                        key.className = `piano-key-white appearance-none p-0 border-0 flex-1 h-32 z-0 relative cursor-pointer min-w-0 ${isActive ? 'active' : ''}`;
-                    }
-                } else {
-                    if (isBlack) {
-                        key.className = `piano-key-black appearance-none p-0 border-0 w-5 sm:w-6 h-20 -mx-2.5 sm:-mx-3 z-10 relative cursor-pointer ${isActive ? 'active' : ''}`;
-                    } else {
-                        key.className = `piano-key-white appearance-none p-0 border-0 w-7 sm:w-9 h-32 z-0 relative cursor-pointer ${isActive ? 'active' : ''}`;
-                    }
-                }
+                key.className = isBlack ? 'piano-key-black' : 'piano-key-white';
+                key.dataset.midi = midi;
+                key.title = name;
+                key.setAttribute('aria-label', name + '\u3092\u518D\u751F');
+                if (isBlack) key.style.left = `${100 * whiteKeysBefore / whiteKeyCount}%`;
+                else whiteKeysBefore++;
 
-                if (isActive) {
+                if (activeNotes.has(midi)) {
+                    key.classList.add('active');
                     const label = document.createElement('span');
-                    label.className = 'absolute bottom-1 left-0 right-0 text-center text-[9px] sm:text-[10px] font-bold text-white drop-shadow pointer-events-none truncate px-0.5';
-                    label.textContent = getNoteNameWithOctaveFromMidi(midi);
+                    label.className = 'piano-key-label absolute bottom-1 left-0 right-0 text-center text-[9px] sm:text-[10px] font-bold text-white drop-shadow pointer-events-none truncate px-0.5';
+                    label.textContent = name;
                     key.appendChild(label);
+                    activeKeys.push(key);
                 }
+                key.onclick = () => playChordNotes([midi], 1.2, 0.3);
+                keys.appendChild(key);
+            }
+            container.replaceChildren(keys);
+            wrapper.scrollLeft = 0;
+            if (activeKeys.length && wrapper.clientWidth && wrapper.scrollWidth > wrapper.clientWidth) {
+                const first = activeKeys[0].getBoundingClientRect();
+                const last = activeKeys[activeKeys.length - 1].getBoundingClientRect();
+                const center = (first.left + last.right) / 2 - wrapper.getBoundingClientRect().left;
+                wrapper.scrollLeft = center - wrapper.clientWidth / 2;
+            }
+        }
 
-                key.onclick = () => playRealisticPianoNote(midiToFreq(midi), getAudioContext().currentTime, 1.2, 0.3);
-
-                container.appendChild(key);
+        async function playChordNotes(notes, duration, volume, spacing = 0) {
+            if (!notes.length || currentTabId !== 'chords') return;
+            try {
+                const ctx = getAudioContext();
+                const route = getChordAudioRoute(ctx);
+                if (!await ensureAudioContextRunning(ctx) || chordAudioRoute !== route) return;
+                const start = ctx.currentTime + 0.02;
+                notes.forEach((midi, i) => {
+                    playRealisticPianoNote(midiToFreq(midi), start + i * spacing, duration, volume, route);
+                });
+            } catch (error) {
+                console.warn('Chord playback failed.', error);
             }
         }
 
         function playCurrentChord() {
-            if (!currentActiveMidiNotes || currentActiveMidiNotes.length === 0) return;
-            const ctx = getAudioContext();
-            const now = ctx.currentTime;
-
-            currentActiveMidiNotes.forEach((midi, idx) => {
-                playRealisticPianoNote(midiToFreq(midi), now + (idx * 0.04), 2.0, 0.25);
-            });
+            playChordNotes(currentActiveMidiNotes, 2.0, 0.25, 0.04);
         }
 
         const EAR_INTERVALS = [
@@ -2181,13 +2241,14 @@
             { name: '完全4度 (Perfect 4th)', semitones: 5 },
             { name: '増4度 / 減5度 (Tritone)', semitones: 6 },
             { name: '完全5度 (Perfect 5th)', semitones: 7 },
+            { name: '短6度 (Minor 6th)', semitones: 8 },
             { name: '長6度 (Major 6th)', semitones: 9 },
             { name: '短7度 (Minor 7th)', semitones: 10 },
             { name: '長7th (Major 7th)', semitones: 11 },
             { name: 'オクターブ (Octave)', semitones: 12 }
         ];
 
-        const EAR_APP_VERSION = 'v1.4.0';
+        const EAR_APP_VERSION = 'v1.4.1';
         const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
         const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
         const EAR_ROOT_MIN_MIDI = 53;
