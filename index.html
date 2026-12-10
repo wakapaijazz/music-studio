@@ -282,10 +282,11 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.4.1</span>
+                <span class="text-sky-300">最新 v1.4.2</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
-                <p><span class="font-bold text-slate-200">v1.4.1（2026/12/11）</span> 音声と鍵盤表示を修正し、短6度を追加しました。</p>
+                <p><span class="font-bold text-slate-200">v1.4.2（2026/12/11）</span> 耳トレ①に「インターバル（2音）」1分間チャレンジを追加しました。</p>
+                <p><span class="font-bold text-slate-200">v1.4.1（2026/12/11）</span> 音声と鍵盤表示を修正しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.0（2026/12/10）</span> 特定の端末で音が再生されない問題に対応しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.6（2026/12/9）</span> コード表示の不具合を修正しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.5（2026/12/8）</span> ランキング表示を見やすくしました。</p>
@@ -691,12 +692,13 @@
                         </h2>
 
                         <div>
-                            <label class="text-xs text-slate-400 font-medium block mb-1.5">出題モード</label>
+                            <label for="ear-mode" class="text-xs text-slate-400 font-medium block mb-1.5">出題モード</label>
                             <select id="ear-mode" onchange="handleEarModeChange()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
                                 <option value="chords-easy" selected>&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Easy</option>
                                 <option value="chords-medium">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Medium</option>
                                 <option value="chords-hard">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Hard</option>
                                 <option value="chords-super-hard">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Super Hard</option>
+                                <option value="chords-intervals">インターバル（2音）</option>
                             </select>
                         </div>
 
@@ -723,7 +725,7 @@
                                 <div class="text-base text-sky-300 font-bold uppercase">1分間チャレンジ</div>
                                 <div id="ear-challenge-state" class="text-[10px] text-slate-400">待機中</div>
                             </div>
-                            <div class="hidden md:grid grid-cols-4 gap-1.5 text-center">
+                            <div id="ear-desktop-hud" class="hidden md:grid grid-cols-4 gap-1.5 text-center">
                                 <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
                                     <div class="text-[10px] text-slate-500">残り時間</div>
                                     <div id="ear-challenge-time" class="whitespace-nowrap text-lg font-extrabold text-amber-300">60.0秒</div>
@@ -744,9 +746,9 @@
                             <div class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-[11px] leading-relaxed text-slate-300">
                                 <div class="font-bold text-sky-300">ルール</div>
                                 <div>・持ち時間は60秒です。</div>
-                                <div>・正解すると自動で次の和音が鳴ります。</div>
+                                <div>・回答すると自動で次の問題へ進みます。</div>
                                 <div>・5連続正解で持ち時間が3秒追加され、コンボは0に戻ります。</div>
-                                <div>・和音は何度でも聴き直せます。ペナルティはありません。</div>
+                                <div>・聴き直しは何度でもでき、ペナルティはありません。</div>
                                 <div>・スコア = 正解数×10 + 5連続正解ボーナス回数×4 − 不正解数×2（マイナスあり）。</div>
                                 <div>・時間切れで終了し、得点を競います。</div>
                             </div>
@@ -770,8 +772,8 @@
 
                     <!-- Answers Grid Side -->
                     <div class="md:col-span-2 bg-slate-900/60 px-1 py-5 sm:p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
-                        <div>
-                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-2 scroll-mt-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
+                        <div id="ear-challenge-play-area" class="scroll-mt-2">
+                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
                                 <div class="flex items-center gap-2">
                                     <div class="grid min-w-0 flex-1 grid-cols-4 gap-1 text-center">
                                         <div class="min-w-0">
@@ -860,6 +862,10 @@
                                 <div class="text-[12px] font-bold text-cyan-300 mb-1">SUPER HARD</div>
                                 <ol id="ear-ranking-week-super-hard" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
+                            <div>
+                                <div class="text-[12px] font-bold text-teal-300 mb-1">インターバル</div>
+                                <ol id="ear-ranking-week-intervals" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
                         </div>
                     </div>
                     <div id="ear-ranking-month-panel" role="tabpanel" aria-labelledby="ear-ranking-month-tab" class="hidden rounded-lg border border-slate-800 bg-slate-900/50 p-3">
@@ -879,6 +885,10 @@
                             <div>
                                 <div class="text-[12px] font-bold text-cyan-300 mb-1">SUPER HARD</div>
                                 <ol id="ear-ranking-month-super-hard" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[12px] font-bold text-teal-300 mb-1">インターバル</div>
+                                <ol id="ear-ranking-month-intervals" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
                         </div>
                     </div>
@@ -2234,21 +2244,28 @@
         }
 
         const EAR_INTERVALS = [
-            { name: '短2度 (Minor 2nd)', semitones: 1 },
-            { name: '長2度 (Major 2nd)', semitones: 2 },
-            { name: '短3度 (Minor 3rd)', semitones: 3 },
-            { name: '長3度 (Major 3rd)', semitones: 4 },
-            { name: '完全4度 (Perfect 4th)', semitones: 5 },
-            { name: '増4度 / 減5度 (Tritone)', semitones: 6 },
-            { name: '完全5度 (Perfect 5th)', semitones: 7 },
-            { name: '短6度 (Minor 6th)', semitones: 8 },
-            { name: '長6度 (Major 6th)', semitones: 9 },
-            { name: '短7度 (Minor 7th)', semitones: 10 },
-            { name: '長7th (Major 7th)', semitones: 11 },
-            { name: 'オクターブ (Octave)', semitones: 12 }
+            { name: '短2度', englishName: 'Minor 2nd', semitones: 1 },
+            { name: '長2度', englishName: 'Major 2nd', semitones: 2 },
+            { name: '短3度', englishName: 'Minor 3rd', semitones: 3 },
+            { name: '長3度', englishName: 'Major 3rd', semitones: 4 },
+            { name: '完全4度', englishName: 'Perfect 4th', semitones: 5 },
+            { name: '増4度/減5度', compactName: '増4/減5度', englishName: 'Tritone', semitones: 6 },
+            { name: '完全5度', englishName: 'Perfect 5th', semitones: 7 },
+            { name: '短6度', englishName: 'Minor 6th', semitones: 8 },
+            { name: '長6度', englishName: 'Major 6th', semitones: 9 },
+            { name: '短7度', englishName: 'Minor 7th', semitones: 10 },
+            { name: '長7度', englishName: 'Major 7th', semitones: 11 },
+            { name: 'オクターブ', englishName: 'Octave', semitones: 12 }
         ];
 
-        const EAR_APP_VERSION = 'v1.4.1';
+        // The deployed ranking API accepts mode IDs with the chords- prefix.
+        const EAR_INTERVAL_CHALLENGE_MODE = 'chords-intervals';
+
+        function isEarIntervalMode(mode) {
+            return mode === 'intervals' || mode === EAR_INTERVAL_CHALLENGE_MODE;
+        }
+
+        const EAR_APP_VERSION = 'v1.4.2';
         const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
         const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
         const EAR_ROOT_MIN_MIDI = 53;
@@ -2341,12 +2358,12 @@
         }
 
         function getEarChallengeMidiNotes(mode) {
-            const chords = getEarChordPool(mode);
+            const intervals = isEarIntervalMode(mode)
+                ? [0, ...EAR_INTERVALS.map(interval => interval.semitones)]
+                : new Set(getEarChordPool(mode).flatMap(chord => chord.intervals));
             const notes = new Set();
             for (let root = EAR_ROOT_MIN_MIDI; root < EAR_ROOT_MIN_MIDI + 12; root++) {
-                for (const chord of chords) {
-                    for (const interval of chord.intervals) notes.add(root + interval);
-                }
+                for (const interval of intervals) notes.add(root + interval);
             }
             return [...notes];
         }
@@ -2393,7 +2410,7 @@
             currentPlaybackSynth: false
         };
 
-        const EAR_CHALLENGE_MODES = ['chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard'];
+        const EAR_CHALLENGE_MODES = ['chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard', EAR_INTERVAL_CHALLENGE_MODE];
         let earChallengeState = {
             active: false,
             starting: false,
@@ -2427,58 +2444,39 @@
 
         function scrollToEarChallengePlayArea() {
             const isMobile = window.matchMedia?.('(max-width: 767px)').matches;
-            const target = document.getElementById(isMobile ? 'ear-mobile-hud' : 'ear-challenge-layout');
-            if (!target) return Promise.resolve();
+            const inlineStats = earChallengeState.mode === EAR_INTERVAL_CHALLENGE_MODE;
+            const target = document.getElementById(isMobile || inlineStats ? 'ear-challenge-play-area' : 'ear-challenge-layout');
+            const scroller = document.scrollingElement;
+            if (!target || !scroller) return Promise.resolve();
             const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-            const behavior = reduceMotion ? 'auto' : 'smooth';
+            const challenge = earChallengeState;
+            const isCurrent = () => earChallengeState === challenge && challenge.active;
+            const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+            const getTargetTop = () => Math.max(0, Math.min(
+                window.scrollY + target.getBoundingClientRect().top - margin,
+                scroller.scrollHeight - scroller.clientHeight
+            ));
+
             return new Promise(resolve => {
-                let settled = false;
-                let moved = false;
-                let lastScrollY = window.scrollY;
-                let lastMovementAt = performance.now();
                 let animationFrameId;
-                let fallbackTimer;
                 const finish = () => {
-                    if (settled) return;
-                    settled = true;
-                    window.clearTimeout(fallbackTimer);
-                    window.removeEventListener('scroll', handleScroll);
-                    window.removeEventListener('scrollend', finish);
-                    document.removeEventListener('scrollend', finish);
-                    window.cancelAnimationFrame(animationFrameId);
+                    clearTimeout(fallbackTimer);
+                    cancelAnimationFrame(animationFrameId);
                     resolve();
                 };
-                const handleScroll = () => {
-                    const currentScrollY = window.scrollY;
-                    if (Math.abs(currentScrollY - lastScrollY) > 0.5) {
-                        moved = true;
-                        lastScrollY = currentScrollY;
-                        lastMovementAt = performance.now();
-                    }
-                };
-                const waitForScrollToSettle = now => {
-                    if (settled) return;
-                    handleScroll();
-                    const elapsed = now - startedAt;
-                    if ((moved && now - lastMovementAt >= 180) || (!moved && elapsed >= 250) || elapsed >= 3000) {
+                const waitForScroll = () => {
+                    if (!isCurrent() || Math.abs(window.scrollY - getTargetTop()) <= 1) {
                         finish();
                         return;
                     }
-                    animationFrameId = window.requestAnimationFrame(waitForScrollToSettle);
+                    animationFrameId = requestAnimationFrame(waitForScroll);
                 };
-                const startedAt = performance.now();
-
-                window.addEventListener('scroll', handleScroll, { passive: true });
-                window.addEventListener('scrollend', finish);
-                document.addEventListener('scrollend', finish);
-                fallbackTimer = window.setTimeout(finish, 3200);
-                try {
-                    target.scrollIntoView({ behavior, block: 'start' });
-                } catch (error) {
+                const fallbackTimer = setTimeout(() => {
+                    if (isCurrent()) window.scrollTo({ top: getTargetTop(), behavior: 'auto' });
                     finish();
-                    return;
-                }
-                animationFrameId = window.requestAnimationFrame(waitForScrollToSettle);
+                }, 1500);
+                window.scrollTo({ top: getTargetTop(), behavior: reduceMotion ? 'auto' : 'smooth' });
+                animationFrameId = requestAnimationFrame(waitForScroll);
             });
         }
 
@@ -2490,12 +2488,18 @@
             const audioTest = document.getElementById('ear-audio-test');
             const skip = document.getElementById('ear-skip-btn');
             const mobileHud = document.getElementById('ear-mobile-hud');
+            const desktopHud = document.getElementById('ear-desktop-hud');
             const optionGrid = document.getElementById('ear-options-grid');
             if (!panel) return;
 
             const available = isEarChallengeMode(mode);
+            const inlineStats = mode === EAR_INTERVAL_CHALLENGE_MODE;
             panel.classList.toggle('hidden', !available);
-            if (mobileHud) mobileHud.classList.toggle('hidden', !available || !earChallengeState.active);
+            if (mobileHud) {
+                mobileHud.classList.toggle('hidden', !available || !earChallengeState.active);
+                mobileHud.classList.toggle('md:hidden', !inlineStats);
+            }
+            desktopHud?.classList.toggle('md:grid', !(inlineStats && earChallengeState.active));
             setEarChallengeFeedbackLayout(earChallengeState.active);
             if (optionGrid) {
                 optionGrid.classList.remove('grid-cols-2', 'grid-cols-3');
@@ -2700,6 +2704,7 @@
             updateEarReplayAvailability();
             const optionGrid = document.getElementById('ear-options-grid');
             if (optionGrid) optionGrid.innerHTML = '';
+            setEarAudioStatus('音声の準備を確認しています...');
             try {
                 getAudioContext();
             } catch (error) {
@@ -2732,6 +2737,7 @@
                 earChallengeState.startedAt = startedAt;
                 earChallengeState.deadline = startedAt + 60000;
                 updateEarAnswerAvailability();
+                updateEarReplayAvailability();
                 updateEarChallengeUI(60000);
                 requestAnimationFrame(updateEarChallengeClock);
             });
@@ -3060,13 +3066,15 @@
                     'chords-easy': document.getElementById('ear-ranking-week-easy'),
                     'chords-medium': document.getElementById('ear-ranking-week-medium'),
                     'chords-hard': document.getElementById('ear-ranking-week-hard'),
-                    'chords-super-hard': document.getElementById('ear-ranking-week-super-hard')
+                    'chords-super-hard': document.getElementById('ear-ranking-week-super-hard'),
+                    [EAR_INTERVAL_CHALLENGE_MODE]: document.getElementById('ear-ranking-week-intervals')
                 },
                 month: {
                     'chords-easy': document.getElementById('ear-ranking-month-easy'),
                     'chords-medium': document.getElementById('ear-ranking-month-medium'),
                     'chords-hard': document.getElementById('ear-ranking-month-hard'),
-                    'chords-super-hard': document.getElementById('ear-ranking-month-super-hard')
+                    'chords-super-hard': document.getElementById('ear-ranking-month-super-hard'),
+                    [EAR_INTERVAL_CHALLENGE_MODE]: document.getElementById('ear-ranking-month-intervals')
                 }
             };
             const rankingEntries = Array.isArray(entries) ? entries : [];
@@ -3255,14 +3263,17 @@
 
             const rootMidi = EAR_ROOT_MIN_MIDI + Math.floor(Math.random() * 12);
 
-            if (mode === 'intervals') {
+            if (isEarIntervalMode(mode)) {
                 const target = EAR_INTERVALS[Math.floor(Math.random() * EAR_INTERVALS.length)];
+                const answerName = interval => mode === EAR_INTERVAL_CHALLENGE_MODE
+                    ? (interval.compactName ?? interval.name) : `${interval.name} (${interval.englishName})`;
+                const targetName = answerName(target);
                 earState.currentQuestion = {
-                    mode: 'intervals',
-                    target: target,
+                    mode,
+                    targetName,
                     notes: [rootMidi, rootMidi + target.semitones]
                 };
-                renderEarOptions(EAR_INTERVALS.map(i => i.name), target.name);
+                renderEarOptions(EAR_INTERVALS.map(answerName), targetName);
             } else if (mode.startsWith('absolute-notes-')) {
                 const count = parseInt(mode.split('-').pop(), 10);
                 const target = generateAbsoluteNoteQuestion(count);
@@ -3454,7 +3465,7 @@
             const instrumentId = freeMode ? 'ear-free-instrument' : 'ear-instrument';
             const inst = instrumentOverride || challenge?.instrumentId || document.getElementById(instrumentId).value;
             const sampleLabel = EAR_SAMPLE_LABELS[inst] || '音源';
-            const isInterval = question.mode === 'intervals';
+            const isInterval = isEarIntervalMode(question.mode);
             const isAbsolute = question.mode.startsWith('absolute-notes-');
             const volume = isInterval ? 0.3 : isAbsolute ? 0.18 : 0.22;
             let useSynth = forceSynth || (inst === 'piano' && challenge?.pianoFallback);

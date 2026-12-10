@@ -9,11 +9,12 @@ const pianoDirectory = new URL('../assets/piano-mp42/', import.meta.url);
 test('the local mp42 bank covers the audio test and every exercise pitch', async () => {
     const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
     const script = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
-    const { chords, intervals, absolute, testVelocity, intervalVelocity, absoluteVelocity } = runInNewContext(`${script}
+    const { chords, intervals, intervalChallenge, absolute, testVelocity, intervalVelocity, absoluteVelocity } = runInNewContext(`${script}
         ({
-            chords: EAR_CHALLENGE_MODES.flatMap(getEarChallengeMidiNotes),
+            chords: EAR_CHALLENGE_MODES.filter(mode => !isEarIntervalMode(mode)).flatMap(getEarChallengeMidiNotes),
             intervals: Array.from({length: 12}, (_, i) => EAR_ROOT_MIN_MIDI + i)
                 .flatMap(root => [root, ...EAR_INTERVALS.map(interval => root + interval.semitones)]),
+            intervalChallenge: getEarChallengeMidiNotes(EAR_INTERVAL_CHALLENGE_MODE),
             absolute: Array.from({length: EAR_ABSOLUTE_MAX_MIDI - EAR_ABSOLUTE_MIN_MIDI + 1},
                 (_, i) => EAR_ABSOLUTE_MIN_MIDI + i),
             testVelocity: getEarSampleVelocity(0.22),
@@ -21,9 +22,10 @@ test('the local mp42 bank covers the audio test and every exercise pitch', async
             absoluteVelocity: getEarSampleVelocity(0.18)
         })`, { window: {} });
     assert.deepEqual(getPianoSampleNames([69], testVelocity), ['Mp A3']);
+    assert.deepEqual([...intervalChallenge], [...new Set(intervals)]);
     const required = new Set([
         ...getPianoSampleNames([69, ...chords], testVelocity),
-        ...getPianoSampleNames(intervals, intervalVelocity),
+        ...getPianoSampleNames(intervalChallenge, intervalVelocity),
         ...getPianoSampleNames(absolute, absoluteVelocity)
     ]);
     const files = await readdir(pianoDirectory);
