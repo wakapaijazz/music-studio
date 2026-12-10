@@ -11,7 +11,7 @@ test('the local mp42 bank covers the audio test and every exercise pitch', async
     const script = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
     const { chords, intervals, intervalChallenge, absolute, testVelocity, intervalVelocity, absoluteVelocity } = runInNewContext(`${script}
         ({
-            chords: EAR_CHALLENGE_MODES.filter(mode => !isEarIntervalMode(mode)).flatMap(getEarChallengeMidiNotes),
+            chords: EAR_CHALLENGE_MODES.filter(mode => mode !== EAR_INTERVAL_CHALLENGE_MODE).flatMap(getEarChallengeMidiNotes),
             intervals: Array.from({length: 12}, (_, i) => EAR_ROOT_MIN_MIDI + i)
                 .flatMap(root => [root, ...EAR_INTERVALS.map(interval => root + interval.semitones)]),
             intervalChallenge: getEarChallengeMidiNotes(EAR_INTERVAL_CHALLENGE_MODE),
