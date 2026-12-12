@@ -38,6 +38,10 @@
             color: #38bdf8;
             font-weight: 600;
         }
+        @media (max-width: 639px) {
+            nav.studio-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 0.25rem; }
+            .studio-navigation > button { margin: 0; min-width: 0; padding: 0.5rem 0.1rem; white-space: nowrap; font-size: 11px; letter-spacing: -0.2px; }
+        }
         /* Piano Keyboard Styles */
         .piano-keyboard {
             --white-key-count: 15;
@@ -94,6 +98,12 @@
         .piano-key-black.active {
             background: linear-gradient(to bottom, #0284c7 0%, #0369a1 100%) !important;
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+        }
+        .piano-key-black .piano-key-label {
+            left: 50%; right: auto; transform: translateX(-50%);
+            width: max-content; max-width: none; overflow: visible;
+            padding: 1px 3px; border-radius: 3px; background: #075985;
+            white-space: nowrap; z-index: 2;
         }
         /* Custom Scrollbar for Piano Roll */
         .keyboard-scroll-container::-webkit-scrollbar {
@@ -263,7 +273,7 @@
             </div>
 
             <!-- Tab Buttons -->
-            <nav class="flex max-w-full space-x-1 overflow-x-auto whitespace-nowrap rounded-xl border border-slate-800 bg-slate-900/80 p-1.5 text-sm sm:max-w-none" role="tablist" aria-label="Wakapai Music Studio tools">
+            <nav class="studio-navigation flex max-w-full space-x-1 overflow-x-auto whitespace-nowrap rounded-xl border border-slate-800 bg-slate-900/80 p-1.5 text-sm sm:max-w-none" role="tablist" aria-label="Wakapai Music Studio tools">
                 <button type="button" id="tab-eartrain-btn" role="tab" aria-selected="true" aria-controls="tab-eartrain" onclick="switchTab('eartrain')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white tab-active sm:px-4">
                     🎧 耳トレ①
                 </button>
@@ -282,9 +292,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.4.3</span>
+                <span class="text-sky-300">最新 v1.4.4</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.4.4（2026/12/12）</span> 不具合を修正し、使いやすさを改善しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.3（2026/12/12）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.2（2026/12/11）</span> 耳トレ①に「インターバル（2音）」1分間チャレンジを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.1（2026/12/11）</span> 音声と鍵盤表示を修正しました。</p>
@@ -638,7 +649,7 @@
                                 <div class="text-2xl font-extrabold text-white" id="chord-name-display">Bb7 (Rootless A)</div>
                                 <div class="text-xs text-slate-400" id="chord-notes-display">構成音: D - F - Ab - C</div>
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
                                 <!-- Keyboard Zoom/Fit Toggle -->
                                 <button type="button" onclick="toggleKeyboardFit()" id="kb-fit-btn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 rounded-xl transition border border-slate-700">
                                     🔍 全体フィット表示
@@ -1255,9 +1266,10 @@
         }
 
         /* --- METRONOME PERCUSSION SYNTHESIZER --- */
-        function playPercussion(type, time, isAccent = false) {
+        function playPercussion(type, time, isAccent = false, destination = null) {
             try {
                 const ctx = getAudioContext();
+                destination ||= getMasterNode(ctx);
 
                 if (type === 'cowbell') {
                     const gain = ctx.createGain();
@@ -1282,7 +1294,7 @@
                     osc1.connect(filter);
                     osc2.connect(filter);
                     filter.connect(gain);
-                    gain.connect(getMasterNode(ctx));
+                    gain.connect(destination);
 
                     osc1.start(time);
                     osc2.start(time);
@@ -1300,7 +1312,7 @@
                     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.03);
 
                     osc.connect(gain);
-                    gain.connect(getMasterNode(ctx));
+                    gain.connect(destination);
 
                     osc.start(time);
                     osc.stop(time + 0.03);
@@ -1326,7 +1338,7 @@
 
                     noise.connect(filter);
                     filter.connect(gain);
-                    gain.connect(getMasterNode(ctx));
+                    gain.connect(destination);
 
                     noise.start(time);
 
@@ -1348,7 +1360,7 @@
 
                     noise.connect(filter);
                     filter.connect(gain);
-                    gain.connect(getMasterNode(ctx));
+                    gain.connect(destination);
                     noise.start(time);
 
                 } else if (type === 'clap') {
@@ -1373,7 +1385,7 @@
 
                         noise.connect(filter);
                         filter.connect(gain);
-                        gain.connect(getMasterNode(ctx));
+                        gain.connect(destination);
                         noise.start(burstTime);
                     });
 
@@ -1389,7 +1401,7 @@
                     gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.04);
 
                     osc.connect(gain);
-                    gain.connect(getMasterNode(ctx));
+                    gain.connect(destination);
 
                     osc.start(time);
                     osc.stop(time + 0.04);
@@ -1677,7 +1689,9 @@
         function switchTab(tabId) {
             const tabIds = ['metronome', 'chords', 'eartrain', 'eartrain2'];
             if (currentTabId !== tabId) {
-                if (currentTabId === 'chords') {
+                if (currentTabId === 'metronome' && isMetroRunning) {
+                    stopMetronome();
+                } else if (currentTabId === 'chords') {
                     stopChordAudio();
                 } else if (currentTabId === 'eartrain') {
                     if (earChallengeState.active) finishEarChallenge();
@@ -1707,6 +1721,10 @@
             } else if (tabId === 'eartrain2') {
                 if (!earState.currentQuestion || !isFreeEarMode(earState.currentQuestion.mode)) {
                     resetFreeEarCourse();
+                } else if (!earState.answered && !earState.audioReady) {
+                    setEarAudioStatus('中断中です。もう一度再生してください。');
+                    const feedback = getEarElement('ear-feedback');
+                    if (feedback) feedback.textContent = '「もう1回再生する」を押すと回答を続けられます。';
                 }
             }
         }
@@ -1718,6 +1736,8 @@
         let beatsD = 7;
         let visualizerMode = 'shapes';
         let metroSchedulerTimer = null;
+        let metroOutput = null;
+        let metroRunToken = 0;
 
         let nextBarStartTime = 0;
 
@@ -1910,23 +1930,37 @@
         }
 
         function toggleMetronome() {
-            const ctx = getAudioContext();
-            isMetroRunning = !isMetroRunning;
-            const btn = document.getElementById('metro-play-btn');
-
             if (isMetroRunning) {
-                btn.innerHTML = '<span>⏹</span> ストップ';
-                btn.className = 'w-full py-4 bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white rounded-xl font-bold text-lg shadow-lg shadow-rose-900/30 transition flex items-center justify-center gap-2';
-
-                nextBarStartTime = ctx.currentTime + 0.05;
-                schedulePolyrhythmLoop();
-                metroSchedulerTimer = setInterval(schedulePolyrhythmLoop, 25);
-            } else {
-                btn.innerHTML = '<span>▶</span> スタート';
-                btn.className = 'w-full py-4 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white rounded-xl font-bold text-lg shadow-lg shadow-emerald-900/30 transition flex items-center justify-center gap-2';
-                clearInterval(metroSchedulerTimer);
-                clearActiveDots();
+                stopMetronome();
+                return;
             }
+            const ctx = getAudioContext();
+            isMetroRunning = true;
+            metroRunToken++;
+            metroOutput = ctx.createGain();
+            metroOutput.connect(getMasterNode(ctx));
+            const btn = document.getElementById('metro-play-btn');
+            btn.innerHTML = '<span>⏹</span> ストップ';
+            btn.className = 'w-full py-4 bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white rounded-xl font-bold text-lg shadow-lg shadow-rose-900/30 transition flex items-center justify-center gap-2';
+            nextBarStartTime = ctx.currentTime + 0.05;
+            schedulePolyrhythmLoop();
+            metroSchedulerTimer = setInterval(schedulePolyrhythmLoop, 25);
+        }
+
+        function stopMetronome() {
+            if (!isMetroRunning) return;
+            isMetroRunning = false;
+            metroRunToken++;
+            clearInterval(metroSchedulerTimer);
+            metroSchedulerTimer = null;
+            if (metroOutput) {
+                metroOutput.disconnect();
+                metroOutput = null;
+            }
+            const btn = document.getElementById('metro-play-btn');
+            btn.innerHTML = '<span>▶</span> スタート';
+            btn.className = 'w-full py-4 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white rounded-xl font-bold text-lg shadow-lg shadow-emerald-900/30 transition flex items-center justify-center gap-2';
+            clearActiveDots();
         }
 
         function clearActiveDots() {
@@ -1956,7 +1990,7 @@
                     const stepDuration = barDuration / layer.beats;
                     for (let i = 0; i < layer.beats; i++) {
                         const time = nextBarStartTime + i * stepDuration;
-                        playPercussion(layer.sound, time, i === 0 && layer.accent);
+                        playPercussion(layer.sound, time, i === 0 && layer.accent, metroOutput);
                         scheduleVisualDot(layer.type, i, time);
                     }
                 });
@@ -1966,10 +2000,11 @@
 
         function scheduleVisualDot(type, index, time) {
             const ctx = getAudioContext();
+            const runToken = metroRunToken;
             const delayMs = Math.max(0, (time - ctx.currentTime) * 1000);
 
             setTimeout(() => {
-                if (!isMetroRunning) return;
+                if (!isMetroRunning || runToken !== metroRunToken) return;
                 const dots = [
                     document.getElementById('dot-' + type + '-' + index),
                     document.getElementById('poly-dot-' + type + '-' + index),
@@ -2260,7 +2295,7 @@
         // The deployed ranking API accepts mode IDs with the chords- prefix.
         const EAR_INTERVAL_CHALLENGE_MODE = 'chords-intervals';
 
-        const EAR_APP_VERSION = 'v1.4.3';
+        const EAR_APP_VERSION = 'v1.4.4';
         const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
         const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
         const EAR_ROOT_MIN_MIDI = 53;
@@ -2801,6 +2836,21 @@
 
         function finishEarChallenge() {
             if (!earChallengeState.active) return;
+            if (earChallengeState.starting) {
+                stopEarQuestionAudio();
+                earChallengeState.active = false;
+                earChallengeState.starting = false;
+                earChallengeState.completed = false;
+                earState.currentQuestion = null;
+                earState.answered = false;
+                earState.audioReady = false;
+                updateEarChallengeAvailability();
+                updateEarReplayAvailability();
+                updateEarAnswerAvailability();
+                updateEarChallengeUI(60000);
+                setEarAudioStatus('チャレンジ開始を中止しました。');
+                return;
+            }
             const now = performance.now();
             stopEarQuestionAudio();
             earChallengeState.active = false;
@@ -2810,6 +2860,7 @@
             earState.answered = true;
             updateEarChallengeAvailability();
             updateEarReplayAvailability();
+            updateEarAnswerAvailability();
             updateEarChallengeUI(0);
 
             const result = document.getElementById('ear-challenge-result');
@@ -2824,7 +2875,7 @@
             if (result) result.classList.remove('hidden');
             const submitArea = document.getElementById('ear-challenge-submit-area');
             const zeroScore = document.getElementById('ear-challenge-zero-score');
-            const hasScore = earChallengeState.correct > 0;
+            const hasScore = earChallengeState.attempts > 0;
             if (submitArea) submitArea.classList.toggle('hidden', !hasScore);
             if (zeroScore) zeroScore.classList.toggle('hidden', hasScore);
             const state = document.getElementById('ear-challenge-state');
@@ -2940,7 +2991,8 @@
         }
 
         async function submitEarChallengeScore() {
-            if (earChallengeState.active || earChallengeState.submitted) return;
+            if (earChallengeState.active || earChallengeState.submitted || earChallengeState.submissionPending) return;
+            const challenge = earChallengeState;
             const status = document.getElementById('ear-challenge-submit-status');
             if (!Number.isFinite(earChallengeState.attempts) || earChallengeState.attempts < 1) {
                 if (status) status.textContent = '1問も回答していない場合はランキングに送信できません。';
@@ -2989,25 +3041,84 @@
                 elapsedMs: Math.round(earChallengeState.elapsedMs),
                 answer_sequence: answerSequence
             };
-            earChallengeState.submitted = true;
             const submit = document.getElementById('ear-challenge-submit');
+            challenge.submissionPending = true;
             if (submit) {
                 submit.disabled = true;
                 submit.classList.add('opacity-50', 'cursor-not-allowed');
             }
-            if (status) status.textContent = '送信中...';
+            if (status) status.textContent = '登録状況を確認しています...';
             try {
-                await fetch(EAR_RANKING_ENDPOINT, {
+                const before = await fetchEarRankingEntries();
+                if (earChallengeState !== challenge) return;
+                const pending = challenge.pendingSubmission;
+                if (pending && countMatchingEarSubmissions(before, pending.payload) > pending.baseline) {
+                    challenge.submitted = true;
+                    if (status) status.textContent = '同じ内容の登録を確認しました。';
+                    loadEarRankings();
+                    return;
+                }
+                if (pending && JSON.stringify(payload) !== JSON.stringify(pending.payload)) {
+                    if (status) status.textContent = '前回の送信状況を確認できません。名前を元に戻し、ランキングをご確認ください。';
+                    return;
+                }
+                if (!pending) challenge.pendingSubmission = { payload, baseline: countMatchingEarSubmissions(before, payload) };
+                if (status) status.textContent = '送信中...';
+                await fetchEarRankingRequest(EAR_RANKING_ENDPOINT, {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
-                if (status) status.textContent = 'チャレンジ結果を送信しました。';
-                window.setTimeout(loadEarRankings, 800);
+                if (earChallengeState !== challenge) return;
+                const after = await fetchEarRankingEntries();
+                if (earChallengeState !== challenge) return;
+                if (countMatchingEarSubmissions(after, payload) > challenge.pendingSubmission.baseline) {
+                    challenge.submitted = true;
+                    if (status) status.textContent = '同じ内容の登録を確認しました。';
+                    renderEarRankings(after);
+                } else if (status) {
+                    status.textContent = '送信しましたが登録を確認できません。再送前にランキングをご確認ください。';
+                }
             } catch (error) {
-                if (status) status.textContent = '送信できませんでした。通信状態を確認してください。';
+                if (earChallengeState === challenge && status) {
+                    status.textContent = challenge.pendingSubmission
+                        ? '送信状況を確認できません。再送前にランキングをご確認ください。'
+                        : 'ランキングを確認できません。通信状態を確認して再度お試しください。';
+                }
+            } finally {
+                challenge.submissionPending = false;
+                if (earChallengeState === challenge && submit && !challenge.submitted) {
+                    submit.disabled = false;
+                    submit.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
             }
+        }
+
+        function countMatchingEarSubmissions(entries, payload) {
+            return entries.filter(entry => entry && entry.name === payload.name && entry.mode === payload.mode &&
+                entry.appVersion === payload.appVersion && entry.answerSequence === payload.answer_sequence &&
+                Number(entry.scoreV2) === payload.score_v2 && Number(entry.correct) === payload.correct &&
+                Number(entry.incorrect) === payload.incorrect && Number(entry.attempts) === payload.attempts &&
+                Number(entry.elapsedMs) === payload.elapsedMs).length;
+        }
+
+        async function fetchEarRankingRequest(url, options) {
+            const controller = new AbortController();
+            const timeout = window.setTimeout(() => controller.abort(), 10000);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                window.clearTimeout(timeout);
+            }
+        }
+
+        async function fetchEarRankingEntries() {
+            const response = await fetchEarRankingRequest(EAR_RANKING_ENDPOINT + '?action=list&ts=' + Date.now(), { cache: 'no-store' });
+            if (!response.ok) throw new Error('Ranking request failed');
+            const data = await response.json();
+            if (!data || data.ok !== true || !Array.isArray(data.entries)) throw new Error('Invalid ranking response');
+            return data.entries;
         }
 
         function formatEarRankingDate(createdAt) {
@@ -3228,11 +3339,8 @@
             updateEarRankingPeriodLabels();
             if (status) status.textContent = '読み込み中...';
             try {
-                const response = await fetch(EAR_RANKING_ENDPOINT + '?action=list&ts=' + Date.now(), { cache: 'no-store' });
-                if (!response.ok) throw new Error('Ranking request failed');
-                const data = await response.json();
-                if (!data || data.ok !== true || !Array.isArray(data.entries)) throw new Error('Invalid ranking response');
-                renderEarRankings(data.entries);
+                const entries = await fetchEarRankingEntries();
+                renderEarRankings(entries);
                 if (status) status.textContent = '最新のランキングを表示中';
             } catch (error) {
                 renderEarRankings([]);
@@ -3595,6 +3703,10 @@
                 earState.currentPlaybackInstrument = inst;
                 earState.currentPlaybackSynth = useSynth;
                 earState.audioReady = true;
+                if (isAbsolute && !earState.answered) {
+                    const feedback = getEarElement('ear-feedback');
+                    if (feedback) feedback.textContent = '音を聴いて回答してください';
+                }
                 updateEarAnswerAvailability();
             }
             return true;

@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const script = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
+
+function createEnvironment(extra = {}) {
+    const elements = new Map();
+    function element(id) {
+        if (!elements.has(id)) elements.set(id, {
+            value: id === 'ear-challenge-name' ? 'テスト' : '', textContent: '', disabled: false,
+            classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, focus() {},
+            querySelectorAll() { return []; }
+        });
+        return elements.get(id);
+    }
+    return {
+        window: { setTimeout, clearTimeout }, document: { getElementById: element, querySelectorAll: () => [] },
+        performance: { now: () => 50000 }, setInterval, clearInterval, AbortController, console,
+        ...extra
+    };
+}
+
+test('stopping or leaving the metronome disconnects its scheduled output', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        const outputs = [];
+        const scheduled = [];
+        const ctx = { currentTime: 0, createGain() {
+            const output = { disconnected: false, connect() {}, disconnect() { this.disconnected = true; } };
+            outputs.push(output); return output;
+        }};
+        getAudioContext = () => ctx;
+        getMasterNode = () => ({});
+        getRhythmLayers = () => [{ type: 'a', beats: 3, sound: 'stick', accent: false }];
+        playPercussion = (sound, time, accent, output) => scheduled.push({ time, output });
+        scheduleVisualDot = () => {};
+        clearActiveDots = () => {};
+        toggleMetronome();
+        stopMetronome();
+        const firstStopped = outputs[0].disconnected && scheduled.every(note => note.output === outputs[0]);
+        toggleMetronome();
+        currentTabId = 'metronome';
+        resetFreeEarCourse = () => {};
+        switchTab('eartrain2');
+        ({ firstStopped, secondStopped: outputs[1].disconnected, running: isMetroRunning,
+            futureWasScheduled: scheduled.some(note => note.time > 1) })`, env);
+    assert.equal(result.firstStopped, true);
+    assert.equal(result.secondStopped, true);
+    assert.equal(result.running, false);
+    assert.equal(result.futureWasScheduled, true);
+});
+
+test('every metronome sound is routed through the stoppable output', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        const destination = {};
+        const routes = [];
+        const parameter = () => ({ setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} });
+        const node = () => ({ gain: parameter(), frequency: parameter(), Q: parameter(),
+            connect(target) { if (target === destination) routes.push(target); }, start() {}, stop() {} });
+        const ctx = { sampleRate: 44100, createGain: node, createOscillator: node,
+            createBiquadFilter: node, createBufferSource: node,
+            createBuffer: (channels, length) => ({getChannelData: () => new Float32Array(length)}) };
+        getAudioContext = () => ctx;
+        ['cowbell', 'stick', 'hihat', 'shaker', 'clap', 'click'].forEach(sound => playPercussion(sound, 0, false, destination));
+        routes.length`, env);
+    assert.equal(result, 8); // Clap has three separately scheduled bursts.
+});
+
+test('cancelling during preparation does not create a misleading result', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        stopEarQuestionAudio = () => {};
+        updateEarChallengeAvailability = () => {};
+        updateEarReplayAvailability = () => {};
+        updateEarAnswerAvailability = () => {};
+        updateEarChallengeUI = () => {};
+        setEarAudioStatus = () => {};
+        earChallengeState.active = true; earChallengeState.starting = true;
+        finishEarChallenge();
+        ({ active: earChallengeState.active, starting: earChallengeState.starting,
+            completed: earChallengeState.completed, elapsedMs: earChallengeState.elapsedMs })`, env);
+    assert.equal(result.active, false);
+    assert.equal(result.starting, false);
+    assert.equal(result.completed, false);
+    assert.equal(result.elapsedMs, 0);
+});
+
+test('a completed attempt with zero correct answers permits submission', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        stopEarQuestionAudio = () => {};
+        updateEarChallengeAvailability = () => {};
+        updateEarReplayAvailability = () => {};
+        updateEarAnswerAvailability = () => {};
+        updateEarChallengeUI = () => {};
+        renderEarChallengeReview = () => {};
+        let showSubmission;
+        document.getElementById('ear-challenge-submit-area').classList.toggle = (name, hidden) => { showSubmission = !hidden; };
+        earChallengeState = { active: true, starting: false, startedAt: 1000,
+            correct: 0, attempts: 1, bonusSeconds: 0, history: [{wasCorrect: false}] };
+        finishEarChallenge();
+        showSubmission`, env);
+    assert.equal(result, true);
+});
+
+test('a failed or unconfirmed submission is checked before any retry', async () => {
+    const env = createEnvironment();
+    const result = await runInNewContext(`${script}
+        earChallengeState = { active: false, submitted: false, attempts: 1, correct: 0,
+            bonusSeconds: 0, history: [{wasCorrect: false}], mode: 'chords-easy', elapsedMs: 1250 };
+        let posts = 0, checks = 0;
+        const entry = { name: 'テスト', mode: 'chords-easy', appVersion: EAR_APP_VERSION,
+            answerSequence: 'x', scoreV2: -2, correct: 0, incorrect: 1, attempts: 1, elapsedMs: 1250 };
+        fetchEarRankingEntries = async () => ++checks === 1 ? [] : [entry];
+        fetchEarRankingRequest = async () => { posts++; throw new Error('response lost'); };
+        loadEarRankings = () => {};
+        (async () => {
+            await submitEarChallengeScore();
+            const warning = document.getElementById('ear-challenge-submit-status').textContent;
+            const retryEnabled = !document.getElementById('ear-challenge-submit').disabled;
+            await submitEarChallengeScore();
+            return { posts, checks, warning, retryEnabled, submitted: earChallengeState.submitted,
+                message: document.getElementById('ear-challenge-submit-status').textContent };
+        })()`, env);
+    assert.equal(result.posts, 1);
+    assert.equal(result.checks, 2);
+    assert.equal(result.retryEnabled, true);
+    assert.match(result.warning, /送信状況を確認できません/);
+    assert.equal(result.submitted, true);
+    assert.match(result.message, /登録を確認/);
+});
+
+test('an opaque response does not claim success without a matching stored entry', async () => {
+    const env = createEnvironment();
+    const result = await runInNewContext(`${script}
+        earChallengeState = { active: false, submitted: false, attempts: 1, correct: 1,
+            bonusSeconds: 0, history: [{wasCorrect: true}], mode: 'chords-easy', elapsedMs: 1250 };
+        fetchEarRankingEntries = async () => [];
+        fetchEarRankingRequest = async () => ({ type: 'opaque' });
+        (async () => {
+            await submitEarChallengeScore();
+            return { submitted: earChallengeState.submitted, disabled: document.getElementById('ear-challenge-submit').disabled,
+                message: document.getElementById('ear-challenge-submit-status').textContent };
+        })()`, env);
+    assert.equal(result.submitted, false);
+    assert.equal(result.disabled, false);
+    assert.match(result.message, /登録を確認できません/);
+});
+
+test('a newly stored matching result is confirmed and cannot be submitted twice', async () => {
+    const env = createEnvironment();
+    const result = await runInNewContext(`${script}
+        earChallengeState = { active: false, submitted: false, attempts: 1, correct: 1,
+            bonusSeconds: 0, history: [{wasCorrect: true}], mode: 'chords-easy', elapsedMs: 1250 };
+        let posts = 0, checks = 0;
+        const entry = { name: 'テスト', mode: 'chords-easy', appVersion: EAR_APP_VERSION,
+            answerSequence: 'o', scoreV2: 10, correct: 1, incorrect: 0, attempts: 1, elapsedMs: 1250 };
+        fetchEarRankingEntries = async () => ++checks === 1 ? [] : [entry];
+        fetchEarRankingRequest = async () => { posts++; return {type: 'opaque'}; };
+        renderEarRankings = () => {};
+        (async () => {
+            await submitEarChallengeScore();
+            await submitEarChallengeScore();
+            return { posts, submitted: earChallengeState.submitted, disabled: document.getElementById('ear-challenge-submit').disabled,
+                message: document.getElementById('ear-challenge-submit-status').textContent };
+        })()`, env);
+    assert.equal(result.posts, 1);
+    assert.equal(result.submitted, true);
+    assert.equal(result.disabled, true);
+    assert.match(result.message, /登録を確認/);
+});
