@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const script = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
+const app = runInNewContext(`${script}\n({ earQuestionSoundKey, isEligibleEarQuestion, chooseEarQuestion })`, { window: {} });
+
+const chord = (mode, notes) => ({ mode, notes });
+const key = question => app.earQuestionSoundKey(question);
+
+test('sound identity uses actual pitches, normalizing chords but preserving interval order', () => {
+    const cSharpMajor = chord('chords-easy', [61, 65, 68]);
+    const dFlatMajor = chord('chords-hard', [68, 61, 65]);
+    assert.equal(key(cSharpMajor), key(dFlatMajor));
+    assert.equal(app.isEligibleEarQuestion(dFlatMajor, cSharpMajor), false);
+    assert.notEqual(key(cSharpMajor), key(chord('chords-easy', [73, 77, 80])));
+    assert.notEqual(key(chord('chords-intervals', [60, 68])), key(chord('chords-intervals', [68, 60])));
+});
+
+test('only Medium and above forbid consecutive jazz triads', () => {
+    const previous = chord('chords-easy', [60, 64, 67]);
+    for (const mode of ['chords-medium', 'chords-hard', 'chords-super-hard']) {
+        assert.equal(app.isEligibleEarQuestion(chord(mode, [62, 65, 69]), previous), false, mode);
+        assert.equal(app.isEligibleEarQuestion(chord(mode, [62, 65, 69, 72]), previous), true, mode);
+        assert.equal(app.isEligibleEarQuestion(chord(mode, [62, 65, 69]), chord('absolute-notes-3', [60, 64, 67])), true, mode);
+    }
+    assert.equal(app.isEligibleEarQuestion(chord('chords-easy', [62, 65, 69]), previous), true);
+    assert.equal(app.isEligibleEarQuestion(chord('chords-easy', [67, 60, 64]), previous), false);
+});
+
+test('every mode draws eligible questions, including across mode changes', () => {
+    const modes = ['chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard', 'chords-intervals',
+        'absolute-notes-3', 'absolute-notes-4', 'absolute-notes-5', 'absolute-notes-6'];
+    let previous = null;
+    for (const mode of [...modes, ...modes.slice().reverse()]) {
+        for (let i = 0; i < 15; i++) {
+            const next = app.chooseEarQuestion(mode, previous);
+            assert.ok(next, mode);
+            if (previous) assert.notEqual(key(next), key(previous), mode);
+            if (previous && ['chords-medium', 'chords-hard', 'chords-super-hard'].includes(mode) &&
+                previous.mode.startsWith('chords-') && previous.mode !== 'chords-intervals' && previous.notes.length === 3) {
+                assert.notEqual(next.notes.length, 3, mode);
+            }
+            if (mode.startsWith('absolute-notes-')) {
+                assert.equal(new Set(next.notes.map(note => note % 12)).size, next.notes.length);
+                assert.ok(next.notes.every(note => note >= 48 && note <= 72));
+            }
+            previous = next;
+        }
+    }
+});
+
+test('an exhausted pool returns no question without relaxing the triad rule', () => {
+    const result = runInNewContext(`${script}\ngetEarChordPool = () => [{ intervals: [0, 4, 7] }];
+        chooseEarQuestion('chords-medium', { mode: 'chords-easy', notes: [60, 64, 67] })`, { window: {} });
+    assert.equal(result, null);
+});
+
+test('starting again after a course reset retains the previous exercise', async () => {
+    const element = { classList: { add() {}, remove() {} }, textContent: '', className: '' };
+    const result = await runInNewContext(`${script}
+        stopEarQuestionAudio = () => {};
+        getEarElement = () => element;
+        setEarChallengeFeedbackLayout = () => {};
+        renderAbsoluteNoteGame = () => {};
+        updateEarScoreUI = () => {};
+        updateEarReplayAvailability = () => {};
+        updateEarAnswerAvailability = () => {};
+        playEarQuestion = () => Promise.resolve(true);
+        (async () => {
+            await setupNewEarQuestion('absolute-notes-3');
+            const first = earState.currentQuestion;
+            resetFreeEarCourse();
+            await setupNewEarQuestion('absolute-notes-3');
+            return [earQuestionSoundKey(first), earQuestionSoundKey(earState.currentQuestion)];
+        })()`, { window: {}, element, document: { getElementById: () => element } });
+    assert.notEqual(result[0], result[1]);
+});
+
+test('when no candidate exists the challenge stops and reports the reason', async () => {
+    const element = { classList: { add() {}, remove() {} }, textContent: '', className: '' };
+    const result = await runInNewContext(`${script}
+        stopEarQuestionAudio = () => {};
+        getEarElement = () => element;
+        setEarChallengeFeedbackLayout = () => {};
+        chooseEarQuestion = () => null;
+        updateEarReplayAvailability = () => {};
+        updateEarAnswerAvailability = () => {};
+        let errorMessage = '';
+        setEarAudioStatus = message => { errorMessage = message; };
+        finishEarChallenge = () => { earChallengeState.active = false; };
+        earChallengeState.active = true;
+        earChallengeState.starting = false;
+        (async () => {
+            const ready = await setupNewEarQuestion('chords-medium');
+            return { ready, active: earChallengeState.active, message: errorMessage, question: earState.currentQuestion };
+        })()`, { window: {}, element, document: { getElementById: () => element } });
+    assert.equal(result.ready, false);
+    assert.equal(result.active, false);
+    assert.equal(result.question, null);
+    assert.match(result.message, /条件を満たす次の問題がありません/);
+});

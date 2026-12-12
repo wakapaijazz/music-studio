@@ -282,9 +282,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.4.2</span>
+                <span class="text-sky-300">最新 v1.4.3</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.4.3（2026/12/12）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.2（2026/12/11）</span> 耳トレ①に「インターバル（2音）」1分間チャレンジを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.1（2026/12/11）</span> 音声と鍵盤表示を修正しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.0（2026/12/10）</span> 特定の端末で音が再生されない問題に対応しました。</p>
@@ -2259,7 +2260,7 @@
         // The deployed ranking API accepts mode IDs with the chords- prefix.
         const EAR_INTERVAL_CHALLENGE_MODE = 'chords-intervals';
 
-        const EAR_APP_VERSION = 'v1.4.2';
+        const EAR_APP_VERSION = 'v1.4.3';
         const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
         const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
         const EAR_ROOT_MIN_MIDI = 53;
@@ -2367,31 +2368,78 @@
         const EAR_ABSOLUTE_MAX_MIDI = 72; // C5
         const EAR_SEQUENCE_SEPARATOR = ' ' + String.fromCharCode(0x2192) + ' ';
 
-        function generateAbsoluteNoteQuestion(count = 3) {
+        const absoluteEarCandidates = new Map();
+        function getAbsoluteEarCandidates(count = 3) {
             count = Math.max(3, Math.min(6, parseInt(count, 10) || 3));
+            if (absoluteEarCandidates.has(count)) return absoluteEarCandidates.get(count);
             const candidates = [];
-            for (let midi = EAR_ABSOLUTE_MIN_MIDI; midi <= EAR_ABSOLUTE_MAX_MIDI; midi++) candidates.push(midi);
-            for (let i = candidates.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-            }
-
-            const usedPitchClasses = new Set();
             const selected = [];
-            for (const midi of candidates) {
-                const pitchClass = midi % 12;
-                if (usedPitchClasses.has(pitchClass)) continue;
-                usedPitchClasses.add(pitchClass);
-                selected.push(midi);
-                if (selected.length === count) break;
+            function collect(start, pitchClasses) {
+                if (selected.length === count) {
+                    candidates.push(selected.slice());
+                    return;
+                }
+                for (let midi = start; midi <= EAR_ABSOLUTE_MAX_MIDI; midi++) {
+                    const pitchClass = 1 << (midi % 12);
+                    if (pitchClasses & pitchClass) continue;
+                    selected.push(midi);
+                    collect(midi + 1, pitchClasses | pitchClass);
+                    selected.pop();
+                }
             }
-            selected.sort((a, b) => a - b);
-            return {
-                notes: selected,
-                names: selected.map(midi => EAR_ABSOLUTE_NOTE_NAMES[midi % 12])
-            };
+            collect(EAR_ABSOLUTE_MIN_MIDI, 0);
+            absoluteEarCandidates.set(count, candidates);
+            return candidates;
         }
 
+        function earQuestionSoundKey(question) {
+            const notes = question.notes.slice();
+            if (question.mode !== EAR_INTERVAL_CHALLENGE_MODE) notes.sort((a, b) => a - b);
+            return notes.join(',');
+        }
+
+        function isEarJazzTriad(question) {
+            return !!question && question.mode.startsWith('chords-') &&
+                question.mode !== EAR_INTERVAL_CHALLENGE_MODE && question.notes.length === 3;
+        }
+
+        function isEligibleEarQuestion(question, previous) {
+            if (!previous) return true;
+            if (earQuestionSoundKey(question) === earQuestionSoundKey(previous)) return false;
+            const limitTriads = ['chords-medium', 'chords-hard', 'chords-super-hard'].includes(question.mode);
+            return !(limitTriads && isEarJazzTriad(previous) && isEarJazzTriad(question));
+        }
+
+        function chooseEarQuestion(mode, previous) {
+            if (isFreeEarMode(mode)) {
+                const count = parseInt(mode.split('-').pop(), 10);
+                const candidates = getAbsoluteEarCandidates(count);
+                const previousKey = previous && previous.notes.length === count ? earQuestionSoundKey(previous) : null;
+                const excluded = previousKey === null ? -1 : candidates.findIndex(notes => notes.join(',') === previousKey);
+                const eligibleCount = candidates.length - (excluded < 0 ? 0 : 1);
+                if (!eligibleCount) return null;
+                let index = Math.floor(Math.random() * eligibleCount);
+                if (excluded >= 0 && index >= excluded) index++;
+                return { mode, notes: candidates[index].slice() };
+            }
+            const candidates = [];
+            const add = question => {
+                if (isEligibleEarQuestion(question, previous)) candidates.push(question);
+            };
+            const pool = mode === EAR_INTERVAL_CHALLENGE_MODE ? EAR_INTERVALS : getEarChordPool(mode);
+            for (let rootMidi = EAR_ROOT_MIN_MIDI; rootMidi < EAR_ROOT_MIN_MIDI + 12; rootMidi++) {
+                for (const target of pool) {
+                    const notes = mode === EAR_INTERVAL_CHALLENGE_MODE
+                        ? [rootMidi, rootMidi + target.semitones]
+                        : target.intervals.map(interval => rootMidi + interval);
+                    add({ mode, rootMidi, target, notes });
+                }
+            }
+            return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+        }
+
+        // Kept across course resets and tab changes: the last presented exercise still counts.
+        let previousEarQuestion = null;
         let earState = {
             total: 0,
             correct: 0,
@@ -2725,7 +2773,7 @@
                     updateEarReplayAvailability();
                     updateEarChallengeUI(60000);
                     const state = document.getElementById('ear-challenge-state');
-                    if (state) state.textContent = '音声を確認してください';
+                    if (state) state.textContent = challenge.questionUnavailable ? '問題を作成できません' : '音声を確認してください';
                     return;
                 }
 
@@ -3256,19 +3304,33 @@
                 ? 'text-[13px] leading-snug font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-400'
                 : 'text-[13px] leading-none md:leading-snug font-bold text-slate-400';
 
-            const rootMidi = EAR_ROOT_MIN_MIDI + Math.floor(Math.random() * 12);
+            const candidate = chooseEarQuestion(mode, previousEarQuestion);
+            if (!candidate) {
+                earState.currentQuestion = null;
+                earState.answered = true;
+                if (earChallengeState.active) {
+                    earChallengeState.questionUnavailable = true;
+                    if (!earChallengeState.starting) finishEarChallenge();
+                    const state = document.getElementById('ear-challenge-state');
+                    if (state) state.textContent = '問題を作成できません';
+                }
+                feedback.textContent = '条件を満たす次の問題がありません。';
+                setEarAudioStatus('条件を満たす次の問題がありません。', true);
+                updateEarReplayAvailability();
+                updateEarAnswerAvailability();
+                return Promise.resolve(false);
+            }
+            const { rootMidi, target } = candidate;
 
             if (mode === EAR_INTERVAL_CHALLENGE_MODE) {
-                const target = EAR_INTERVALS[Math.floor(Math.random() * EAR_INTERVALS.length)];
                 earState.currentQuestion = {
                     mode,
                     targetName: target.name,
-                    notes: [rootMidi, rootMidi + target.semitones]
+                    notes: candidate.notes
                 };
                 renderEarOptions(EAR_INTERVALS.map(interval => interval.name), target.name);
             } else if (freeMode) {
-                const count = parseInt(mode.split('-').pop(), 10);
-                const target = generateAbsoluteNoteQuestion(count);
+                const target = { notes: candidate.notes, names: candidate.notes.map(midi => EAR_ABSOLUTE_NOTE_NAMES[midi % 12]) };
                 earState.currentQuestion = {
                     mode: mode,
                     target: target,
@@ -3278,7 +3340,6 @@
                 renderAbsoluteNoteGame();
             } else if (mode.startsWith('chords-')) {
                 const chordPool = getEarChordPool(mode);
-                const target = chordPool[Math.floor(Math.random() * chordPool.length)];
                 const rootName = getEarRootName(rootMidi);
                 const targetName = formatEarChordName(rootName, target);
                 earState.currentQuestion = {
@@ -3287,7 +3348,7 @@
                     rootName: rootName,
                     targetName: targetName,
                     target: target,
-                    notes: target.intervals.map(i => rootMidi + i)
+                    notes: candidate.notes
                 };
                 renderEarOptions(
                     chordPool.map(c => formatEarChordName(rootName, c)),
@@ -3296,6 +3357,7 @@
                 );
             }
 
+            previousEarQuestion = earState.currentQuestion;
             updateEarReplayAvailability();
             updateEarAnswerAvailability();
             return playEarQuestion();
