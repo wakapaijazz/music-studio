@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const script = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
-const app = runInNewContext(`${script}\n({ earQuestionSoundKey, isEligibleEarQuestion, chooseEarQuestion })`, { window: {} });
+const app = runInNewContext(`${script}\n({ earQuestionSoundKey, isEligibleEarQuestion, chooseEarQuestion, getEarChordPool, isEarChallengeMode })`, { window: {} });
 
 const chord = (mode, notes) => ({ mode, notes });
 const key = question => app.earQuestionSoundKey(question);
@@ -30,8 +30,18 @@ test('only Medium and above forbid consecutive jazz triads', () => {
     assert.equal(app.isEligibleEarQuestion(chord('chords-easy', [67, 60, 64]), previous), false);
 });
 
+test('Beginner offers only major and minor triads and allows distinct consecutive triads', () => {
+    const pool = app.getEarChordPool('chords-beginner');
+    assert.deepEqual(Array.from(pool, chord => chord.name), ['Major triad', 'Minor triad']);
+    assert.deepEqual(Array.from(pool, chord => Array.from(chord.intervals)), [[0, 4, 7], [0, 3, 7]]);
+    assert.equal(app.isEarChallengeMode('chords-beginner'), true);
+    const previous = chord('chords-beginner', [60, 64, 67]);
+    assert.equal(app.isEligibleEarQuestion(chord('chords-beginner', [62, 65, 69]), previous), true);
+    assert.equal(app.isEligibleEarQuestion(chord('chords-beginner', [67, 64, 60]), previous), false);
+});
+
 test('every mode draws eligible questions, including across mode changes', () => {
-    const modes = ['chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard', 'chords-intervals',
+    const modes = ['chords-beginner', 'chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard', 'chords-intervals',
         'absolute-notes-3', 'absolute-notes-4', 'absolute-notes-5', 'absolute-notes-6'];
     let previous = null;
     for (const mode of [...modes, ...modes.slice().reverse()]) {
@@ -50,6 +60,21 @@ test('every mode draws eligible questions, including across mode changes', () =>
             previous = next;
         }
     }
+});
+
+test('Beginner displays two clearly labeled choices while retaining chord names for grading', () => {
+    const grid = { classList: { remove() {} }, children: [], appendChild(child) { this.children.push(child); }, innerHTML: '' };
+    const panel = { classList: { add() {} } };
+    const result = runInNewContext(`${script}
+        getEarElement = id => id === 'ear-options-grid' ? grid : panel;
+        let answer;
+        handleEarChallengeAnswer = (selected, correct) => { answer = [selected, correct]; };
+        renderEarOptions(['C', 'C-'], 'C-', null, ['C（メジャー）', 'C-（マイナー）']);
+        grid.children[1].onclick();
+        ({ labels: grid.children.map(button => button.textContent), answer })`,
+    { window: {}, grid, panel, document: { createElement: () => ({}) } });
+    assert.deepEqual(Array.from(result.labels), ['C（メジャー）', 'C-（マイナー）']);
+    assert.deepEqual(Array.from(result.answer), ['C-', 'C-']);
 });
 
 test('an exhausted pool returns no question without relaxing the triad rule', () => {

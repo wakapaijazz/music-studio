@@ -292,9 +292,10 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.4.4</span>
+                <span class="text-sky-300">最新 v1.4.5</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.4.5（2026/12/14）</span> 耳トレ①に Beginner モードを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.4（2026/12/12）</span> 不具合を修正し、使いやすさを改善しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.3（2026/12/12）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.2（2026/12/11）</span> 耳トレ①に「インターバル（2音）」1分間チャレンジを追加しました。</p>
@@ -706,6 +707,7 @@
                         <div>
                             <label for="ear-mode" class="text-xs text-slate-400 font-medium block mb-1.5">出題モード</label>
                             <select id="ear-mode" onchange="handleEarModeChange()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
+                                <option value="chords-beginner">ジャズ和音 Beginner</option>
                                 <option value="chords-easy" selected>&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Easy</option>
                                 <option value="chords-medium">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Medium</option>
                                 <option value="chords-hard">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Hard</option>
@@ -859,6 +861,10 @@
                     <div id="ear-ranking-week-panel" role="tabpanel" aria-labelledby="ear-ranking-week-tab" class="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
                         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                             <div>
+                                <div class="text-[12px] font-bold text-sky-300 mb-1">BEGINNER</div>
+                                <ol id="ear-ranking-week-beginner" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                            <div>
                                 <div class="text-[12px] font-bold text-emerald-300 mb-1">EASY</div>
                                 <ol id="ear-ranking-week-easy" class="space-y-1 text-[12px] text-slate-300"></ol>
                             </div>
@@ -882,6 +888,10 @@
                     </div>
                     <div id="ear-ranking-month-panel" role="tabpanel" aria-labelledby="ear-ranking-month-tab" class="hidden rounded-lg border border-slate-800 bg-slate-900/50 p-3">
                         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            <div>
+                                <div class="text-[12px] font-bold text-sky-300 mb-1">BEGINNER</div>
+                                <ol id="ear-ranking-month-beginner" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
                             <div>
                                 <div class="text-[12px] font-bold text-emerald-300 mb-1">EASY</div>
                                 <ol id="ear-ranking-month-easy" class="space-y-1 text-[12px] text-slate-300"></ol>
@@ -2295,7 +2305,7 @@
         // The deployed ranking API accepts mode IDs with the chords- prefix.
         const EAR_INTERVAL_CHALLENGE_MODE = 'chords-intervals';
 
-        const EAR_APP_VERSION = 'v1.4.4';
+        const EAR_APP_VERSION = 'v1.4.5';
         const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
         const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
         const EAR_ROOT_MIN_MIDI = 53;
@@ -2379,6 +2389,9 @@
         }
 
         function getEarChordPool(mode) {
+            if (mode === 'chords-beginner') {
+                return EAR_CHORDS.filter(chord => chord.name === 'Major triad' || chord.name === 'Minor triad');
+            }
             const level = mode.replace(/^chords-/, '');
             const maximumDifficulty = { easy: 1, medium: 2, hard: 3, 'super-hard': 4 }[level] || 1;
             const eligibleChords = EAR_CHORDS.filter(chord => chord.difficulty <= maximumDifficulty);
@@ -2487,7 +2500,7 @@
             currentPlaybackSynth: false
         };
 
-        const EAR_CHALLENGE_MODES = ['chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard', EAR_INTERVAL_CHALLENGE_MODE];
+        const EAR_CHALLENGE_MODES = ['chords-beginner', 'chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard', EAR_INTERVAL_CHALLENGE_MODE];
         let earChallengeState = {
             active: false,
             starting: false,
@@ -2580,7 +2593,9 @@
             setEarChallengeFeedbackLayout(earChallengeState.active);
             if (optionGrid) {
                 optionGrid.classList.remove('grid-cols-2', 'grid-cols-3');
-                optionGrid.classList.add(earChallengeState.active || earChallengeState.completed ? 'grid-cols-3' : 'grid-cols-2');
+                optionGrid.classList.add(mode !== 'chords-beginner' && (earChallengeState.active || earChallengeState.completed) ? 'grid-cols-3' : 'grid-cols-2');
+                optionGrid.classList.toggle('sm:grid-cols-2', mode === 'chords-beginner');
+                optionGrid.classList.toggle('sm:grid-cols-3', mode !== 'chords-beginner');
             }
             if (start) {
                 start.disabled = earChallengeState.active;
@@ -3219,6 +3234,7 @@
         function renderEarRankings(entries) {
             const groups = {
                 week: {
+                    'chords-beginner': document.getElementById('ear-ranking-week-beginner'),
                     'chords-easy': document.getElementById('ear-ranking-week-easy'),
                     'chords-medium': document.getElementById('ear-ranking-week-medium'),
                     'chords-hard': document.getElementById('ear-ranking-week-hard'),
@@ -3226,6 +3242,7 @@
                     [EAR_INTERVAL_CHALLENGE_MODE]: document.getElementById('ear-ranking-week-intervals')
                 },
                 month: {
+                    'chords-beginner': document.getElementById('ear-ranking-month-beginner'),
                     'chords-easy': document.getElementById('ear-ranking-month-easy'),
                     'chords-medium': document.getElementById('ear-ranking-month-medium'),
                     'chords-hard': document.getElementById('ear-ranking-month-hard'),
@@ -3461,7 +3478,8 @@
                 renderEarOptions(
                     chordPool.map(c => formatEarChordName(rootName, c)),
                     targetName,
-                    chordPool.map(getEarChordFamily)
+                    mode === 'chords-beginner' ? null : chordPool.map(getEarChordFamily),
+                    mode === 'chords-beginner' ? chordPool.map(c => formatEarChordName(rootName, c) + (c.name === 'Major triad' ? '（メジャー）' : '（マイナー）')) : null
                 );
             }
 
@@ -3471,24 +3489,24 @@
             return playEarQuestion();
         }
 
-        function renderEarOptions(options, correctAnswerName, optionGroups = null) {
+        function renderEarOptions(options, correctAnswerName, optionGroups = null, optionLabels = null) {
             const grid = getEarElement('ear-options-grid');
             const absolutePanel = getEarElement('ear-absolute-answer');
             grid.classList.remove('hidden');
             absolutePanel.classList.add('hidden');
             grid.innerHTML = '';
 
-            const addOption = optName => {
+            const addOption = (optName, label = optName) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-slate-950 hover:bg-slate-800 hover:border-slate-300 active:scale-95 border border-slate-500 rounded-lg font-semibold text-[15px] leading-tight text-slate-200 transition text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-900';
-                btn.textContent = optName;
+                btn.textContent = label;
                 btn.onclick = () => handleEarChallengeAnswer(optName, correctAnswerName, btn);
                 grid.appendChild(btn);
             };
 
             if (!Array.isArray(optionGroups)) {
-                options.forEach(addOption);
+                options.forEach((option, index) => addOption(option, optionLabels ? optionLabels[index] : option));
                 return;
             }
 
@@ -3504,7 +3522,7 @@
                 heading.className = 'col-span-full border-b border-slate-800 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wide text-sky-300';
                 heading.textContent = group.label;
                 grid.appendChild(heading);
-                groupOptions.forEach(addOption);
+                groupOptions.forEach(option => addOption(option));
             });
         }
 
