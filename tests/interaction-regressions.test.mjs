@@ -46,11 +46,90 @@ test('stopping or leaving the metronome disconnects its scheduled output', () =>
         resetFreeEarCourse = () => {};
         switchTab('eartrain2');
         ({ firstStopped, secondStopped: outputs[1].disconnected, running: isMetroRunning,
-            futureWasScheduled: scheduled.some(note => note.time > 1) })`, env);
+            scheduledOnlyNearby: scheduled.length > 0 && scheduled.every(note => note.time < 0.2) })`, env);
     assert.equal(result.firstStopped, true);
     assert.equal(result.secondStopped, true);
     assert.equal(result.running, false);
-    assert.equal(result.futureWasScheduled, true);
+    assert.equal(result.scheduledOnlyNearby, true);
+});
+
+test('tempo changes preserve bar phase and replace future audio within the lookahead', () => {
+    const env = createEnvironment({ setInterval: () => 1, clearInterval() {} });
+    const result = runInNewContext(`${script}
+        const outputs = [], events = [];
+        const ctx = { currentTime: 0, createGain() {
+            const output = { disconnected: false, connect() {}, disconnect() { this.disconnected = true; } };
+            outputs.push(output); return output;
+        }};
+        getAudioContext = () => ctx; getMasterNode = () => ({});
+        getRhythmLayers = () => [{type: 'a', beats: 13, sound: 'stick', accent: true}];
+        playPercussion = (sound, time, accent, output) => events.push({sound, time, output});
+        scheduleVisualDot = () => {}; clearActiveDots = () => {};
+        beatsA = 13; bpm = 40; toggleMetronome();
+        ctx.currentTime = 0.10;
+        const beforePhase = (ctx.currentTime - metroBarOrigin) / metroBarDuration;
+        updateBpm(260);
+        const afterPhase = (ctx.currentTime - metroBarOrigin) / metroBarDuration;
+        ctx.currentTime = 0.15; schedulePolyrhythmLoop();
+        const result = { beforePhase, afterPhase, firstDisconnected: outputs[0].disconnected,
+            nextEvent: events.find(event => event.output === outputs[1])?.time,
+            scheduledTooFar: events.some(event => event.time > 0.35) };
+        stopMetronome(); result`, env);
+    assert.ok(Math.abs(result.beforePhase - result.afterPhase) < 1e-9);
+    assert.equal(result.firstDisconnected, true);
+    assert.ok(result.nextEvent > 0.15 && result.nextEvent < 0.35);
+    assert.equal(result.scheduledTooFar, false);
+});
+
+test('the rolling scheduler plays every layer once per beat across bar boundaries', () => {
+    const env = createEnvironment({ setInterval: () => 1, clearInterval() {} });
+    const result = runInNewContext(`${script}
+        const ctx = { currentTime: 0, createGain: () => ({connect() {}, disconnect() {}}) };
+        const events = [];
+        getAudioContext = () => ctx; getMasterNode = () => ({});
+        getRhythmLayers = () => [3, 4, 5, 7].map((beats, i) => ({type:String(i), beats, sound:String(i), accent:false}));
+        playPercussion = (sound, time) => events.push({sound, time});
+        scheduleVisualDot = () => {}; clearActiveDots = () => {};
+        beatsA = 3; bpm = 100; toggleMetronome();
+        for (let i = 1; i <= 200; i++) { ctx.currentTime = i / 40; schedulePolyrhythmLoop(); }
+        stopMetronome(); events`, env);
+    const observed = Array.from(result, event => `${event.sound}:${event.time.toFixed(6)}`).sort();
+    const expected = [];
+    for (let bar = 0; bar < 4; bar++) {
+        for (const [layer, beats] of [3, 4, 5, 7].entries()) {
+            for (let beat = 0; beat < beats; beat++) {
+                const time = 0.05 + bar * 1.8 + beat * 1.8 / beats;
+                if (time < 5.2) expected.push(`${layer}:${time.toFixed(6)}`);
+            }
+        }
+    }
+    assert.deepEqual(observed, expected.sort());
+});
+
+test('changing a sound replaces notes already queued inside the lookahead', () => {
+    const env = createEnvironment({ setInterval: () => 1, clearInterval() {} });
+    const result = runInNewContext(`${script}
+        const outputs = [], events = [];
+        const ctx = { currentTime: 0, createGain() {
+            const output = { disconnected: false, connect() {}, disconnect() { this.disconnected = true; } };
+            outputs.push(output); return output;
+        }};
+        getAudioContext = () => ctx; getMasterNode = () => ({});
+        let sound = 'stick';
+        getRhythmLayers = () => [{type:'a', beats:2, sound, accent:false}];
+        playPercussion = (sound, time, accent, output) => events.push({sound, time, output});
+        scheduleVisualDot = () => {}; clearActiveDots = () => {};
+        beatsA = 2; bpm = 260; toggleMetronome();
+        ctx.currentTime = 0.14; schedulePolyrhythmLoop();
+        sound = 'cowbell'; refreshMetronomeSchedule();
+        const next = events.find(event => event.sound === 'cowbell');
+        const result = { disconnected: outputs[0].disconnected, oldQueued: events.some(event => event.sound === 'stick' && event.time > 0.14),
+            newSound: !!next, time: next?.time };
+        stopMetronome(); result`, env);
+    assert.equal(result.disconnected, true);
+    assert.equal(result.oldQueued, true);
+    assert.equal(result.newSound, true);
+    assert.ok(result.time > 0.14 && result.time < 0.34);
 });
 
 test('every metronome sound is routed through the stoppable output', () => {
@@ -105,6 +184,66 @@ test('a completed attempt with zero correct answers permits submission', () => {
         finishEarChallenge();
         showSubmission`, env);
     assert.equal(result, true);
+});
+
+test('changing courses preserves an unsubmitted result, name and original mode', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        stopEarQuestionAudio = () => {};
+        updateEarChallengeAvailability = () => {};
+        updateEarReplayAvailability = () => {};
+        const resultElement = document.getElementById('ear-challenge-result');
+        let hidden = false;
+        resultElement.classList.add = name => { if (name === 'hidden') hidden = true; };
+        earChallengeState = { active: false, completed: true, submitted: false, attempts: 1,
+            mode: 'chords-beginner', history: [{wasCorrect: false}] };
+        document.getElementById('ear-mode').value = 'chords-easy';
+        handleEarModeChange();
+        ({ hidden, completed: earChallengeState.completed, submitted: earChallengeState.submitted,
+            mode: earChallengeState.mode, name: document.getElementById('ear-challenge-name').value,
+            attempts: earChallengeState.attempts })`, env);
+    assert.equal(result.hidden, false);
+    assert.equal(result.completed, true);
+    assert.equal(result.submitted, false);
+    assert.equal(result.mode, 'chords-beginner');
+    assert.equal(result.name, 'テスト');
+    assert.equal(result.attempts, 1);
+});
+
+test('a retained result is submitted under its original course after switching', async () => {
+    const env = createEnvironment();
+    const result = await runInNewContext(`${script}
+        stopEarQuestionAudio = () => {};
+        updateEarChallengeAvailability = () => {};
+        updateEarReplayAvailability = () => {};
+        renderEarRankings = () => {};
+        earChallengeState = { active: false, completed: true, submitted: false, attempts: 1,
+            correct: 1, bonusSeconds: 0, elapsedMs: 1250, mode: 'chords-beginner', history: [{wasCorrect: true}] };
+        document.getElementById('ear-mode').value = 'chords-easy';
+        handleEarModeChange();
+        const entry = { name: 'テスト', mode: 'chords-beginner', appVersion: EAR_APP_VERSION,
+            answerSequence: 'o', scoreV2: 10, correct: 1, incorrect: 0, attempts: 1, elapsedMs: 1250 };
+        let checks = 0, sent;
+        fetchEarRankingEntries = async () => ++checks === 1 ? [] : [entry];
+        fetchEarRankingRequest = async (url, options) => { sent = JSON.parse(options.body); return {type:'opaque'}; };
+        (async () => { await submitEarChallengeScore(); return {sent, submitted: earChallengeState.submitted}; })()`, env);
+    assert.equal(result.sent.mode, 'chords-beginner');
+    assert.equal(result.submitted, true);
+});
+
+test('starting over with an unsubmitted result asks before discarding it', () => {
+    const env = createEnvironment({ window: { confirm: () => false, setTimeout, clearTimeout } });
+    const result = runInNewContext(`${script}
+        let stopped = false;
+        stopEarQuestionAudio = () => { stopped = true; };
+        earChallengeState = { active: false, completed: true, submitted: false, attempts: 1,
+            mode: 'chords-beginner', history: [{wasCorrect: true}] };
+        document.getElementById('ear-mode').value = 'chords-easy';
+        startEarChallenge();
+        ({ stopped, mode: earChallengeState.mode, completed: earChallengeState.completed })`, env);
+    assert.equal(result.stopped, false);
+    assert.equal(result.mode, 'chords-beginner');
+    assert.equal(result.completed, true);
 });
 
 test('a failed or unconfirmed submission is checked before any retry', async () => {

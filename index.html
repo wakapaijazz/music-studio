@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wakapai Music Studio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/site.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -292,13 +292,14 @@
         <details class="mb-5 border-b border-slate-800 pb-3 text-xs">
             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-slate-400 transition hover:text-slate-200">
                 <span>更新情報</span>
-                <span class="text-sky-300">最新 v1.4.5</span>
+                <span class="text-sky-300">最新 v1.4.6</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
-                <p><span class="font-bold text-slate-200">v1.4.5（2026/12/14）</span> 耳トレ①に Beginner モードを追加しました。</p>
+                <p><span class="font-bold text-slate-200">v1.4.6（2026/12/14）</span> 不具合を修正し、使いやすさを改善しました。</p>
+                <p><span class="font-bold text-slate-200">v1.4.5（2026/12/14）</span> ジャズ和音 Beginner コースを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.4（2026/12/12）</span> 不具合を修正し、使いやすさを改善しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.3（2026/12/12）</span> 微修正を行いました。</p>
-                <p><span class="font-bold text-slate-200">v1.4.2（2026/12/11）</span> 耳トレ①に「インターバル（2音）」1分間チャレンジを追加しました。</p>
+                <p><span class="font-bold text-slate-200">v1.4.2（2026/12/11）</span> インターバル（2音）コースを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.1（2026/12/11）</span> 音声と鍵盤表示を修正しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.0（2026/12/10）</span> 特定の端末で音が再生されない問題に対応しました。</p>
                 <p><span class="font-bold text-slate-200">v1.3.6（2026/12/9）</span> コード表示の不具合を修正しました。</p>
@@ -391,7 +392,7 @@
                                     </div>
                                     <div>
                                         <label class="text-xs text-slate-400 block mb-1">音色</label>
-                                        <select id="sound-a" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
+                                        <select id="sound-a" onchange="refreshMetronomeSchedule()" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
                                             <option value="shaker">&#x30B7;&#x30A7;&#x30A4;&#x30AB;&#x30FC; (Shaker)</option>
                                             <option value="clap">&#x30CF;&#x30F3;&#x30C9;&#x30AF;&#x30E9;&#x30C3;&#x30D7; (Hand Clap)</option>
                                             <option value="stick" selected>🪵 ウッドスティック / クラーベ</option>
@@ -407,7 +408,7 @@
                                         </label>
                                         <label class="inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
                                             <span>&#x982D;&#x62CD;&#x30A2;&#x30AF;&#x30BB;&#x30F3;&#x30C8;</span>
-                                            <input type="checkbox" id="accent-a" checked class="accent-rose-500 rounded">
+                                            <input type="checkbox" id="accent-a" checked onchange="refreshMetronomeSchedule()" class="accent-rose-500 rounded">
                                         </label>
                                     </div>
                                 </div>
@@ -422,7 +423,7 @@
                                     </div>
                                     <div>
                                         <label class="text-xs text-slate-400 block mb-1">音色</label>
-                                        <select id="sound-b" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
+                                        <select id="sound-b" onchange="refreshMetronomeSchedule()" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
                                             <option value="shaker">&#x30B7;&#x30A7;&#x30A4;&#x30AB;&#x30FC; (Shaker)</option>
                                             <option value="clap">&#x30CF;&#x30F3;&#x30C9;&#x30AF;&#x30E9;&#x30C3;&#x30D7; (Hand Clap)</option>
                                             <option value="cowbell" selected>🔔 カウベル (808 Cowbell)</option>
@@ -438,7 +439,7 @@
                                         </label>
                                         <label class="inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
                                             <span>&#x982D;&#x62CD;&#x30A2;&#x30AF;&#x30BB;&#x30F3;&#x30C8;</span>
-                                            <input type="checkbox" id="accent-b" class="accent-sky-500 rounded">
+                                            <input type="checkbox" id="accent-b" onchange="refreshMetronomeSchedule()" class="accent-sky-500 rounded">
                                         </label>
                                     </div>
                                 </div>
@@ -454,7 +455,7 @@
                                     </div>
                                 <div>
                                     <label class="text-xs text-slate-400 block mb-1">&#x97F3;&#x8272;</label>
-                                    <select id="sound-c" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
+                                    <select id="sound-c" onchange="refreshMetronomeSchedule()" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
                                             <option value="shaker">&#x30B7;&#x30A7;&#x30A4;&#x30AB;&#x30FC; (Shaker)</option>
                                             <option value="clap">&#x30CF;&#x30F3;&#x30C9;&#x30AF;&#x30E9;&#x30C3;&#x30D7; (Hand Clap)</option>
                                         <option value="hihat" selected>&#x30CF;&#x30A4;&#x30CF;&#x30C3;&#x30C8; (Closed Hi-Hat)</option>
@@ -470,7 +471,7 @@
                                     </label>
                                     <label class="inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
                                         <span>&#x982D;&#x62CD;&#x30A2;&#x30AF;&#x30BB;&#x30F3;&#x30C8;</span>
-                                        <input type="checkbox" id="accent-c" class="accent-emerald-500 rounded">
+                                        <input type="checkbox" id="accent-c" onchange="refreshMetronomeSchedule()" class="accent-emerald-500 rounded">
                                     </label>
                                 </div>
                             </div>
@@ -485,7 +486,7 @@
                                     </div>
                                 <div>
                                     <label class="text-xs text-slate-400 block mb-1">&#x97F3;&#x8272;</label>
-                                    <select id="sound-d" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
+                                    <select id="sound-d" onchange="refreshMetronomeSchedule()" class="w-full bg-slate-900 border border-slate-800 rounded-lg text-xs p-2 text-slate-200">
                                             <option value="shaker">&#x30B7;&#x30A7;&#x30A4;&#x30AB;&#x30FC; (Shaker)</option>
                                             <option value="clap">&#x30CF;&#x30F3;&#x30C9;&#x30AF;&#x30E9;&#x30C3;&#x30D7; (Hand Clap)</option>
                                         <option value="cowbell" selected>&#x30AB;&#x30A6;&#x30D9;&#x30EB; (808 Cowbell)</option>
@@ -501,7 +502,7 @@
                                     </label>
                                     <label class="inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
                                         <span>&#x982D;&#x62CD;&#x30A2;&#x30AF;&#x30BB;&#x30F3;&#x30C8;</span>
-                                        <input type="checkbox" id="accent-d" class="accent-amber-500 rounded">
+                                        <input type="checkbox" id="accent-d" onchange="refreshMetronomeSchedule()" class="accent-amber-500 rounded">
                                     </label>
                                 </div>
                             </div>
@@ -768,7 +769,7 @@
                             </div>
                             <button id="ear-challenge-start" onclick="startEarChallenge()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">チャレンジ開始</button>
                             <div id="ear-challenge-result" class="hidden border-t border-slate-800 pt-3 space-y-2">
-                                <div class="text-sm font-bold text-white">チャレンジ終了</div>
+                                <div id="ear-challenge-result-title" class="text-sm font-bold text-white">チャレンジ終了</div>
                                 <div class="text-xs text-slate-300">得点: <span id="ear-challenge-result-score-v2" class="font-bold text-white">0</span>点</div>
                                 <div class="text-xs text-slate-300">正解問題数: <span id="ear-challenge-result-score" class="font-bold text-emerald-300">0</span>問</div>
                                 <div class="text-xs text-slate-400">経過時間: <span id="ear-challenge-result-time">0.0</span>秒 / ボーナス: <span id="ear-challenge-result-bonus">0</span>秒</div>
@@ -1749,11 +1750,15 @@
         let metroOutput = null;
         let metroRunToken = 0;
 
-        let nextBarStartTime = 0;
+        let metroBarOrigin = 0;
+        let metroBarDuration = 0;
+        let metroScheduledThrough = 0;
 
         function updateBpm(val) {
-            bpm = parseInt(val);
+            const previous = bpm;
+            bpm = parseInt(val, 10);
             document.getElementById('bpm-display').textContent = bpm;
+            if (bpm !== previous) refreshMetronomeSchedule();
         }
 
         function changeBpm(delta) {
@@ -1798,29 +1803,34 @@
             beatsA = normalizeRhythmBeats(val);
             document.getElementById("rhythm-a-beats").value = beatsA;
             renderBeatVisualizers();
+            refreshMetronomeSchedule();
         }
 
         function updateRhythmB(val) {
             beatsB = normalizeRhythmBeats(val);
             document.getElementById("rhythm-b-beats").value = beatsB;
             renderBeatVisualizers();
+            refreshMetronomeSchedule();
         }
 
         function updateRhythmC(val) {
             beatsC = normalizeRhythmBeats(val);
             document.getElementById("rhythm-c-beats").value = beatsC;
             renderBeatVisualizers();
+            refreshMetronomeSchedule();
         }
 
         function updateRhythmD(val) {
             beatsD = normalizeRhythmBeats(val);
             document.getElementById("rhythm-d-beats").value = beatsD;
             renderBeatVisualizers();
+            refreshMetronomeSchedule();
         }
 
         function toggleRhythmEnabled(type, enabled) {
             document.getElementById("enable-" + type).checked = enabled;
             renderBeatVisualizers();
+            refreshMetronomeSchedule();
         }
 
         function setRhythmPreset(a, b, c = 0, d = 0) {
@@ -1841,6 +1851,7 @@
             document.getElementById("enable-c").checked = c > 0;
             document.getElementById("enable-d").checked = d > 0;
             renderBeatVisualizers();
+            refreshMetronomeSchedule();
         }
         function setVisualizerMode(mode) {
             visualizerMode = mode === 'shapes' ? 'shapes' : 'rows';
@@ -1952,7 +1963,9 @@
             const btn = document.getElementById('metro-play-btn');
             btn.innerHTML = '<span>⏹</span> ストップ';
             btn.className = 'w-full py-4 bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white rounded-xl font-bold text-lg shadow-lg shadow-rose-900/30 transition flex items-center justify-center gap-2';
-            nextBarStartTime = ctx.currentTime + 0.05;
+            metroBarOrigin = ctx.currentTime + 0.05;
+            metroBarDuration = beatsA * (60 / bpm);
+            metroScheduledThrough = metroBarOrigin;
             schedulePolyrhythmLoop();
             metroSchedulerTimer = setInterval(schedulePolyrhythmLoop, 25);
         }
@@ -1990,22 +2003,44 @@
             ].filter(layer => layer.enabled);
         }
 
+        function refreshMetronomeSchedule() {
+            if (!isMetroRunning) return;
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            const waitForStart = Math.max(0, metroBarOrigin - now);
+            const phase = waitForStart > 0 ? 0 : ((now - metroBarOrigin) / metroBarDuration) % 1;
+            metroBarDuration = beatsA * (60 / bpm);
+            metroBarOrigin = now + waitForStart - phase * metroBarDuration;
+            metroRunToken++;
+            if (metroOutput) metroOutput.disconnect();
+            metroOutput = ctx.createGain();
+            metroOutput.connect(getMasterNode(ctx));
+            clearActiveDots();
+            metroScheduledThrough = waitForStart > 0 ? metroBarOrigin : now + 0.005;
+            schedulePolyrhythmLoop();
+        }
+
         function schedulePolyrhythmLoop() {
             const ctx = getAudioContext();
-            const lookAheadWindow = 0.2;
-
-            while (nextBarStartTime < ctx.currentTime + lookAheadWindow) {
-                const barDuration = beatsA * (60 / bpm);
-                getRhythmLayers().forEach(layer => {
-                    const stepDuration = barDuration / layer.beats;
+            const from = Math.max(metroScheduledThrough, ctx.currentTime + 0.005);
+            const until = ctx.currentTime + 0.2;
+            if (from >= until) return;
+            const layers = getRhythmLayers();
+            const firstBar = Math.max(0, Math.floor((from - metroBarOrigin) / metroBarDuration));
+            for (let bar = firstBar; metroBarOrigin + bar * metroBarDuration < until; bar++) {
+                const barStart = metroBarOrigin + bar * metroBarDuration;
+                layers.forEach(layer => {
+                    const stepDuration = metroBarDuration / layer.beats;
                     for (let i = 0; i < layer.beats; i++) {
-                        const time = nextBarStartTime + i * stepDuration;
-                        playPercussion(layer.sound, time, i === 0 && layer.accent, metroOutput);
-                        scheduleVisualDot(layer.type, i, time);
+                        const time = barStart + i * stepDuration;
+                        if (time >= from && time < until) {
+                            playPercussion(layer.sound, time, i === 0 && layer.accent, metroOutput);
+                            scheduleVisualDot(layer.type, i, time);
+                        }
                     }
                 });
-                nextBarStartTime += barDuration;
             }
+            metroScheduledThrough = until;
         }
 
         function scheduleVisualDot(type, index, time) {
@@ -2305,7 +2340,7 @@
         // The deployed ranking API accepts mode IDs with the chords- prefix.
         const EAR_INTERVAL_CHALLENGE_MODE = 'chords-intervals';
 
-        const EAR_APP_VERSION = 'v1.4.5';
+        const EAR_APP_VERSION = 'v1.4.6';
         const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
         const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
         const EAR_ROOT_MIN_MIDI = 53;
@@ -2573,6 +2608,7 @@
         function updateEarChallengeAvailability() {
             const mode = document.getElementById('ear-mode').value;
             const panel = document.getElementById('ear-challenge-panel');
+            const modeSelect = document.getElementById('ear-mode');
             const start = document.getElementById('ear-challenge-start');
             const instrument = document.getElementById('ear-instrument');
             const audioTest = document.getElementById('ear-audio-test');
@@ -2604,6 +2640,7 @@
                 start.classList.toggle('cursor-not-allowed', start.disabled);
             }
             if (instrument) instrument.disabled = earChallengeState.active;
+            if (modeSelect) modeSelect.disabled = earChallengeState.active;
             if (audioTest) audioTest.disabled = earChallengeState.active;
             if (skip) {
                 skip.disabled = earChallengeState.active;
@@ -2646,30 +2683,17 @@
         function handleEarModeChange() {
             if (earChallengeState.active) finishEarChallenge();
             stopEarQuestionAudio();
-            earChallengeState.submitted = false;
-            earChallengeState.completed = false;
             earState.currentQuestion = null;
             earState.answered = false;
             earState.absoluteAnswer = [];
-            const result = document.getElementById('ear-challenge-result');
-            const status = document.getElementById('ear-challenge-submit-status');
-            const name = document.getElementById('ear-challenge-name');
-            const submit = document.getElementById('ear-challenge-submit');
             const grid = document.getElementById('ear-options-grid');
             const absolutePanel = document.getElementById('ear-absolute-answer');
             const feedback = getEarElement('ear-feedback');
-            if (result) result.classList.add('hidden');
-            if (status) status.textContent = '';
-            if (name) name.value = '';
             if (grid) grid.innerHTML = '';
             if (absolutePanel) absolutePanel.classList.add('hidden');
             if (feedback) {
                 feedback.textContent = '';
                 feedback.className = 'text-[13px] leading-none md:leading-snug font-bold text-slate-400';
-            }
-            if (submit) {
-                submit.disabled = false;
-                submit.classList.remove('opacity-50', 'cursor-not-allowed');
             }
             updateEarChallengeAvailability();
             updateEarReplayAvailability();
@@ -2744,6 +2768,8 @@
         function startEarChallenge() {
             const mode = document.getElementById('ear-mode').value;
             if (!isEarChallengeMode(mode) || earChallengeState.active) return;
+            if (earChallengeState.completed && earChallengeState.attempts > 0 && !earChallengeState.submitted &&
+                !window.confirm('前回の結果はまだ送信されていません。新しいチャレンジを始めると前回の結果は消えます。始めますか？')) return;
             stopEarQuestionAudio();
 
             earChallengeState = {
@@ -2879,6 +2905,7 @@
             updateEarChallengeUI(0);
 
             const result = document.getElementById('ear-challenge-result');
+            const resultTitle = document.getElementById('ear-challenge-result-title');
             const scoreV2 = document.getElementById('ear-challenge-result-score-v2');
             const correctScore = document.getElementById('ear-challenge-result-score');
             const elapsed = document.getElementById('ear-challenge-result-time');
@@ -2887,6 +2914,11 @@
             if (correctScore) correctScore.textContent = String(earChallengeState.correct);
             if (elapsed) elapsed.textContent = (earChallengeState.elapsedMs / 1000).toFixed(1);
             if (bonus) bonus.textContent = String(earChallengeState.bonusSeconds);
+            if (resultTitle) {
+                const options = Array.from(document.getElementById('ear-mode')?.options || []);
+                const label = options.find(option => option.value === earChallengeState.mode)?.textContent || earChallengeState.mode;
+                resultTitle.textContent = `チャレンジ終了（${label}）`;
+            }
             if (result) result.classList.remove('hidden');
             const submitArea = document.getElementById('ear-challenge-submit-area');
             const zeroScore = document.getElementById('ear-challenge-zero-score');
