@@ -40,6 +40,14 @@ test('Beginner offers only major and minor triads and allows distinct consecutiv
     assert.equal(app.isEligibleEarQuestion(chord('chords-beginner', [67, 64, 60]), previous), false);
 });
 
+test('Super Hard presents 9th before 6/9 in both major and minor choices', () => {
+    const pool = Array.from(app.getEarChordPool('chords-super-hard'));
+    const major = pool.filter(chord => chord.name.startsWith('Major')).map(chord => chord.symbol);
+    const minor = pool.filter(chord => chord.name.startsWith('Minor')).map(chord => chord.symbol);
+    assert.deepEqual(major.slice(0, 2), ['△7(9)', '△(6,9)']);
+    assert.deepEqual(minor.slice(0, 2), ['-7(9)', '-(6,9)']);
+});
+
 test('every mode draws eligible questions, including across mode changes', () => {
     const modes = ['chords-beginner', 'chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard', 'chords-intervals',
         'absolute-notes-3', 'absolute-notes-4', 'absolute-notes-5', 'absolute-notes-6'];
