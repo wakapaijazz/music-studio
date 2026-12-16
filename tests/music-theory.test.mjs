@@ -1,10 +1,9 @@
+import { loadStudioSource } from './studio-source.mjs';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const script = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
+const script = await loadStudioSource();
 const app = runInNewContext(`${script}\n({ EAR_INTERVALS, VOICING_DATABASE, M7B5_TENSIONS, ROOT_LETTER_INDICES,
     NOTE_OFFSET, getVoicingData, getChordNoteNameWithOctave, getKeyboardRange, isBlackPianoKey })`, { window: {} });
 

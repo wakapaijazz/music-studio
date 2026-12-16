@@ -1,5 +1,5 @@
 /* Rebuild after changing UI classes:
-   npx --yes tailwindcss@3.4.17 -i scripts/tailwind-input.css -o assets/site.css --content index.html --minify
+   npx --yes tailwindcss@3.4.17 -i scripts/tailwind-input.css -o assets/site.css --content 'index.html,assets/studio-*.js' --minify
 */
 @tailwind base;
 @tailwind components;

@@ -1,3 +1,4 @@
+import { loadStudioSource } from './studio-source.mjs';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
@@ -7,8 +8,7 @@ import { createEarSampleInstrument, getPianoSampleNames } from '../assets/ear-sa
 const pianoDirectory = new URL('../assets/piano-mp42/', import.meta.url);
 
 test('the local mp42 bank covers the audio test and every exercise pitch', async () => {
-    const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-    const script = html.slice(html.lastIndexOf('<script>') + '<script>'.length, html.lastIndexOf('</script>'));
+    const script = await loadStudioSource();
     const { chords, intervals, intervalChallenge, absolute, testVelocity, intervalVelocity, absoluteVelocity } = runInNewContext(`${script}
         ({
             chords: EAR_CHALLENGE_MODES.filter(mode => mode !== EAR_INTERVAL_CHALLENGE_MODE).flatMap(getEarChallengeMidiNotes),
