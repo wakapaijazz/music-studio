@@ -1,4 +1,5 @@
 window.onload = function() {
+    syncStudioThemeControl();
     renderBeatVisualizers();
     setVisualizerMode('shapes');
     renderChord();

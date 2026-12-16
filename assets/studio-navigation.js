@@ -17,6 +17,13 @@ function getEarElement(id) {
 }
 
 let currentTabId = 'eartrain';
+function goToStudioTop(event) {
+    if (event && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+    event?.preventDefault();
+    if (currentTabId !== 'eartrain') switchTab('eartrain');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function switchTab(tabId) {
     const tabIds = ['metronome', 'chords', 'eartrain', 'eartrain2'];
     if (currentTabId !== tabId) {
