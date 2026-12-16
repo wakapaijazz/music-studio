@@ -8,6 +8,9 @@ body {
     background-color: var(--studio-background);
     color: var(--studio-text);
 }
+.studio-updates-row { position: relative; }
+.studio-updates-summary { min-height: 2rem; padding-right: 8.5rem; }
+.studio-theme-control { position: absolute; right: 0; top: 0; }
 .keyboard-range-labels {
     display: grid;
     grid-template-columns: 1fr 1fr;

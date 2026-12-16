@@ -167,6 +167,60 @@ test('cancelling during preparation does not create a misleading result', () => 
     assert.equal(result.elapsedMs, 0);
 });
 
+test('challenge button starts or stops according to the current state', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        let starts = 0, stops = 0;
+        startEarChallenge = () => { starts++; };
+        finishEarChallenge = () => { stops++; };
+        earChallengeState.active = false; toggleEarChallenge();
+        earChallengeState.active = true; toggleEarChallenge();
+        ({ starts, stops })`, env);
+    assert.equal(result.starts, 1);
+    assert.equal(result.stops, 1);
+});
+
+test('stopping an active challenge preserves its result and permits review', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        let audioStopped = false, reviewRendered = false, remaining, audioStatus;
+        stopEarQuestionAudio = () => { audioStopped = true; };
+        updateEarChallengeAvailability = () => {};
+        updateEarReplayAvailability = () => {};
+        updateEarAnswerAvailability = () => {};
+        updateEarChallengeUI = value => { remaining = value; };
+        setEarAudioStatus = value => { audioStatus = value; };
+        renderEarChallengeReview = () => { reviewRendered = true; };
+        earChallengeState = { active: true, starting: false, startedAt: 1000, deadline: 61000,
+            mode: 'chords-beginner', correct: 1, attempts: 1, bonusSeconds: 0,
+            history: [{ wasCorrect: true }] };
+        toggleEarChallenge();
+        ({ active: earChallengeState.active, completed: earChallengeState.completed,
+            correct: earChallengeState.correct, history: earChallengeState.history.length,
+            elapsed: earChallengeState.elapsedMs, audioStopped, reviewRendered, remaining, audioStatus,
+            title: document.getElementById('ear-challenge-result-title').textContent })`, env);
+    assert.equal(result.active, false);
+    assert.equal(result.completed, true);
+    assert.equal(result.correct, 1);
+    assert.equal(result.history, 1);
+    assert.equal(result.elapsed, 49000);
+    assert.equal(result.audioStopped, true);
+    assert.equal(result.reviewRendered, true);
+    assert.equal(result.remaining, 11000);
+    assert.equal(result.audioStatus, 'チャレンジを中止しました。');
+    assert.match(result.title, /チャレンジ中止/);
+});
+
+test('a previous challenge clock cannot run after a new challenge starts', () => {
+    let scheduled = 0;
+    const env = createEnvironment({ requestAnimationFrame: () => { scheduled++; } });
+    runInNewContext(`${script}
+        const previous = { active: false, starting: false, deadline: 60000 };
+        earChallengeState = { active: true, starting: true };
+        updateEarChallengeClock(previous);`, env);
+    assert.equal(scheduled, 0);
+});
+
 test('a completed attempt with zero correct answers permits submission', () => {
     const env = createEnvironment();
     const result = runInNewContext(`${script}

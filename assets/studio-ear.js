@@ -77,10 +77,12 @@ function updateEarChallengeAvailability() {
         optionGrid.classList.toggle('sm:grid-cols-3', mode !== 'chords-beginner');
     }
     if (start) {
-        start.disabled = earChallengeState.active;
-        start.textContent = earChallengeState.active ? 'チャレンジ中...' : 'チャレンジ開始';
-        start.classList.toggle('opacity-50', start.disabled);
-        start.classList.toggle('cursor-not-allowed', start.disabled);
+        start.disabled = false;
+        start.textContent = earChallengeState.active ? 'チャレンジを中止' : 'チャレンジ開始';
+        start.classList.toggle('bg-emerald-600', !earChallengeState.active);
+        start.classList.toggle('hover:bg-emerald-500', !earChallengeState.active);
+        start.classList.toggle('bg-rose-600', earChallengeState.active);
+        start.classList.toggle('hover:bg-rose-500', earChallengeState.active);
     }
     if (instrument) instrument.disabled = earChallengeState.active;
     if (modeSelect) modeSelect.disabled = earChallengeState.active;
@@ -208,6 +210,11 @@ function showEarComboBonus() {
     }, 1450);
 }
 
+function toggleEarChallenge() {
+    if (earChallengeState.active) finishEarChallenge({ stopped: true });
+    else startEarChallenge();
+}
+
 function startEarChallenge() {
     const mode = document.getElementById('ear-mode').value;
     if (!isEarChallengeMode(mode) || earChallengeState.active) return;
@@ -303,22 +310,22 @@ function startEarChallenge() {
         updateEarAnswerAvailability();
         updateEarReplayAvailability();
         updateEarChallengeUI(60000);
-        requestAnimationFrame(updateEarChallengeClock);
+        requestAnimationFrame(() => updateEarChallengeClock(challenge));
     });
 }
 
-function updateEarChallengeClock() {
-    if (!earChallengeState.active) return;
-    const remaining = earChallengeState.deadline - performance.now();
+function updateEarChallengeClock(challenge = earChallengeState) {
+    if (earChallengeState !== challenge || !challenge.active || challenge.starting) return;
+    const remaining = challenge.deadline - performance.now();
     if (remaining <= 0) {
         finishEarChallenge();
         return;
     }
     updateEarChallengeUI(remaining);
-    requestAnimationFrame(updateEarChallengeClock);
+    requestAnimationFrame(() => updateEarChallengeClock(challenge));
 }
 
-function finishEarChallenge() {
+function finishEarChallenge({ stopped = false } = {}) {
     if (!earChallengeState.active) return;
     if (earChallengeState.starting) {
         stopEarQuestionAudio();
@@ -345,7 +352,8 @@ function finishEarChallenge() {
     updateEarChallengeAvailability();
     updateEarReplayAvailability();
     updateEarAnswerAvailability();
-    updateEarChallengeUI(0);
+    updateEarChallengeUI(stopped ? Math.max(0, earChallengeState.deadline - now) : 0);
+    if (stopped) setEarAudioStatus('チャレンジを中止しました。');
 
     const result = document.getElementById('ear-challenge-result');
     const resultTitle = document.getElementById('ear-challenge-result-title');
@@ -360,7 +368,7 @@ function finishEarChallenge() {
     if (resultTitle) {
         const options = Array.from(document.getElementById('ear-mode')?.options || []);
         const label = options.find(option => option.value === earChallengeState.mode)?.textContent || earChallengeState.mode;
-        resultTitle.textContent = `チャレンジ終了（${label}）`;
+        resultTitle.textContent = `チャレンジ${stopped ? '中止' : '終了'}（${label}）`;
     }
     if (result) result.classList.remove('hidden');
     const submitArea = document.getElementById('ear-challenge-submit-area');
@@ -369,7 +377,7 @@ function finishEarChallenge() {
     if (submitArea) submitArea.classList.toggle('hidden', !hasScore);
     if (zeroScore) zeroScore.classList.toggle('hidden', hasScore);
     const state = document.getElementById('ear-challenge-state');
-    if (state) state.textContent = '終了';
+    if (state) state.textContent = stopped ? '中止' : '終了';
     const name = document.getElementById('ear-challenge-name');
     if (name && hasScore) name.focus();
     document.getElementById('ear-feedback-row')?.classList.add('hidden');
