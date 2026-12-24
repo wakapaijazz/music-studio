@@ -16,7 +16,7 @@ const EAR_INTERVALS = [
 // The deployed ranking API accepts mode IDs with the chords- prefix.
 const EAR_INTERVAL_CHALLENGE_MODE = 'chords-intervals';
 
-const EAR_APP_VERSION = 'v1.5.6';
+const EAR_APP_VERSION = 'v1.5.7';
 const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
 const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
 const EAR_ROOT_MIN_MIDI = 53;
@@ -145,9 +145,11 @@ const EAR_SCALES = [
     { name: 'Locrian ♮2', intervals: [0, 2, 3, 5, 6, 8, 10, 12], level: 3 },
     { name: 'W–H Symmetric Diminished', intervals: [0, 2, 3, 5, 6, 8, 9, 11, 12], level: 4 },
     { name: 'Phrygian', intervals: [0, 1, 3, 5, 7, 8, 10, 12], level: 4 },
+    { name: 'Locrian', intervals: [0, 1, 3, 5, 6, 8, 10, 12], level: 4 },
     { name: 'Phrygian Dominant', intervals: [0, 1, 4, 5, 7, 8, 10, 12], level: 4 },
     { name: 'Lydian Augmented', intervals: [0, 2, 4, 6, 8, 9, 11, 12], level: 4 },
-    { name: 'Messiaen Mode 3', intervals: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12], level: 4 }
+    { name: 'Messiaen Mode 3', intervals: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12], level: 4 },
+    { name: 'Messiaen Mode 4', intervals: [0, 1, 2, 5, 6, 7, 8, 11, 12], level: 4 }
 ];
 
 function getScaleEarPool(mode) {

@@ -23,16 +23,18 @@ test('scale courses contain the requested cumulative candidates and ascending pi
     ]);
     assert.deepEqual(hard.slice(10).map(scale => scale.name), ['H–W Symmetric Diminished', 'Lydian Dominant', 'Locrian ♮2']);
     assert.deepEqual(superHard.slice(13).map(scale => scale.name), [
-        'W–H Symmetric Diminished', 'Phrygian', 'Phrygian Dominant', 'Lydian Augmented', 'Messiaen Mode 3'
+        'W–H Symmetric Diminished', 'Phrygian', 'Locrian', 'Phrygian Dominant', 'Lydian Augmented', 'Messiaen Mode 3', 'Messiaen Mode 4'
     ]);
     assert.deepEqual(Array.from(medium.find(scale => scale.name === 'Major Pentatonic').intervals), [0, 2, 4, 7, 9, 12]);
     assert.ok(hard.some(scale => scale.name === 'Major Pentatonic'));
     assert.ok(superHard.some(scale => scale.name === 'Major Pentatonic'));
     assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'W–H Symmetric Diminished').intervals), [0, 2, 3, 5, 6, 8, 9, 11, 12]);
     assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Phrygian').intervals), [0, 1, 3, 5, 7, 8, 10, 12]);
+    assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Locrian').intervals), [0, 1, 3, 5, 6, 8, 10, 12]);
     assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Phrygian Dominant').intervals), [0, 1, 4, 5, 7, 8, 10, 12]);
     assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Lydian Augmented').intervals), [0, 2, 4, 6, 8, 9, 11, 12]);
     assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Messiaen Mode 3').intervals), [0, 2, 3, 4, 6, 7, 8, 10, 11, 12]);
+    assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Messiaen Mode 4').intervals), [0, 1, 2, 5, 6, 7, 8, 11, 12]);
     assert.deepEqual(Array.from(hard.find(scale => scale.name === 'Melodic Minor').intervals), [0, 2, 3, 5, 7, 9, 11, 12]);
     assert.deepEqual(Array.from(hard.find(scale => scale.name === 'H–W Symmetric Diminished').intervals), [0, 1, 3, 4, 6, 7, 9, 10, 12]);
     for (const scale of superHard) {
@@ -76,6 +78,66 @@ test('Major Pentatonic is drawn with the correct notes in Medium and above', () 
     for (const question of questions) {
         assert.equal(question.target.name, 'Major Pentatonic');
         assert.deepEqual(Array.from(question.notes), [53, 55, 57, 60, 62, 65]);
+    }
+});
+
+test('new Super Hard scales can be drawn, answered and reviewed', async () => {
+    const elements = new Map();
+    const element = id => {
+        if (!elements.has(id)) elements.set(id, {
+            id, value: id === 'ear-free-mode' ? 'scales-super-hard' : '', textContent: '', children: [],
+            classList: { add() {}, remove() {}, toggle() {} },
+            set innerHTML(value) { this.children = []; }, appendChild(child) { this.children.push(child); },
+            querySelectorAll() { return this.children; }
+        });
+        return elements.get(id);
+    };
+    const document = { getElementById: element, createElement: () => element(Symbol()) };
+    const results = await runInNewContext(`${script}
+        currentTabId = 'eartrain2';
+        stopEarQuestionAudio = () => {};
+        setEarChallengeFeedbackLayout = () => {};
+        let played = [];
+        playEarQuestion = (override = null) => {
+            played.push((override || earState.currentQuestion).notes.slice());
+            earState.audioReady = true;
+            return Promise.resolve(true);
+        };
+        (async () => {
+            const results = [];
+            const mode = 'scales-super-hard';
+            for (const name of ['Locrian', 'Messiaen Mode 4']) {
+                for (const chooseCorrect of [true, false]) {
+                    const pool = getScaleEarPool(mode);
+                    const index = pool.findIndex(scale => scale.name === name);
+                    Math.random = () => (index + 0.5) / (12 * pool.length);
+                    previousEarQuestion = null;
+                    earChallengeState = { active: true, starting: false, mode, deadline: 60000,
+                        attempts: 0, correct: 0, combo: 0, bonusSeconds: 0, history: [], instrumentId: 'piano' };
+                    played = [];
+                    await setupNewEarQuestion(mode);
+                    const question = earState.currentQuestion;
+                    const answer = chooseCorrect ? question.target : pool.find(scale => scale.name !== name);
+                    const button = document.getElementById('free-ear-scale-options').children.find(
+                        choice => choice.textContent === formatScaleEarName(question.rootName, answer.name));
+                    button.onclick();
+                    const entry = earChallengeState.history[0];
+                    playEarChallengeReview(0);
+                    if (!chooseCorrect) playEarChallengeReview(0, true);
+                    results.push({ name, actual: question.target.name, chooseCorrect, entry,
+                        correct: earChallengeState.correct, score: getEarChallengeScore(),
+                        expected: question.notes, selected: answer.intervals.map(interval => question.rootMidi + interval), played });
+                }
+            }
+            return results;
+        })()`, { window: {}, document, performance: { now: () => 1000 }, setTimeout: () => 0 });
+    for (const result of results) {
+        assert.equal(result.actual, result.name);
+        assert.equal(result.entry.wasCorrect, result.chooseCorrect);
+        assert.equal(result.correct, result.chooseCorrect ? 1 : 0);
+        assert.equal(result.score, result.chooseCorrect ? 10 : -2);
+        assert.deepEqual(Array.from(result.played[1]), Array.from(result.expected));
+        if (!result.chooseCorrect) assert.deepEqual(Array.from(result.played[2]), Array.from(result.selected));
     }
 });
 
