@@ -1217,7 +1217,8 @@ async function playEarQuestion(questionOverride = null, instrumentOverride = '',
             playEarNote(notes[0], now, 1.2, volume, inst);
             playEarNote(notes[1], now + 0.6, 1.6, volume, inst);
         } else if (isScale) {
-            notes.forEach((midi, i) => playEarNote(midi, now + i * 0.4, i === notes.length - 1 ? 0.8 : 0.32, volume, inst));
+            // Slightly overlap adjacent notes to create a connected articulation.
+            notes.forEach((midi, i) => playEarNote(midi, now + i * 0.4, i === notes.length - 1 ? 0.8 : 0.44, volume, inst, true));
         } else {
             const spacing = isAbsolute ? 0 : 0.03;
             const duration = isAbsolute ? 2.8 : 2.2;

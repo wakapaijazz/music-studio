@@ -194,12 +194,16 @@ test('scale playback schedules notes in ascending order through the octave', asy
         restoreEarAudio = () => {};
         setEarAudioStatus = () => {};
         updateEarAnswerAvailability = () => {};
-        playEarNote = (note, time, duration) => scheduled.push({ note, time, duration });
+        playEarNote = (note, time, duration, volume, instrument, legato) => scheduled.push({ note, time, duration, legato });
         (async () => { await playEarQuestion(); return scheduled; })()`, {
         window: {}, document: { getElementById: () => ({ value: 'piano' }) }
     });
     assert.deepEqual(Array.from(result, item => item.note), [60, 62, 64, 65, 67, 69, 71, 72]);
     result.forEach((item, index) => assert.ok(Math.abs(item.time - (10.04 + index * 0.4)) < 1e-9));
+    result.slice(0, -1).forEach((item, index) => {
+        assert.equal(item.legato, true);
+        assert.ok(item.time + item.duration > result[index + 1].time);
+    });
     assert.equal(result.at(-1).duration, 0.8);
 });
 

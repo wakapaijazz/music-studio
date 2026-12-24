@@ -480,7 +480,7 @@ function stopChordAudio() {
 }
 
 // Dynamic Acoustic Piano Synthesizer with String Resonance & Body Tone
-function playRealisticPianoNote(freq, time, duration = 2.2, volume = 0.35, route = null) {
+function playRealisticPianoNote(freq, time, duration = 2.2, volume = 0.35, route = null, legato = false) {
     try {
         const ctx = getAudioContext();
         const destination = route ? route.output : getEarAudioBus(ctx);
@@ -492,6 +492,7 @@ function playRealisticPianoNote(freq, time, duration = 2.2, volume = 0.35, route
         noteGain.gain.setValueAtTime(0, time);
         noteGain.gain.linearRampToValueAtTime(volume, time + 0.005);
         noteGain.gain.exponentialRampToValueAtTime(volume * 0.45, time + 0.18);
+        if (legato) noteGain.gain.setValueAtTime(volume * 0.45, time + duration - 0.06);
         noteGain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
 
         // Dynamic Warm Acoustic LowPass Filter
@@ -568,7 +569,7 @@ function playRealisticPianoNote(freq, time, duration = 2.2, volume = 0.35, route
 }
 
 // Realistic Orchestral Strings Synthesizer with Stereo Detuning & Expression
-function playRealisticStringsNote(freq, time, duration = 2.8, volume = 0.28) {
+function playRealisticStringsNote(freq, time, duration = 2.8, volume = 0.28, legato = false) {
     try {
         const ctx = getAudioContext();
         const spatialRev = getEarReverbInput(ctx);
@@ -577,8 +578,8 @@ function playRealisticStringsNote(freq, time, duration = 2.8, volume = 0.28) {
 
         const masterGain = ctx.createGain();
         masterGain.gain.setValueAtTime(0, time);
-        masterGain.gain.linearRampToValueAtTime(volume, time + 0.22);
-        masterGain.gain.setValueAtTime(volume, time + duration - 0.5);
+        masterGain.gain.linearRampToValueAtTime(volume, time + (legato ? 0.08 : 0.22));
+        masterGain.gain.setValueAtTime(volume, time + duration - (legato ? 0.06 : 0.5));
         masterGain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
 
         const bodyFilter = ctx.createBiquadFilter();
@@ -638,7 +639,7 @@ function getEarSampleVelocity(volume) {
     return Math.round(Math.min(1, volume / 0.3) * 100);
 }
 
-function playEarNote(midi, time, duration, volume, inst) {
+function playEarNote(midi, time, duration, volume, inst, legato = false) {
     const sampled = activeSampledInstrumentName === inst ? activeSampledInstrument : null;
     let stop = null;
     if (sampled) {
@@ -646,7 +647,7 @@ function playEarNote(midi, time, duration, volume, inst) {
             note: midi,
             time: Math.max(time, audioCtx.currentTime + 0.01),
             duration,
-            ampRelease: 0,
+            ampRelease: legato ? 0.04 : 0,
             velocity: getEarSampleVelocity(volume)
         });
         if (typeof cancelSample !== 'function') throw new Error(`Unable to schedule MIDI note ${midi}`);
@@ -659,9 +660,9 @@ function playEarNote(midi, time, duration, volume, inst) {
             }
         };
     } else if (inst === 'strings') {
-        stop = playRealisticStringsNote(midiToFreq(midi), time, duration, volume);
+        stop = playRealisticStringsNote(midiToFreq(midi), time, duration, volume, legato);
     } else {
-        stop = playRealisticPianoNote(midiToFreq(midi), time, duration, volume);
+        stop = playRealisticPianoNote(midiToFreq(midi), time, duration, volume, null, legato);
     }
     if (typeof stop !== 'function') throw new Error(`Unable to schedule MIDI note ${midi}`);
     earActiveNoteStops.push(stop);
