@@ -16,7 +16,7 @@ const EAR_INTERVALS = [
 // The deployed ranking API accepts mode IDs with the chords- prefix.
 const EAR_INTERVAL_CHALLENGE_MODE = 'chords-intervals';
 
-const EAR_APP_VERSION = 'v1.5.1';
+const EAR_APP_VERSION = 'v1.5.2';
 const EAR_AUDIO_RESUME_TIMEOUT_MS = 2000;
 const EAR_SAMPLE_LOAD_TIMEOUT_MS = 8000;
 const EAR_ROOT_MIN_MIDI = 53;

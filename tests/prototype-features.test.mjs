@@ -208,7 +208,7 @@ test('scale playback schedules notes in ascending order through the octave', asy
         window: {}, document: { getElementById: () => ({ value: 'piano' }) }
     });
     assert.deepEqual(Array.from(result, item => item.note), [60, 62, 64, 65, 67, 69, 71, 72]);
-    result.forEach((item, index) => assert.ok(Math.abs(item.time - (10.04 + index * 0.4)) < 1e-9));
+    result.forEach((item, index) => assert.ok(Math.abs(item.time - (10.04 + index * 0.35)) < 1e-9));
     result.slice(0, -1).forEach((item, index) => {
         assert.equal(item.legato, true);
         assert.ok(item.time + item.duration > result[index + 1].time);
@@ -247,8 +247,8 @@ test('all scale courses use their requested legato speed during questions and re
         })()`, { window: {}, document: { getElementById: () => ({ value: 'piano' }) } });
     for (const mode of ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard', 'scales-super-hard', 'hardReview', 'superHardReview']) {
         const notes = result[mode];
-        const spacing = mode === 'scales-super-hard' || mode === 'superHardReview' ? 0.3
-            : mode === 'scales-hard' || mode === 'hardReview' ? 0.35 : 0.4;
+        const spacing = mode === 'scales-super-hard' || mode === 'superHardReview' ? 0.25
+            : mode === 'scales-hard' || mode === 'hardReview' ? 0.3 : 0.35;
         for (let index = 0; index < notes.length - 1; index++) {
             assert.ok(Math.abs(notes[index + 1].time - notes[index].time - spacing) < 1e-9);
             assert.ok(notes[index].time + notes[index].duration > notes[index + 1].time);
