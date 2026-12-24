@@ -157,6 +157,13 @@ body {
     transform: scale(1.25);
 }
 .ear-bonus-burst {
+    position: fixed;
+    top: 5rem;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
     opacity: 0;
     transform: scale(0.55) translateY(18px);
     pointer-events: none;
@@ -329,6 +336,6 @@ body {
 :root[data-theme="light"] .bg-rose-950 { background-color: #ffe4e6; }
 :root[data-theme="light"] .bg-amber-950 { background-color: #fef3c7; }
 :root[data-theme="light"] :is(.bg-sky-600, .bg-sky-500, .bg-emerald-600, .bg-emerald-500, .bg-rose-600, .bg-rose-500).text-white,
-:root[data-theme="light"] :is(.piano-keyboard, #ear-combo-bonus) .text-white { color: #fff; }
+:root[data-theme="light"] :is(.piano-keyboard, #ear-combo-bonus, #free-ear-combo-bonus) .text-white { color: #fff; }
 :root[data-theme="light"] [class~="hover:text-white"]:hover { color: #0f172a; }
 :root[data-theme="light"] .tab-active { color: var(--theme-accent); }

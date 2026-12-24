@@ -45,7 +45,7 @@ function switchTab(tabId) {
         } else if (currentTabId === 'chords') {
             stopChordAudio();
         } else if (currentTabId === 'eartrain') {
-            if (earChallengeState.active) finishEarChallenge();
+            if (earChallengeState.active) finishEarChallenge({ stopped: true });
             else stopEarQuestionAudio();
         } else if (currentTabId === 'eartrain2' || currentTabId === 'eartrain3') {
             if (earChallengeState.active) finishEarChallenge({ stopped: true });

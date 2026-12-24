@@ -268,7 +268,7 @@ function startEarChallenge() {
         submitted: false,
         history: [],
         instrumentId: document.getElementById(currentTabId === 'eartrain2' ? 'ear-free-instrument' : 'ear-instrument').value,
-        pianoFallback: false,
+        synthFallback: false,
         reviewFilter: 'all'
     };
     const challenge = earChallengeState;
@@ -1198,7 +1198,7 @@ async function playEarQuestion(questionOverride = null, instrumentOverride = '',
     const sampleLabel = EAR_SAMPLE_LABELS[inst] || '音源';
     const isInterval = question.mode === EAR_INTERVAL_CHALLENGE_MODE;
     const volume = isInterval ? 0.3 : isAbsolute ? 0.18 : 0.22;
-    let useSynth = forceSynth || (inst === 'piano' && challenge?.pianoFallback);
+    let useSynth = forceSynth || !!challenge?.synthFallback;
 
     setEarAudioStatus('音声の準備を確認しています...');
     const audioReady = await ensureAudioContextRunning(ctx);
@@ -1276,7 +1276,7 @@ async function playEarQuestion(questionOverride = null, instrumentOverride = '',
             return false;
         }
     }
-    if (useSynth && inst === 'piano' && challenge) challenge.pianoFallback = true;
+    if (useSynth && challenge) challenge.synthFallback = true;
     if (!questionOverride) {
         earState.currentPlaybackInstrument = inst;
         earState.currentPlaybackSynth = useSynth;

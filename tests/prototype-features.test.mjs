@@ -318,6 +318,55 @@ test('every scale instrument falls back to synthesized notes when samples fail',
     }
 });
 
+test('a challenge keeps using synth after a sample failure and retries on a new challenge', async () => {
+    const results = await runInNewContext(`${script}
+        const ctx = { state: 'running', currentTime: 10 };
+        let loads = 0, shouldFail = true, notesPlayed = 0;
+        getAudioContext = () => ctx;
+        ensureAudioContextRunning = async () => true;
+        loadSampledInstrumentWithTimeout = async () => {
+            loads++;
+            return shouldFail ? { instrument: null, reason: 'timeout' } : { instrument: {} };
+        };
+        stopEarQuestionAudio = () => {};
+        restoreEarAudio = () => {};
+        setEarAudioStatus = () => {};
+        updateEarAnswerAvailability = () => {};
+        playEarNote = () => { notesPlayed++; };
+        (async () => {
+            const results = [];
+            for (const mode of ['chords-beginner', 'scales-easy']) {
+                currentTabId = mode.startsWith('scales-') ? 'eartrain2' : 'eartrain';
+                for (const instrument of ['piano', 'strings', 'electric-piano', 'flute']) {
+                    loads = 0; notesPlayed = 0; shouldFail = true;
+                    earChallengeState = { active: true, starting: true, mode, instrumentId: instrument, synthFallback: false };
+                    earState.currentQuestion = { mode, notes: [60, 64, 67] };
+                    const first = await playEarQuestion();
+                    earChallengeState.starting = false;
+                    earState.currentQuestion = { mode, notes: [62, 65, 69] };
+                    const second = await playEarQuestion();
+                    const afterFailure = { first, second, loads, notesPlayed, fallback: earChallengeState.synthFallback };
+                    shouldFail = false;
+                    earChallengeState = { active: true, starting: true, mode, instrumentId: instrument, synthFallback: false };
+                    earState.currentQuestion = { mode, notes: [64, 67, 71] };
+                    const newReady = await playEarQuestion();
+                    results.push({ mode, instrument, ...afterFailure, newReady, newLoads: loads, newFallback: earChallengeState.synthFallback });
+                }
+            }
+            return results;
+        })()`, { window: {}, document: { getElementById: () => ({ value: 'piano' }) } });
+    for (const result of results) {
+        assert.equal(result.first, true, result.instrument);
+        assert.equal(result.second, true, result.instrument);
+        assert.equal(result.loads, 1, result.instrument);
+        assert.equal(result.notesPlayed, 6, result.instrument);
+        assert.equal(result.fallback, true, result.instrument);
+        assert.equal(result.newReady, true, result.instrument);
+        assert.equal(result.newLoads, 2, result.instrument);
+        assert.equal(result.newFallback, false, result.instrument);
+    }
+});
+
 test('short legato piano fallback keeps its envelope events in time order', () => {
     const result = runInNewContext(`${script}
         const gainEvents = [];

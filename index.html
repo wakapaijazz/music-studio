@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wakapai Music Studio</title>
-    <link rel="stylesheet" href="assets/site.css">
+    <link rel="stylesheet" href="assets/site.css?v=1.5.6">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/studio.css">
+    <link rel="stylesheet" href="assets/studio.css?v=1.5.6">
     <script src="assets/studio-theme.js"></script>
 </head>
 <body class="min-h-screen flex flex-col justify-between p-3 md:px-4 md:py-5">
@@ -51,6 +51,7 @@
                 <span>更新情報</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.5.6（2026/12/25）</span> 表示と動作を調整しました。</p>
                 <p><span class="font-bold text-slate-200">v1.5.5（2026/12/25）</span> チャレンジ開始前に選択肢を確認できるようにしました。</p>
                 <p><span class="font-bold text-slate-200">v1.5.4（2026/12/25）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.5.3（2026/12/25）</span> 微修正を行いました。</p>
@@ -529,7 +530,7 @@
                         <div id="ear-audio-status" class="hidden text-xs leading-relaxed text-slate-400" aria-live="polite"></div>
 
                         <div id="ear-challenge-panel" class="hidden relative bg-slate-950 px-4 pt-2 pb-4 rounded-xl border border-sky-900/60 space-y-3">
-                            <div id="ear-combo-bonus" class="ear-bonus-burst absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-sky-400/20 backdrop-blur-[2px]">
+                            <div id="ear-combo-bonus" class="ear-bonus-burst" aria-hidden="true">
                                 <div class="px-7 py-5 rounded-2xl border-2 border-amber-200/90 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 text-center text-white shadow-[0_0_45px_rgba(251,191,36,0.95)]">
                                     <div class="text-xs font-black uppercase tracking-[0.35em] text-white/90">COMBO BONUS</div>
                                     <div class="mt-1 text-5xl font-black leading-none drop-shadow-lg">+3秒!</div>
@@ -573,7 +574,7 @@
                                 <div class="flex items-center gap-2">
                                     <div class="grid min-w-0 flex-1 grid-cols-4 gap-1 text-center">
                                         <div class="min-w-0">
-                                            <div class="text-[11px] text-slate-400">残り時間</div>
+                                            <div class="whitespace-nowrap text-[11px] text-slate-400">残り時間</div>
                                             <div id="ear-mobile-time" class="whitespace-nowrap text-sm font-extrabold text-amber-300">60.0秒</div>
                                         </div>
                                         <div class="min-w-0">
@@ -734,7 +735,7 @@
                         <div id="free-ear-audio-status" class="text-xs leading-relaxed text-slate-400">問題開始後に音源を読み込みます</div>
 
                         <div id="free-ear-challenge-panel" class="hidden relative bg-slate-950 px-4 pt-2 pb-4 rounded-xl border border-sky-900/60 space-y-3">
-                            <div id="free-ear-combo-bonus" class="ear-bonus-burst absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-sky-400/20 backdrop-blur-[2px]">
+                            <div id="free-ear-combo-bonus" class="ear-bonus-burst" aria-hidden="true">
                                 <div class="px-7 py-5 rounded-2xl border-2 border-amber-200/90 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 text-center text-white shadow-[0_0_45px_rgba(251,191,36,0.95)]">
                                     <div class="text-xs font-black uppercase tracking-[0.35em] text-white/90">COMBO BONUS</div>
                                     <div class="mt-1 text-5xl font-black leading-none drop-shadow-lg">+3秒!</div>
@@ -771,13 +772,13 @@
                         </div>
                     </div>
 
-                    <div class="md:col-span-2 bg-slate-900/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
+                    <div class="md:col-span-2 bg-slate-900/60 px-2 py-5 sm:p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
                         <div id="free-ear-challenge-play-area" class="scroll-mt-2">
                             <div id="free-ear-mobile-hud" class="hidden sticky top-2 z-30 mb-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
                                 <div class="flex items-center gap-2">
                                     <div class="grid min-w-0 flex-1 grid-cols-4 gap-1 text-center">
                                         <div class="min-w-0">
-                                            <div class="text-[11px] text-slate-400">残り時間</div>
+                                            <div class="whitespace-nowrap text-[11px] text-slate-400">残り時間</div>
                                             <div id="free-ear-mobile-time" class="whitespace-nowrap text-sm font-extrabold text-amber-300">60.0秒</div>
                                         </div>
                                         <div class="min-w-0">
@@ -983,12 +984,12 @@
     </div>
 
     <script src="assets/studio-audio.js?v=1.5.3"></script>
-    <script src="assets/studio-navigation.js?v=1.5.5"></script>
+    <script src="assets/studio-navigation.js?v=1.5.6"></script>
     <script src="assets/studio-metronome.js"></script>
     <script src="assets/studio-rhythm-game.js"></script>
     <script src="assets/studio-chords.js"></script>
-    <script src="assets/studio-ear-data.js?v=1.5.5"></script>
-    <script src="assets/studio-ear.js?v=scale-roots"></script>
+    <script src="assets/studio-ear-data.js?v=1.5.6"></script>
+    <script src="assets/studio-ear.js?v=1.5.6"></script>
     <script src="assets/studio-init.js?v=1.5.5"></script>
 </body>
 </html>

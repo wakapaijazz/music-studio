@@ -181,6 +181,25 @@ test('challenge button starts or stops according to the current state', () => {
     assert.equal(result.stops, 1);
 });
 
+test('leaving either ear challenge tab treats the session as stopped', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        const calls = [];
+        stopEarQuestionAudio = () => {};
+        renderChord = () => {};
+        finishEarChallenge = options => { calls.push({ tab: currentTabId, stopped: options?.stopped }); earChallengeState.active = false; };
+        for (const tab of ['eartrain', 'eartrain2']) {
+            currentTabId = tab;
+            earChallengeState.active = true;
+            earState.currentQuestion = null;
+            switchTab('chords');
+        }
+        calls`, env);
+    assert.deepEqual(Array.from(result, call => ({...call})), [
+        { tab: 'eartrain', stopped: true }, { tab: 'eartrain2', stopped: true }
+    ]);
+});
+
 test('all ear training 1 courses show their live statistics while playing', () => {
     const env = createEnvironment();
     const result = runInNewContext(`${script}
