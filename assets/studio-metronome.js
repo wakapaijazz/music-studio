@@ -214,6 +214,7 @@ function toggleMetronome() {
         stopMetronome();
         return;
     }
+    stopRhythmGame();
     const ctx = getAudioContext();
     isMetroRunning = true;
     metroRunToken++;

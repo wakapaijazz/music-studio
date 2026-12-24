@@ -114,6 +114,7 @@ function getEarChordPool(mode) {
 function getEarChallengeMidiNotes(mode) {
     const intervals = mode === EAR_INTERVAL_CHALLENGE_MODE
         ? [0, ...EAR_INTERVALS.map(interval => interval.semitones)]
+        : isScaleEarMode(mode) ? new Set(getScaleEarPool(mode).flatMap(scale => scale.intervals))
         : new Set(getEarChordPool(mode).flatMap(chord => chord.intervals));
     const notes = new Set();
     for (let root = EAR_ROOT_MIN_MIDI; root < EAR_ROOT_MIN_MIDI + 12; root++) {
@@ -126,6 +127,27 @@ const EAR_ABSOLUTE_NOTE_NAMES = ['C', 'C#/Db', 'D', 'D#/Eb', 'E', 'F', 'F#/Gb', 
 const EAR_ABSOLUTE_MIN_MIDI = 48; // C3
 const EAR_ABSOLUTE_MAX_MIDI = 72; // C5
 const EAR_SEQUENCE_SEPARATOR = ' ' + String.fromCharCode(0x2192) + ' ';
+
+// The difficulty lists are cumulative. Intervals include the closing octave.
+const EAR_SCALES = [
+    { name: 'Major Scale', intervals: [0, 2, 4, 5, 7, 9, 11, 12], level: 0 },
+    { name: 'Natural Minor', intervals: [0, 2, 3, 5, 7, 8, 10, 12], level: 0 },
+    { name: 'Harmonic Minor', intervals: [0, 2, 3, 5, 7, 8, 11, 12], level: 1 },
+    { name: 'Melodic Minor', intervals: [0, 2, 3, 5, 7, 9, 11, 12], level: 1 },
+    { name: 'Whole Tone', intervals: [0, 2, 4, 6, 8, 10, 12], level: 1 },
+    { name: 'Dorian', intervals: [0, 2, 3, 5, 7, 9, 10, 12], level: 2 },
+    { name: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11, 12], level: 2 },
+    { name: 'Mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10, 12], level: 2 },
+    { name: 'Altered', intervals: [0, 1, 3, 4, 6, 8, 10, 12], level: 2 },
+    { name: 'H–W Symmetric Diminished', intervals: [0, 1, 3, 4, 6, 7, 9, 10, 12], level: 3 },
+    { name: 'Lydian Dominant', intervals: [0, 2, 4, 6, 7, 9, 10, 12], level: 3 },
+    { name: 'Locrian ♮2', intervals: [0, 2, 3, 5, 6, 8, 10, 12], level: 3 }
+];
+
+function getScaleEarPool(mode) {
+    const level = { 'scales-beginner': 0, 'scales-easy': 1, 'scales-medium': 2, 'scales-hard': 3 }[mode] ?? -1;
+    return EAR_SCALES.filter(scale => scale.level <= level);
+}
 
 const absoluteEarCandidates = new Map();
 function getAbsoluteEarCandidates(count = 3) {
@@ -153,7 +175,7 @@ function getAbsoluteEarCandidates(count = 3) {
 
 function earQuestionSoundKey(question) {
     const notes = question.notes.slice();
-    if (question.mode !== EAR_INTERVAL_CHALLENGE_MODE) notes.sort((a, b) => a - b);
+    if (question.mode !== EAR_INTERVAL_CHALLENGE_MODE && !isScaleEarMode(question.mode)) notes.sort((a, b) => a - b);
     return notes.join(',');
 }
 
@@ -170,7 +192,7 @@ function isEligibleEarQuestion(question, previous) {
 }
 
 function chooseEarQuestion(mode, previous) {
-    if (isFreeEarMode(mode)) {
+    if (isAbsoluteEarMode(mode)) {
         const count = parseInt(mode.split('-').pop(), 10);
         const candidates = getAbsoluteEarCandidates(count);
         const previousKey = previous && previous.notes.length === count ? earQuestionSoundKey(previous) : null;
@@ -185,7 +207,7 @@ function chooseEarQuestion(mode, previous) {
     const add = question => {
         if (isEligibleEarQuestion(question, previous)) candidates.push(question);
     };
-    const pool = mode === EAR_INTERVAL_CHALLENGE_MODE ? EAR_INTERVALS : getEarChordPool(mode);
+    const pool = isScaleEarMode(mode) ? getScaleEarPool(mode) : mode === EAR_INTERVAL_CHALLENGE_MODE ? EAR_INTERVALS : getEarChordPool(mode);
     for (let rootMidi = EAR_ROOT_MIN_MIDI; rootMidi < EAR_ROOT_MIN_MIDI + 12; rootMidi++) {
         for (const target of pool) {
             const notes = mode === EAR_INTERVAL_CHALLENGE_MODE
@@ -218,9 +240,13 @@ const EAR_RANKING_MODES = [
     { id: 'chords-medium', suffix: 'medium' },
     { id: 'chords-hard', suffix: 'hard' },
     { id: 'chords-super-hard', suffix: 'super-hard' },
-    { id: EAR_INTERVAL_CHALLENGE_MODE, suffix: 'intervals' }
+    { id: EAR_INTERVAL_CHALLENGE_MODE, suffix: 'intervals' },
+    ...['beginner', 'easy', 'medium', 'hard'].map(level => ({ id: 'chords-scales-' + level, suffix: 'scales-' + level }))
 ];
-const EAR_CHALLENGE_MODES = EAR_RANKING_MODES.map(mode => mode.id);
+const EAR_CHALLENGE_MODES = EAR_RANKING_MODES.map(mode => mode.id).filter(id => !id.startsWith('chords-scales-'));
+function getEarRankingModeId(mode) {
+    return isScaleEarMode(mode) ? 'chords-' + mode : mode;
+}
 let earChallengeState = {
     active: false,
     starting: false,

@@ -11,6 +11,7 @@ body {
 .studio-updates-row { position: relative; }
 .studio-updates-summary { min-height: 2rem; padding-right: 8.5rem; }
 .studio-theme-control { position: absolute; right: 0; top: 0; }
+.rhythm-game-tap { touch-action: manipulation; }
 .keyboard-range-labels {
     display: grid;
     grid-template-columns: 1fr 1fr;

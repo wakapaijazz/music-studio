@@ -105,7 +105,7 @@ async function testEarAudio() {
             return;
         }
 
-        const instrumentId = currentTabId === 'eartrain2' ? 'ear-free-instrument' : 'ear-instrument';
+        const instrumentId = ['eartrain2', 'eartrain3'].includes(currentTabId) ? getPracticeControlId('instrument') : 'ear-instrument';
         const instrumentName = document.getElementById(instrumentId).value;
         const sampleLabel = EAR_SAMPLE_LABELS[instrumentName] || '選択中の音色';
         setEarAudioStatus(sampleLabel + 'のサンプル音源を読み込み中...');

@@ -33,6 +33,9 @@
                 <button type="button" id="tab-eartrain2-btn" role="tab" aria-selected="false" aria-controls="tab-eartrain2" onclick="switchTab('eartrain2')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white sm:px-4">
                     🎶 耳トレ②
                 </button>
+                <button type="button" id="tab-eartrain3-btn" role="tab" aria-selected="false" aria-controls="tab-eartrain3" onclick="switchTab('eartrain3')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white sm:px-4">
+                    🎶 耳トレ③
+                </button>
                 <button type="button" id="tab-chords-btn" role="tab" aria-selected="false" aria-controls="tab-chords" onclick="switchTab('chords')" class="shrink-0 rounded-lg px-2 py-2 text-slate-300 transition hover:text-white sm:px-4">
                     🎹 ジャズ和音視覚化
                 </button>
@@ -92,6 +95,30 @@
         <main class="flex-grow">
             <!-- ================= TAB 1: METRONOME ================= -->
             <section id="tab-metronome" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-metronome-btn">
+                <div class="rounded-2xl border border-sky-900/60 bg-slate-900/60 p-5 space-y-4">
+                    <div>
+                        <h2 class="text-base font-bold text-sky-400">🥁 ポリリズム練習（試作）</h2>
+                        <p class="mt-1 text-xs leading-relaxed text-slate-400">4拍の1小節を均等に分けたタイミングで打ちます。1小節のカウント後、4小節を採点します。</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <label class="text-xs text-slate-400" for="rhythm-game-division">練習するリズム
+                            <select id="rhythm-game-division" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm text-white">
+                                <option value="2">4拍2連</option>
+                                <option value="3" selected>4拍3連</option>
+                                <option value="5">4拍5連</option>
+                            </select>
+                        </label>
+                        <div class="text-xs leading-relaxed text-slate-400">開始時のBPMを使用。Great: ±60ms、Good: ±120ms、Bad: ±220ms以内。それ以外は空振りです。端末によって判定がずれることがあります。</div>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <button id="rhythm-game-start" type="button" onclick="toggleRhythmGame()" class="min-h-11 rounded-lg bg-emerald-600 px-4 py-2 font-bold text-white hover:bg-emerald-500">練習を開始</button>
+                        <button id="rhythm-game-tap" type="button" disabled onpointerdown="tapRhythmGame(event)" class="rhythm-game-tap min-h-11 rounded-lg bg-sky-600 px-4 py-2 font-bold text-white disabled:opacity-50">タップ / スペースキー</button>
+                    </div>
+                    <div id="rhythm-game-status" role="status" aria-live="polite" class="text-sm text-slate-300">練習するリズムを選んで開始してください。</div>
+                    <div id="rhythm-game-feedback" aria-live="polite" class="text-sm font-bold text-sky-300"></div>
+                    <p class="text-xs text-slate-400">得点はGreat 100・Good 60・Bad 20・打ち逃し0の平均。空振りは1回につき5点減点します。</p>
+                    <div id="rhythm-game-result" class="hidden rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm text-slate-200"></div>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-[300px_minmax(0,1fr)] gap-6">
                     <!-- Control Panel Left -->
                     <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-5">
@@ -688,7 +715,7 @@
 
             <!-- ================= TAB 4: FREE EAR TRAINING ================= -->
             <section id="tab-eartrain2" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-eartrain2-btn">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div id="free-ear-challenge-layout" class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-4">
                         <h2 class="text-base font-semibold text-sky-400 flex items-center gap-2">
                             <span>🎶</span>
@@ -698,10 +725,10 @@
                         <div>
                             <label class="text-xs text-slate-400 font-medium block mb-1.5" for="ear-free-mode">出題コース</label>
                             <select id="ear-free-mode" onchange="resetFreeEarCourse()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
-                                <option value="absolute-notes-3" selected>3音・絶対音感</option>
-                                <option value="absolute-notes-4">4音・絶対音感</option>
-                                <option value="absolute-notes-5">5音・絶対音感</option>
-                                <option value="absolute-notes-6">6音・絶対音感</option>
+                                <option value="scales-beginner" selected>スケール聴音 Beginner（試作）</option>
+                                <option value="scales-easy">スケール聴音 Easy（試作）</option>
+                                <option value="scales-medium">スケール聴音 Medium（試作）</option>
+                                <option value="scales-hard">スケール聴音 Hard（試作）</option>
                             </select>
                         </div>
 
@@ -715,28 +742,90 @@
                             </select>
                         </div>
 
-                        <button type="button" onclick="testEarAudio()" class="min-h-9 self-start rounded-lg border border-sky-700/70 bg-sky-950/60 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-900/70">🔊 音声テスト</button>
+                        <button id="free-ear-audio-test" type="button" onclick="testEarAudio()" class="min-h-9 self-start rounded-lg border border-sky-700/70 bg-sky-950/60 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-900/70">🔊 音声テスト</button>
                         <div id="free-ear-audio-status" class="text-xs leading-relaxed text-slate-400">問題開始後に音源を読み込みます</div>
 
-                        <div class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs leading-relaxed text-slate-300">
-                            <div class="font-bold text-sky-300">ルール</div>
-                            <div>・時間制限、問題数制限はありません。</div>
-                            <div>・回答後に自分の回答と正解を確認し、音を聴き直せます。</div>
-                            <div>・「次の問題へ」を押すと次の問題に進みます。</div>
-                            <div>・低い音から順番に入力します。</div>
-                        </div>
-
-                        <button id="free-ear-start" onclick="startFreeEarCourse()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">問題を開始</button>
-
-                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-center">
-                            <div class="text-xs text-slate-400 font-semibold uppercase">スコア</div>
-                            <div class="text-3xl font-extrabold text-emerald-400" id="free-ear-score">0 / 0</div>
-                            <div class="text-xs text-slate-400" id="free-ear-accuracy">正解率: 0% | 連続正解: 0</div>
+                        <div id="free-ear-challenge-panel" class="hidden relative bg-slate-950 px-4 pt-2 pb-4 rounded-xl border border-sky-900/60 space-y-3">
+                            <div id="free-ear-combo-bonus" class="ear-bonus-burst absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-sky-400/20 backdrop-blur-[2px]">
+                                <div class="px-7 py-5 rounded-2xl border-2 border-amber-200/90 bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 text-center text-white shadow-[0_0_45px_rgba(251,191,36,0.95)]">
+                                    <div class="text-xs font-black uppercase tracking-[0.35em] text-white/90">COMBO BONUS</div>
+                                    <div class="mt-1 text-5xl font-black leading-none drop-shadow-lg">+3秒!</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="text-base text-sky-300 font-bold uppercase">1分間チャレンジ</div>
+                                <div id="free-ear-challenge-state" class="text-xs text-slate-400">待機中</div>
+                            </div>
+                            <div id="free-ear-desktop-hud" class="hidden grid-cols-4 gap-1.5 text-center">
+                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
+                                    <div class="text-xs text-slate-400">残り時間</div>
+                                    <div id="free-ear-challenge-time" class="whitespace-nowrap text-lg font-extrabold text-amber-300">60.0秒</div>
+                                </div>
+                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
+                                    <div class="text-xs text-slate-400">得点</div>
+                                    <div id="free-ear-challenge-score" class="whitespace-nowrap text-lg font-extrabold text-white">0</div>
+                                </div>
+                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
+                                    <div class="text-xs text-slate-400">正解</div>
+                                    <div id="free-ear-challenge-correct" class="whitespace-nowrap text-lg font-extrabold text-emerald-300">0</div>
+                                </div>
+                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
+                                    <div class="text-xs text-slate-400">コンボ</div>
+                                    <div id="free-ear-challenge-combo" class="whitespace-nowrap text-lg font-extrabold text-sky-300">0 / 5</div>
+                                </div>
+                            </div>
+                            <div class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs leading-relaxed text-slate-300">
+                                <div class="font-bold text-sky-300">ルール</div>
+                                <div>・持ち時間は60秒です。</div>
+                                <div>・回答すると自動で次の問題へ進みます。</div>
+                                <div>・5連続正解で持ち時間が3秒追加され、コンボは0に戻ります。</div>
+                                <div>・聴き直しは何度でもでき、ペナルティはありません。</div>
+                                <div>・スコア = 正解数×10 + 5連続正解ボーナス回数×4 − 不正解数×2（マイナスあり）。</div>
+                                <div>・時間切れで終了し、得点を競います。</div>
+                            </div>
+                            <button id="free-ear-challenge-start" onclick="toggleEarChallenge()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">チャレンジ開始</button>
+                            <div id="free-ear-challenge-result" class="hidden border-t border-slate-800 pt-3 space-y-2">
+                                <div id="free-ear-challenge-result-title" class="text-sm font-bold text-white">チャレンジ終了</div>
+                                <div class="text-xs text-slate-300">得点: <span id="free-ear-challenge-result-score-v2" class="font-bold text-white">0</span>点</div>
+                                <div class="text-xs text-slate-300">正解問題数: <span id="free-ear-challenge-result-score" class="font-bold text-emerald-300">0</span>問</div>
+                                <div class="text-xs text-slate-400">経過時間: <span id="free-ear-challenge-result-time">0.0</span>秒 / ボーナス: <span id="free-ear-challenge-result-bonus">0</span>秒</div>
+                                <div id="free-ear-challenge-zero-score" class="hidden text-xs text-slate-400">0問のため、ランキングには送信できません。</div>
+                                <div id="free-ear-challenge-submit-area" class="space-y-2">
+                                    <label class="block text-xs text-slate-400" for="free-ear-challenge-name">ユーザー名</label>
+                                    <input id="free-ear-challenge-name" maxlength="16" autocomplete="nickname" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white" placeholder="名前（1〜16文字）">
+                                    <div class="text-xs leading-relaxed text-slate-400">名前は1〜16文字。改行・HTML記号・先頭の = + - @ は使用できません。</div>
+                                    <button id="free-ear-challenge-submit" onclick="submitEarChallengeScore()" class="w-full py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg transition">ランキングに送信</button>
+                                    <div id="free-ear-challenge-submit-status" class="text-xs text-slate-400"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
                     <div class="md:col-span-2 bg-slate-900/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
-                        <div>
+                        <div id="free-ear-challenge-play-area" class="scroll-mt-2">
+                            <div id="free-ear-mobile-hud" class="hidden sticky top-2 z-30 mb-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
+                                <div class="flex items-center gap-2">
+                                    <div class="grid min-w-0 flex-1 grid-cols-4 gap-1 text-center">
+                                        <div class="min-w-0">
+                                            <div class="text-[11px] text-slate-400">残り時間</div>
+                                            <div id="free-ear-mobile-time" class="whitespace-nowrap text-sm font-extrabold text-amber-300">60.0秒</div>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-[11px] text-slate-400">得点</div>
+                                            <div id="free-ear-mobile-score" class="whitespace-nowrap text-sm font-extrabold text-white">0</div>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-[11px] text-slate-400">正解</div>
+                                            <div id="free-ear-mobile-correct" class="whitespace-nowrap text-sm font-extrabold text-emerald-300">0</div>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="text-[11px] text-slate-400">コンボ</div>
+                                            <div id="free-ear-mobile-combo" class="whitespace-nowrap text-sm font-extrabold text-sky-300">0 / 5</div>
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="toggleEarChallenge()" aria-label="チャレンジを中止" class="shrink-0 rounded-md bg-rose-600 px-2 py-1.5 text-xs font-semibold text-white hover:bg-rose-500">中止</button>
+                                </div>
+                            </div>
                             <div class="mb-4 space-y-2">
                                 <h3 class="text-sm font-bold text-slate-200">音を聴いて回答</h3>
                                 <div id="free-ear-feedback" role="status" class="text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-slate-800 text-slate-400 break-words">問題を開始してください</div>
@@ -756,9 +845,153 @@
                                 </div>
                             </div>
 
+                            <div id="free-ear-scale-options" class="hidden grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+
                             <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <button id="free-ear-replay-btn" type="button" onclick="replayEarQuestion()" disabled class="hidden min-h-11 w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 font-semibold rounded-lg transition opacity-50 cursor-not-allowed">🔁 もう1回再生する</button>
                                 <button id="free-ear-next-btn" type="button" onclick="nextFreeEarQuestion()" class="hidden min-h-11 w-full px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-sm text-white font-bold rounded-lg transition">次の問題へ</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="free-ear-challenge-review-panel" class="hidden bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">今回の復習</h3>
+                            <span id="free-ear-challenge-review-count" class="text-xs text-slate-400"></span>
+                        </div>
+                        <div class="inline-flex self-start gap-1 rounded-lg bg-slate-900 p-1" role="group" aria-label="復習問題の絞り込み">
+                            <button id="free-ear-review-filter-all" type="button" aria-pressed="true" onclick="setEarChallengeReviewFilter('all')" class="rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white">すべて</button>
+                            <button id="free-ear-review-filter-wrong" type="button" aria-pressed="false" onclick="setEarChallengeReviewFilter('wrong')" class="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700">間違いだけ</button>
+                        </div>
+                    </div>
+                    <ol id="free-ear-challenge-review-list" class="divide-y divide-slate-800"></ol>
+                </div>
+                <div id="free-ear-ranking-panel" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="text-xs text-slate-300 font-bold uppercase">スケール聴音 ランキング</div>
+                        <button type="button" onclick="loadEarRankings()" class="text-xs text-sky-300 hover:text-white transition" title="ランキングを更新">更新</button>
+                    </div>
+                    <div class="flex w-fit max-w-full gap-1 rounded-lg bg-slate-900 p-1" role="tablist" aria-label="ランキング期間">
+                        <button id="free-ear-ranking-week-tab" type="button" role="tab" aria-selected="true" aria-controls="free-ear-ranking-week-panel" tabindex="0" onclick="setEarRankingPeriod('week')" onkeydown="handleEarRankingTabKey(event, 'week')" class="rounded-md px-3 py-1.5 text-xs font-semibold transition bg-sky-600 text-white">今週</button>
+                        <button id="free-ear-ranking-month-tab" type="button" role="tab" aria-selected="false" aria-controls="free-ear-ranking-month-panel" tabindex="-1" onclick="setEarRankingPeriod('month')" onkeydown="handleEarRankingTabKey(event, 'month')" class="rounded-md px-3 py-1.5 text-xs font-semibold transition bg-slate-800 text-slate-300 hover:bg-slate-700">今月</button>
+                    </div>
+                    <div id="free-ear-ranking-status" class="text-xs text-slate-400">読み込み中...</div>
+                    <div id="free-ear-ranking-week-panel" role="tabpanel" aria-labelledby="free-ear-ranking-week-tab" class="rounded-lg border border-slate-800 bg-slate-900/50 p-3">
+                        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            <div>
+                                <div class="text-[12px] font-bold text-sky-300 mb-1">BEGINNER</div>
+                                <ol id="free-ear-ranking-week-scales-beginner" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[12px] font-bold text-emerald-300 mb-1">EASY</div>
+                                <ol id="free-ear-ranking-week-scales-easy" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[12px] font-bold text-amber-300 mb-1">MEDIUM</div>
+                                <ol id="free-ear-ranking-week-scales-medium" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[12px] font-bold text-rose-300 mb-1">HARD</div>
+                                <ol id="free-ear-ranking-week-scales-hard" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="free-ear-ranking-month-panel" role="tabpanel" aria-labelledby="free-ear-ranking-month-tab" class="hidden rounded-lg border border-slate-800 bg-slate-900/50 p-3">
+                        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                            <div>
+                                <div class="text-[12px] font-bold text-sky-300 mb-1">BEGINNER</div>
+                                <ol id="free-ear-ranking-month-scales-beginner" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[12px] font-bold text-emerald-300 mb-1">EASY</div>
+                                <ol id="free-ear-ranking-month-scales-easy" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[12px] font-bold text-amber-300 mb-1">MEDIUM</div>
+                                <ol id="free-ear-ranking-month-scales-medium" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                            <div>
+                                <div class="text-[12px] font-bold text-rose-300 mb-1">HARD</div>
+                                <ol id="free-ear-ranking-month-scales-hard" class="space-y-1 text-[12px] text-slate-300"></ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-eartrain3" class="space-y-6 hidden" role="tabpanel" aria-labelledby="tab-eartrain3-btn">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-4">
+                        <h2 class="text-base font-semibold text-sky-400 flex items-center gap-2">
+                            <span>🎶</span>
+                            <span>耳トレ③ <span id="ear-version-label-practice" class="text-xs font-medium text-slate-400"></span></span>
+                        </h2>
+
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium block mb-1.5" for="ear-practice-mode">出題コース</label>
+                            <select id="ear-practice-mode" onchange="resetFreeEarCourse()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
+                                <option value="absolute-notes-3" selected>3音・絶対音感</option>
+                                <option value="absolute-notes-4">4音・絶対音感</option>
+                                <option value="absolute-notes-5">5音・絶対音感</option>
+                                <option value="absolute-notes-6">6音・絶対音感</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-xs text-slate-400 font-medium block mb-1.5" for="ear-practice-instrument">再生音色</label>
+                            <select id="ear-practice-instrument" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
+                                <option value="piano" selected>🎹 グランドピアノ</option>
+                                <option value="strings">🎻 ストリングス</option>
+                                <option value="electric-piano">🎹 エレピ (Rhodes)</option>
+                                <option value="flute">🎼 フルート</option>
+                            </select>
+                        </div>
+
+                        <button type="button" onclick="testEarAudio()" class="min-h-9 self-start rounded-lg border border-sky-700/70 bg-sky-950/60 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-900/70">🔊 音声テスト</button>
+                        <div id="practice-ear-audio-status" class="text-xs leading-relaxed text-slate-400">問題開始後に音源を読み込みます</div>
+
+                        <div class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs leading-relaxed text-slate-300">
+                            <div class="font-bold text-sky-300">ルール</div>
+                            <div>・時間制限、問題数制限はありません。</div>
+                            <div>・回答後に自分の回答と正解を確認し、音を聴き直せます。</div>
+                            <div>・「次の問題へ」を押すと次の問題に進みます。</div>
+                            <div id="practice-ear-mode-rule">・低い音から順番に入力します。</div>
+                        </div>
+
+                        <button id="practice-ear-start" onclick="startFreeEarCourse()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition">問題を開始</button>
+
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-center">
+                            <div class="text-xs text-slate-400 font-semibold uppercase">スコア</div>
+                            <div class="text-3xl font-extrabold text-emerald-400" id="practice-ear-score">0 / 0</div>
+                            <div class="text-xs text-slate-400" id="practice-ear-accuracy">正解率: 0% | 連続正解: 0</div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2 bg-slate-900/60 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="mb-4 space-y-2">
+                                <h3 class="text-sm font-bold text-slate-200">音を聴いて回答</h3>
+                                <div id="practice-ear-feedback" role="status" class="text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-slate-800 text-slate-400 break-words">問題を開始してください</div>
+                            </div>
+
+                            <div id="practice-ear-absolute-answer" class="hidden space-y-4">
+                                <div class="flex justify-between items-center text-xs text-slate-400">
+                                    <span>低い音から入力</span>
+                                    <span id="practice-ear-absolute-count">0 / 0</span>
+                                </div>
+                                <div id="practice-ear-absolute-sequence" class="min-h-12 rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-center text-lg font-bold tracking-wide text-white">—</div>
+                                <div id="practice-ear-absolute-note-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="clearAbsoluteAnswer()" class="flex-1 min-w-24 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition">クリア</button>
+                                    <button type="button" onclick="undoAbsoluteAnswer()" class="flex-1 min-w-24 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition">戻す</button>
+                                    <button type="button" id="practice-ear-absolute-submit" onclick="submitAbsoluteAnswer()" class="flex-1 min-w-24 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition">回答</button>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button id="practice-ear-replay-btn" type="button" onclick="replayEarQuestion()" disabled class="hidden min-h-11 w-full px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 font-semibold rounded-lg transition opacity-50 cursor-not-allowed">🔁 もう1回再生する</button>
+                                <button id="practice-ear-next-btn" type="button" onclick="nextFreeEarQuestion()" class="hidden min-h-11 w-full px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-sm text-white font-bold rounded-lg transition">次の問題へ</button>
                             </div>
                         </div>
                     </div>
@@ -772,12 +1005,13 @@
         </footer>
     </div>
 
-    <script src="assets/studio-audio.js"></script>
-    <script src="assets/studio-navigation.js"></script>
+    <script src="assets/studio-audio.js?prototype=2"></script>
+    <script src="assets/studio-navigation.js?prototype=2"></script>
     <script src="assets/studio-metronome.js"></script>
+    <script src="assets/studio-rhythm-game.js"></script>
     <script src="assets/studio-chords.js"></script>
-    <script src="assets/studio-ear-data.js"></script>
-    <script src="assets/studio-ear.js"></script>
-    <script src="assets/studio-init.js"></script>
+    <script src="assets/studio-ear-data.js?prototype=2"></script>
+    <script src="assets/studio-ear.js?prototype=4"></script>
+    <script src="assets/studio-init.js?prototype=2"></script>
 </body>
 </html>
