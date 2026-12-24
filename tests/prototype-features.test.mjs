@@ -14,6 +14,7 @@ test('scale courses contain the requested cumulative candidates and ascending pi
     const easy = Array.from(app.getScaleEarPool('scales-easy'));
     const medium = Array.from(app.getScaleEarPool('scales-medium'));
     const hard = Array.from(app.getScaleEarPool('scales-hard'));
+    const superHard = Array.from(app.getScaleEarPool('scales-super-hard'));
     assert.deepEqual(beginner.map(scale => scale.name), ['Major Scale', 'Natural Minor']);
     assert.deepEqual(easy.map(scale => scale.name), ['Major Scale', 'Natural Minor', 'Harmonic Minor', 'Melodic Minor', 'Whole Tone']);
     assert.deepEqual(medium.map(scale => scale.name), [
@@ -21,9 +22,17 @@ test('scale courses contain the requested cumulative candidates and ascending pi
         'Dorian', 'Lydian', 'Mixolydian', 'Altered'
     ]);
     assert.deepEqual(hard.slice(9).map(scale => scale.name), ['H–W Symmetric Diminished', 'Lydian Dominant', 'Locrian ♮2']);
+    assert.deepEqual(superHard.slice(12).map(scale => scale.name), [
+        'W–H Symmetric Diminished', 'Phrygian', 'Phrygian Dominant', 'Lydian Augmented', 'Messiaen Mode 3'
+    ]);
+    assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'W–H Symmetric Diminished').intervals), [0, 2, 3, 5, 6, 8, 9, 11, 12]);
+    assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Phrygian').intervals), [0, 1, 3, 5, 7, 8, 10, 12]);
+    assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Phrygian Dominant').intervals), [0, 1, 4, 5, 7, 8, 10, 12]);
+    assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Lydian Augmented').intervals), [0, 2, 4, 6, 8, 9, 11, 12]);
+    assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Messiaen Mode 3').intervals), [0, 2, 3, 4, 6, 7, 8, 10, 11, 12]);
     assert.deepEqual(Array.from(hard.find(scale => scale.name === 'Melodic Minor').intervals), [0, 2, 3, 5, 7, 9, 11, 12]);
     assert.deepEqual(Array.from(hard.find(scale => scale.name === 'H–W Symmetric Diminished').intervals), [0, 1, 3, 4, 6, 7, 9, 10, 12]);
-    for (const scale of hard) {
+    for (const scale of superHard) {
         assert.equal(scale.intervals[0], 0);
         assert.equal(scale.intervals.at(-1), 12);
         assert.ok(scale.intervals.every((value, index) => index === 0 || value > scale.intervals[index - 1]));
@@ -32,7 +41,7 @@ test('scale courses contain the requested cumulative candidates and ascending pi
         app.earQuestionSoundKey({ mode: 'scales-medium', notes: [62, 60] }));
     let previous = null;
     for (let index = 0; index < 50; index++) {
-        const modes = ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard'];
+        const modes = ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard', 'scales-super-hard'];
         const question = app.chooseEarQuestion(modes[index % modes.length], previous);
         assert.ok(question);
         if (previous) assert.notEqual(app.earQuestionSoundKey(question), app.earQuestionSoundKey(previous));
@@ -46,7 +55,7 @@ test('the existing local piano samples cover all scale exercise pitches', async 
     const files = new Set(await readdir(directory));
     const notes = [];
     for (let root = 53; root < 65; root++) {
-        for (const scale of app.getScaleEarPool('scales-hard')) notes.push(...scale.intervals.map(interval => root + interval));
+        for (const scale of app.getScaleEarPool('scales-super-hard')) notes.push(...scale.intervals.map(interval => root + interval));
     }
     for (const sample of getPianoSampleNames(notes, app.getEarSampleVelocity(0.22))) {
         assert.ok(files.has(`${sample}.m4a`), `missing ${sample}`);
@@ -205,6 +214,48 @@ test('scale playback schedules notes in ascending order through the octave', asy
         assert.ok(item.time + item.duration > result[index + 1].time);
     });
     assert.equal(result.at(-1).duration, 0.8);
+});
+
+test('all scale courses use their requested legato speed during questions and review', async () => {
+    const result = await runInNewContext(`${script}
+        currentTabId = 'eartrain2';
+        const ctx = { state: 'running', currentTime: 10 };
+        const scheduled = [];
+        getAudioContext = () => ctx;
+        ensureAudioContextRunning = async () => true;
+        loadSampledInstrumentWithTimeout = async () => ({ instrument: {} });
+        stopEarQuestionAudio = () => {};
+        restoreEarAudio = () => {};
+        setEarAudioStatus = () => {};
+        updateEarAnswerAvailability = () => {};
+        playEarNote = (note, time, duration, volume, instrument, legato) => scheduled.push({ note, time, duration, legato });
+        (async () => {
+            const output = {};
+            for (const mode of ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard', 'scales-super-hard']) {
+                earState.currentQuestion = { mode, notes: [60, 62, 64, 72] };
+                scheduled.length = 0;
+                await playEarQuestion();
+                output[mode] = scheduled.slice();
+            }
+            scheduled.length = 0;
+            await playEarQuestion({ mode: 'scales-hard', notes: [60, 62, 64, 72] }, 'piano');
+            output.hardReview = scheduled.slice();
+            scheduled.length = 0;
+            await playEarQuestion({ mode: 'scales-super-hard', notes: [60, 62, 64, 72] }, 'piano');
+            output.superHardReview = scheduled.slice();
+            return output;
+        })()`, { window: {}, document: { getElementById: () => ({ value: 'piano' }) } });
+    for (const mode of ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard', 'scales-super-hard', 'hardReview', 'superHardReview']) {
+        const notes = result[mode];
+        const spacing = mode === 'scales-super-hard' || mode === 'superHardReview' ? 0.3
+            : mode === 'scales-hard' || mode === 'hardReview' ? 0.35 : 0.4;
+        for (let index = 0; index < notes.length - 1; index++) {
+            assert.ok(Math.abs(notes[index + 1].time - notes[index].time - spacing) < 1e-9);
+            assert.ok(notes[index].time + notes[index].duration > notes[index + 1].time);
+            assert.equal(notes[index].legato, true);
+        }
+        assert.equal(notes.at(-1).duration, 0.8);
+    }
 });
 
 test('every scale instrument falls back to synthesized notes when samples fail', async () => {

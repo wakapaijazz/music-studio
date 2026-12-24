@@ -141,11 +141,16 @@ const EAR_SCALES = [
     { name: 'Altered', intervals: [0, 1, 3, 4, 6, 8, 10, 12], level: 2 },
     { name: 'H–W Symmetric Diminished', intervals: [0, 1, 3, 4, 6, 7, 9, 10, 12], level: 3 },
     { name: 'Lydian Dominant', intervals: [0, 2, 4, 6, 7, 9, 10, 12], level: 3 },
-    { name: 'Locrian ♮2', intervals: [0, 2, 3, 5, 6, 8, 10, 12], level: 3 }
+    { name: 'Locrian ♮2', intervals: [0, 2, 3, 5, 6, 8, 10, 12], level: 3 },
+    { name: 'W–H Symmetric Diminished', intervals: [0, 2, 3, 5, 6, 8, 9, 11, 12], level: 4 },
+    { name: 'Phrygian', intervals: [0, 1, 3, 5, 7, 8, 10, 12], level: 4 },
+    { name: 'Phrygian Dominant', intervals: [0, 1, 4, 5, 7, 8, 10, 12], level: 4 },
+    { name: 'Lydian Augmented', intervals: [0, 2, 4, 6, 8, 9, 11, 12], level: 4 },
+    { name: 'Messiaen Mode 3', intervals: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12], level: 4 }
 ];
 
 function getScaleEarPool(mode) {
-    const level = { 'scales-beginner': 0, 'scales-easy': 1, 'scales-medium': 2, 'scales-hard': 3 }[mode] ?? -1;
+    const level = { 'scales-beginner': 0, 'scales-easy': 1, 'scales-medium': 2, 'scales-hard': 3, 'scales-super-hard': 4 }[mode] ?? -1;
     return EAR_SCALES.filter(scale => scale.level <= level);
 }
 
@@ -241,7 +246,7 @@ const EAR_RANKING_MODES = [
     { id: 'chords-hard', suffix: 'hard' },
     { id: 'chords-super-hard', suffix: 'super-hard' },
     { id: EAR_INTERVAL_CHALLENGE_MODE, suffix: 'intervals' },
-    ...['beginner', 'easy', 'medium', 'hard'].map(level => ({ id: 'chords-scales-' + level, suffix: 'scales-' + level }))
+    ...['beginner', 'easy', 'medium', 'hard', 'super-hard'].map(level => ({ id: 'chords-scales-' + level, suffix: 'scales-' + level }))
 ];
 const EAR_CHALLENGE_MODES = EAR_RANKING_MODES.map(mode => mode.id).filter(id => !id.startsWith('chords-scales-'));
 function getEarRankingModeId(mode) {

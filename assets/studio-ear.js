@@ -1218,7 +1218,8 @@ async function playEarQuestion(questionOverride = null, instrumentOverride = '',
             playEarNote(notes[1], now + 0.6, 1.6, volume, inst);
         } else if (isScale) {
             // Slightly overlap adjacent notes to create a connected articulation.
-            notes.forEach((midi, i) => playEarNote(midi, now + i * 0.4, i === notes.length - 1 ? 0.8 : 0.44, volume, inst, true));
+            const spacing = question.mode === 'scales-super-hard' ? 0.3 : question.mode === 'scales-hard' ? 0.35 : 0.4;
+            notes.forEach((midi, i) => playEarNote(midi, now + i * spacing, i === notes.length - 1 ? 0.8 : spacing + 0.04, volume, inst, true));
         } else {
             const spacing = isAbsolute ? 0 : 0.03;
             const duration = isAbsolute ? 2.8 : 2.2;
@@ -1313,7 +1314,11 @@ function handleEarChallengeAnswer(selected, correct, buttonEl) {
         buttonEl.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-rose-600 border border-rose-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
     }
 
-    if (isScaleEarMode(question?.mode)) feedback.className = feedback.className.replace('whitespace-nowrap', 'whitespace-normal break-words');
+    if (isScaleEarMode(question?.mode)) {
+        feedback.className = feedback.className.replace('whitespace-nowrap', 'whitespace-normal break-words');
+        buttonEl.className = 'min-h-11 min-w-0 rounded-lg border px-3 py-2 text-left text-sm font-bold break-words ' +
+            (selected === correct ? 'bg-emerald-600 border-emerald-200 text-white' : 'bg-rose-600 border-rose-200 text-white');
+    }
     updateEarAnswerAvailability();
     updateEarChallengeUI(earChallengeState.deadline - performance.now());
     updateEarScoreUI();

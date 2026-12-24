@@ -285,21 +285,21 @@ test('a retained result is submitted under its original course after switching',
     assert.equal(result.submitted, true);
 });
 
-test('scale results are sent to a separate compatible ranking mode', async () => {
+test('Super Hard scale results are sent to a separate compatible ranking mode', async () => {
     const env = createEnvironment();
     const result = await runInNewContext(`${script}
         currentTabId = 'eartrain2';
         document.getElementById('free-ear-challenge-name').value = 'テスト';
         earChallengeState = { active: false, completed: true, submitted: false, attempts: 1,
-            correct: 1, bonusSeconds: 0, elapsedMs: 1250, mode: 'scales-easy', history: [{wasCorrect: true}] };
-        const entry = { name: 'テスト', mode: 'chords-scales-easy', appVersion: EAR_APP_VERSION,
+            correct: 1, bonusSeconds: 0, elapsedMs: 1250, mode: 'scales-super-hard', history: [{wasCorrect: true}] };
+        const entry = { name: 'テスト', mode: 'chords-scales-super-hard', appVersion: EAR_APP_VERSION,
             answerSequence: 'o', scoreV2: 10, correct: 1, incorrect: 0, attempts: 1, elapsedMs: 1250 };
         let checks = 0, sent;
         fetchEarRankingEntries = async () => ++checks === 1 ? [] : [entry];
         fetchEarRankingRequest = async (url, options) => { sent = JSON.parse(options.body); return {type:'opaque'}; };
         renderEarRankings = () => {};
         (async () => { await submitEarChallengeScore(); return {sent, submitted: earChallengeState.submitted}; })()`, env);
-    assert.equal(result.sent.mode, 'chords-scales-easy');
+    assert.equal(result.sent.mode, 'chords-scales-super-hard');
     assert.equal(result.sent.score_v2, 10);
     assert.equal(result.submitted, true);
 });

@@ -9,7 +9,7 @@ function isAbsoluteEarMode(mode) {
 }
 
 function isScaleEarMode(mode) {
-    return ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard'].includes(mode);
+    return ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard', 'scales-super-hard'].includes(mode);
 }
 
 function isFreeEarMode(mode) {
