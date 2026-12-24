@@ -18,13 +18,16 @@ test('scale courses contain the requested cumulative candidates and ascending pi
     assert.deepEqual(beginner.map(scale => scale.name), ['Major Scale', 'Natural Minor']);
     assert.deepEqual(easy.map(scale => scale.name), ['Major Scale', 'Natural Minor', 'Harmonic Minor', 'Melodic Minor', 'Whole Tone']);
     assert.deepEqual(medium.map(scale => scale.name), [
-        'Major Scale', 'Natural Minor', 'Harmonic Minor', 'Melodic Minor', 'Whole Tone',
+        'Major Scale', 'Natural Minor', 'Harmonic Minor', 'Melodic Minor', 'Whole Tone', 'Major Pentatonic',
         'Dorian', 'Lydian', 'Mixolydian', 'Altered'
     ]);
-    assert.deepEqual(hard.slice(9).map(scale => scale.name), ['H–W Symmetric Diminished', 'Lydian Dominant', 'Locrian ♮2']);
-    assert.deepEqual(superHard.slice(12).map(scale => scale.name), [
+    assert.deepEqual(hard.slice(10).map(scale => scale.name), ['H–W Symmetric Diminished', 'Lydian Dominant', 'Locrian ♮2']);
+    assert.deepEqual(superHard.slice(13).map(scale => scale.name), [
         'W–H Symmetric Diminished', 'Phrygian', 'Phrygian Dominant', 'Lydian Augmented', 'Messiaen Mode 3'
     ]);
+    assert.deepEqual(Array.from(medium.find(scale => scale.name === 'Major Pentatonic').intervals), [0, 2, 4, 7, 9, 12]);
+    assert.ok(hard.some(scale => scale.name === 'Major Pentatonic'));
+    assert.ok(superHard.some(scale => scale.name === 'Major Pentatonic'));
     assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'W–H Symmetric Diminished').intervals), [0, 2, 3, 5, 6, 8, 9, 11, 12]);
     assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Phrygian').intervals), [0, 1, 3, 5, 7, 8, 10, 12]);
     assert.deepEqual(Array.from(superHard.find(scale => scale.name === 'Phrygian Dominant').intervals), [0, 1, 4, 5, 7, 8, 10, 12]);
@@ -59,6 +62,20 @@ test('the existing local piano samples cover all scale exercise pitches', async 
     }
     for (const sample of getPianoSampleNames(notes, app.getEarSampleVelocity(0.22))) {
         assert.ok(files.has(`${sample}.m4a`), `missing ${sample}`);
+    }
+});
+
+test('Major Pentatonic is drawn with the correct notes in Medium and above', () => {
+    const questions = runInNewContext(`${script}
+        ['scales-medium', 'scales-hard', 'scales-super-hard'].map(mode => {
+            const pool = getScaleEarPool(mode);
+            const index = pool.findIndex(scale => scale.name === 'Major Pentatonic');
+            Math.random = () => (index + 0.5) / (12 * pool.length);
+            return chooseEarQuestion(mode, null);
+        })`, { window: {} });
+    for (const question of questions) {
+        assert.equal(question.target.name, 'Major Pentatonic');
+        assert.deepEqual(Array.from(question.notes), [53, 55, 57, 60, 62, 65]);
     }
 });
 

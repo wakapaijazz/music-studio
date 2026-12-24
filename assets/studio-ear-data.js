@@ -135,6 +135,7 @@ const EAR_SCALES = [
     { name: 'Harmonic Minor', intervals: [0, 2, 3, 5, 7, 8, 11, 12], level: 1 },
     { name: 'Melodic Minor', intervals: [0, 2, 3, 5, 7, 9, 11, 12], level: 1 },
     { name: 'Whole Tone', intervals: [0, 2, 4, 6, 8, 10, 12], level: 1 },
+    { name: 'Major Pentatonic', intervals: [0, 2, 4, 7, 9, 12], level: 2 },
     { name: 'Dorian', intervals: [0, 2, 3, 5, 7, 9, 10, 12], level: 2 },
     { name: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11, 12], level: 2 },
     { name: 'Mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10, 12], level: 2 },
