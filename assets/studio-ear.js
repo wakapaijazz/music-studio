@@ -53,6 +53,7 @@ function updateEarChallengeAvailability() {
         const active = available && earChallengeState.active;
         document.getElementById('free-ear-challenge-panel')?.classList.toggle('hidden', !available);
         document.getElementById('free-ear-mobile-hud')?.classList.toggle('hidden', !active);
+        document.getElementById('free-ear-feedback-row')?.classList.toggle('hidden', !active);
         const start = document.getElementById('free-ear-challenge-start');
         if (start) {
             start.textContent = active ? 'チャレンジを中止' : 'チャレンジ開始';
@@ -168,11 +169,6 @@ function renderEarOptionPreview() {
     if (earChallengeState.active) return;
     if (currentTabId === 'eartrain') {
         const mode = document.getElementById('ear-mode').value;
-        const label = document.getElementById('ear-options-preview');
-        if (label) {
-            label.textContent = mode === EAR_INTERVAL_CHALLENGE_MODE ? '選択肢一覧' : '選択肢一覧（Cを例に表示）';
-            label.classList.remove('hidden');
-        }
         if (mode === EAR_INTERVAL_CHALLENGE_MODE) {
             renderEarOptions(EAR_INTERVALS.map(interval => interval.name), null, null, null, true);
         } else {
@@ -181,9 +177,6 @@ function renderEarOptionPreview() {
     } else if (currentTabId === 'eartrain2') {
         const mode = document.getElementById('ear-free-mode').value;
         if (!isScaleEarMode(mode)) return;
-        const feedback = getEarElement('ear-feedback');
-        if (feedback) feedback.textContent = 'チャレンジを開始してください';
-        document.getElementById('free-ear-options-preview')?.classList.remove('hidden');
         renderScaleEarOptions(mode, true);
     }
 }
@@ -309,7 +302,6 @@ function startEarChallenge() {
     updateEarScoreUI();
     updateEarAnswerAvailability();
     updateEarReplayAvailability();
-    getEarElement('ear-options-preview')?.classList.add('hidden');
     const optionGrid = currentTabId === 'eartrain' ? document.getElementById('ear-options-grid') : null;
     if (optionGrid) optionGrid.innerHTML = '';
     setEarAudioStatus('音声の準備を確認しています...');
@@ -1031,6 +1023,7 @@ function renderEarOptions(options, correctAnswerName, optionGroups = null, optio
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-slate-950 hover:bg-slate-800 hover:border-slate-300 active:scale-95 border border-slate-500 rounded-lg font-semibold text-[15px] leading-tight text-slate-200 transition text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-900';
+        if (preview) btn.className += ' opacity-50 cursor-not-allowed';
         btn.textContent = label;
         btn.disabled = preview;
         if (!preview) btn.onclick = () => handleEarChallengeAnswer(optName, correctAnswerName, btn);
@@ -1085,6 +1078,7 @@ function renderScaleEarOptions(mode, preview = false) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'min-h-11 rounded-lg border border-slate-500 bg-slate-950 px-3 py-2 text-left text-sm font-semibold text-slate-200 hover:bg-slate-800';
+        if (preview) button.className += ' opacity-50 cursor-not-allowed';
         button.textContent = scale.name;
         button.disabled = preview;
         if (!preview) button.onclick = () => handleEarChallengeAnswer(scale.name, earState.currentQuestion.targetName, button);

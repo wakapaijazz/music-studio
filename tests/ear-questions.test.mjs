@@ -104,12 +104,12 @@ test('course previews show the actual choices without creating a question or ena
             const preview = element('ear-options-grid').children.filter(child => child.tag === 'button');
             const labels = preview.map(button => button.textContent);
             const disabled = preview.every(button => button.disabled && !button.onclick);
+            const faded = preview.every(button => button.className.split(' ').includes('opacity-50'));
             if (mode === 'chords-intervals') renderEarOptions(EAR_INTERVALS.map(interval => interval.name), 'test');
             else renderEarChordOptions(mode, 'C', 'test');
             const live = element('ear-options-grid').children.filter(child => child.tag === 'button');
-            results.push({ mode, labels, live: live.map(button => button.textContent), disabled,
-                liveEnabled: live.every(button => !button.disabled && typeof button.onclick === 'function'),
-                previewLabel: element('ear-options-preview').textContent });
+            results.push({ mode, labels, live: live.map(button => button.textContent), disabled, faded,
+                liveEnabled: live.every(button => !button.disabled && typeof button.onclick === 'function') });
         }
         for (const mode of ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard', 'scales-super-hard']) {
             currentTabId = 'eartrain2'; element('ear-free-mode').value = mode;
@@ -117,9 +117,10 @@ test('course previews show the actual choices without creating a question or ena
             const preview = element('free-ear-scale-options').children;
             const labels = preview.map(button => button.textContent);
             const disabled = preview.every(button => button.disabled && !button.onclick);
+            const faded = preview.every(button => button.className.split(' ').includes('opacity-50'));
             renderScaleEarOptions(mode);
             const live = element('free-ear-scale-options').children;
-            results.push({ mode, labels, live: live.map(button => button.textContent), disabled,
+            results.push({ mode, labels, live: live.map(button => button.textContent), disabled, faded,
                 liveEnabled: live.every(button => !button.disabled && typeof button.onclick === 'function') });
         }
         ({ results, question: earState.currentQuestion, previous: previousEarQuestion })`,
@@ -128,10 +129,10 @@ test('course previews show the actual choices without creating a question or ena
         assert.ok(item.labels.length >= 2, item.mode);
         assert.deepEqual(Array.from(item.labels), Array.from(item.live), item.mode);
         assert.equal(item.disabled, true, item.mode);
+        assert.equal(item.faded, true, item.mode);
         assert.equal(item.liveEnabled, true, item.mode);
         if (item.mode.startsWith('chords-') && item.mode !== 'chords-intervals') {
             assert.ok(Array.from(item.labels).every(label => label.startsWith('C')), item.mode);
-            assert.match(item.previewLabel, /Cを例/);
         }
     }
     assert.equal(result.question, null);

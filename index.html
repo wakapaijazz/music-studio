@@ -611,7 +611,6 @@
                                 </div>
                             </div>
 
-                            <p id="ear-options-preview" class="hidden mb-3 text-xs font-semibold text-slate-400"></p>
                             <div id="ear-options-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-y-[9px] gap-x-[9px] sm:gap-x-1">
                                 <!-- Dynamically filled options -->
                             </div>
@@ -797,8 +796,7 @@
                                     <button type="button" onclick="toggleEarChallenge()" aria-label="チャレンジを中止" class="shrink-0 rounded-md bg-rose-600 px-2 py-1.5 text-xs font-semibold text-white hover:bg-rose-500">中止</button>
                                 </div>
                             </div>
-                            <div class="mb-4 space-y-2">
-                                <h3 class="text-sm font-bold text-slate-200">音を聴いて回答</h3>
+                            <div id="free-ear-feedback-row" class="hidden mb-4 space-y-2">
                                 <div id="free-ear-feedback" role="status" class="text-[13px] leading-relaxed font-bold px-2.5 py-2 rounded-md bg-slate-800 text-slate-400 break-words">問題を開始してください</div>
                             </div>
 
@@ -816,7 +814,6 @@
                                 </div>
                             </div>
 
-                            <p id="free-ear-options-preview" class="hidden mb-3 text-xs font-semibold text-slate-400">選択肢一覧</p>
                             <div id="free-ear-scale-options" class="hidden grid grid-cols-2 gap-2"></div>
 
                             <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -991,7 +988,7 @@
     <script src="assets/studio-rhythm-game.js"></script>
     <script src="assets/studio-chords.js"></script>
     <script src="assets/studio-ear-data.js?v=1.5.5"></script>
-    <script src="assets/studio-ear.js?v=1.5.5"></script>
+    <script src="assets/studio-ear.js?v=preview-disabled"></script>
     <script src="assets/studio-init.js?v=1.5.5"></script>
 </body>
 </html>
