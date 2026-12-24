@@ -51,6 +51,7 @@
                 <span>更新情報</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.5.4（2026/12/25）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.5.3（2026/12/25）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.5.2（2026/12/25）</span> スケール Super Hard コースを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.5.1（2026/12/25）</span> スケール聴音の各コースを追加しました。</p>
@@ -537,24 +538,6 @@
                                 <div class="text-base text-sky-300 font-bold uppercase">1分間チャレンジ</div>
                                 <div id="ear-challenge-state" class="text-xs text-slate-400">待機中</div>
                             </div>
-                            <div id="ear-desktop-hud" class="hidden md:grid grid-cols-4 gap-1.5 text-center">
-                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
-                                    <div class="text-xs text-slate-400">残り時間</div>
-                                    <div id="ear-challenge-time" class="whitespace-nowrap text-lg font-extrabold text-amber-300">60.0秒</div>
-                                </div>
-                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
-                                    <div class="text-xs text-slate-400">得点</div>
-                                    <div id="ear-challenge-score" class="whitespace-nowrap text-lg font-extrabold text-white">0</div>
-                                </div>
-                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
-                                    <div class="text-xs text-slate-400">正解</div>
-                                    <div id="ear-challenge-correct" class="whitespace-nowrap text-lg font-extrabold text-emerald-300">0</div>
-                                </div>
-                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
-                                    <div class="text-xs text-slate-400">コンボ</div>
-                                    <div id="ear-challenge-combo" class="whitespace-nowrap text-lg font-extrabold text-sky-300">0 / 5</div>
-                                </div>
-                            </div>
                             <div class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs leading-relaxed text-slate-300">
                                 <div class="font-bold text-sky-300">ルール</div>
                                 <div>・持ち時間は60秒です。</div>
@@ -585,7 +568,7 @@
                     <!-- Answers Grid Side -->
                     <div class="md:col-span-2 bg-slate-900/60 px-1 py-5 sm:p-5 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
                         <div id="ear-challenge-play-area" class="scroll-mt-2">
-                            <div id="ear-mobile-hud" class="hidden md:hidden sticky top-2 z-30 mb-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
+                            <div id="ear-mobile-hud" class="hidden sticky top-2 z-30 mb-2 rounded-xl border border-sky-900/80 bg-slate-950/95 p-2 shadow-xl backdrop-blur">
                                 <div class="flex items-center gap-2">
                                     <div class="grid min-w-0 flex-1 grid-cols-4 gap-1 text-center">
                                         <div class="min-w-0">
@@ -759,24 +742,6 @@
                             <div class="flex items-center justify-between gap-3">
                                 <div class="text-base text-sky-300 font-bold uppercase">1分間チャレンジ</div>
                                 <div id="free-ear-challenge-state" class="text-xs text-slate-400">待機中</div>
-                            </div>
-                            <div id="free-ear-desktop-hud" class="hidden grid-cols-4 gap-1.5 text-center">
-                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
-                                    <div class="text-xs text-slate-400">残り時間</div>
-                                    <div id="free-ear-challenge-time" class="whitespace-nowrap text-lg font-extrabold text-amber-300">60.0秒</div>
-                                </div>
-                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
-                                    <div class="text-xs text-slate-400">得点</div>
-                                    <div id="free-ear-challenge-score" class="whitespace-nowrap text-lg font-extrabold text-white">0</div>
-                                </div>
-                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
-                                    <div class="text-xs text-slate-400">正解</div>
-                                    <div id="free-ear-challenge-correct" class="whitespace-nowrap text-lg font-extrabold text-emerald-300">0</div>
-                                </div>
-                                <div class="min-w-0 bg-slate-900 rounded-lg p-1.5">
-                                    <div class="text-xs text-slate-400">コンボ</div>
-                                    <div id="free-ear-challenge-combo" class="whitespace-nowrap text-lg font-extrabold text-sky-300">0 / 5</div>
-                                </div>
                             </div>
                             <div class="rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs leading-relaxed text-slate-300">
                                 <div class="font-bold text-sky-300">ルール</div>
@@ -1022,8 +987,8 @@
     <script src="assets/studio-metronome.js"></script>
     <script src="assets/studio-rhythm-game.js"></script>
     <script src="assets/studio-chords.js"></script>
-    <script src="assets/studio-ear-data.js?v=1.5.3-pentatonic"></script>
-    <script src="assets/studio-ear.js?v=1.5.3"></script>
+    <script src="assets/studio-ear-data.js?v=1.5.4"></script>
+    <script src="assets/studio-ear.js?v=1.5.4-hud"></script>
     <script src="assets/studio-init.js?prototype=2"></script>
 </body>
 </html>

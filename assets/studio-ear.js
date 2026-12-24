@@ -11,9 +11,7 @@ function setEarChallengeFeedbackLayout(active) {
 }
 
 function scrollToEarChallengePlayArea() {
-    const isMobile = window.matchMedia?.('(max-width: 767px)').matches;
-    const inlineStats = earChallengeState.mode === EAR_INTERVAL_CHALLENGE_MODE || isScaleEarMode(earChallengeState.mode);
-    const target = getEarElement(isMobile || inlineStats ? 'ear-challenge-play-area' : 'ear-challenge-layout');
+    const target = getEarElement('ear-challenge-play-area');
     const scroller = document.scrollingElement;
     if (!target || !scroller) return Promise.resolve();
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -75,22 +73,18 @@ function updateEarChallengeAvailability() {
     const audioTest = document.getElementById('ear-audio-test');
     const skip = document.getElementById('ear-skip-btn');
     const mobileHud = document.getElementById('ear-mobile-hud');
-    const desktopHud = document.getElementById('ear-desktop-hud');
     const optionGrid = document.getElementById('ear-options-grid');
     if (!panel) return;
 
     const available = isEarChallengeMode(mode);
-    const inlineStats = mode === EAR_INTERVAL_CHALLENGE_MODE;
     panel.classList.toggle('hidden', !available);
     if (mobileHud) {
         mobileHud.classList.toggle('hidden', !available || !earChallengeState.active);
-        mobileHud.classList.toggle('md:hidden', !inlineStats);
     }
-    desktopHud?.classList.toggle('md:grid', !(inlineStats && earChallengeState.active));
     setEarChallengeFeedbackLayout(earChallengeState.active);
     if (optionGrid) {
         optionGrid.classList.remove('grid-cols-2', 'grid-cols-3');
-        optionGrid.classList.add(mode !== 'chords-beginner' && (earChallengeState.active || earChallengeState.completed) ? 'grid-cols-3' : 'grid-cols-2');
+        optionGrid.classList.add('grid-cols-2');
         optionGrid.classList.toggle('sm:grid-cols-2', mode === 'chords-beginner');
         optionGrid.classList.toggle('sm:grid-cols-3', mode !== 'chords-beginner');
     }
@@ -198,10 +192,6 @@ function countEarChallengeComboBonuses(answerSequence) {
 
 function updateEarChallengeUI(remainingMs) {
     const remaining = Math.max(0, remainingMs);
-    const time = getEarElement('ear-challenge-time');
-    const score = getEarElement('ear-challenge-score');
-    const correct = getEarElement('ear-challenge-correct');
-    const combo = getEarElement('ear-challenge-combo');
     const state = getEarElement('ear-challenge-state');
     const mobileTime = getEarElement('ear-mobile-time');
     const mobileScore = getEarElement('ear-mobile-score');
@@ -211,10 +201,6 @@ function updateEarChallengeUI(remainingMs) {
     const scoreText = String(getEarChallengeScore());
     const correctText = String(earChallengeState.correct);
     const comboText = earChallengeState.combo + ' / 5';
-    if (time) time.textContent = timeText;
-    if (score) score.textContent = scoreText;
-    if (correct) correct.textContent = correctText;
-    if (combo) combo.textContent = comboText;
     if (mobileTime) mobileTime.textContent = timeText;
     if (mobileScore) mobileScore.textContent = scoreText;
     if (mobileCorrect) mobileCorrect.textContent = correctText;

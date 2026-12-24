@@ -181,6 +181,30 @@ test('challenge button starts or stops according to the current state', () => {
     assert.equal(result.stops, 1);
 });
 
+test('all ear training 1 courses show their live statistics while playing', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        const visibility = [];
+        const columns = [];
+        const hud = document.getElementById('ear-mobile-hud');
+        hud.classList.toggle = (name, value) => { if (name === 'hidden') visibility.push(!value); };
+        document.getElementById('ear-options-grid').classList.add = name => { columns.push(name); };
+        earChallengeState = { active: true, completed: false, starting: false,
+            correct: 3, attempts: 4, combo: 3, bonusSeconds: 0 };
+        for (const mode of ['chords-beginner', 'chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard', 'chords-intervals']) {
+            document.getElementById('ear-mode').value = mode;
+            updateEarChallengeAvailability();
+        }
+        updateEarChallengeUI(42500);
+        const display = ['time', 'score', 'correct', 'combo'].map(name => document.getElementById('ear-mobile-' + name).textContent);
+        earChallengeState.active = false;
+        updateEarChallengeAvailability();
+        ({ visibility, display, columns })`, env);
+    assert.deepEqual(Array.from(result.visibility), [true, true, true, true, true, true, false]);
+    assert.deepEqual(Array.from(result.display), ['42.5秒', '28', '3', '3 / 5']);
+    assert.ok(Array.from(result.columns).every(name => name === 'grid-cols-2'));
+});
+
 test('stopping an active challenge preserves its result and permits review', () => {
     const env = createEnvironment();
     const result = runInNewContext(`${script}

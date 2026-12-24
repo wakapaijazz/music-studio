@@ -8,7 +8,7 @@ test('the site serves the styles needed for tabs and responsive layouts locally'
     assert.match(html, /<link rel="stylesheet" href="assets\/site\.css">/);
     assert.match(html, /<link rel="stylesheet" href="assets\/studio\.css">/);
     assert.doesNotMatch(html, /<script[^>]+cdn\.tailwindcss\.com/);
-    for (const rule of ['.hidden{display:none}', '.grid{display:grid}', '.sm\\:grid-cols-2', '.md\\:hidden', '.bg-emerald-950', '.text-sky-300']) {
+    for (const rule of ['.hidden{display:none}', '.grid{display:grid}', '.sm\\:grid-cols-2', '.md\\:grid-cols-3', '.bg-emerald-950', '.text-sky-300']) {
         assert.ok(css.includes(rule), `missing ${rule}`);
     }
 });
