@@ -118,10 +118,12 @@ test('course previews show the actual choices without creating a question or ena
             const labels = preview.map(button => button.textContent);
             const disabled = preview.every(button => button.disabled && !button.onclick);
             const faded = preview.every(button => button.className.split(' ').includes('opacity-50'));
+            earState.currentQuestion = { rootName: 'C' };
             renderScaleEarOptions(mode);
             const live = element('free-ear-scale-options').children;
             results.push({ mode, labels, live: live.map(button => button.textContent), disabled, faded,
                 liveEnabled: live.every(button => !button.disabled && typeof button.onclick === 'function') });
+            earState.currentQuestion = null;
         }
         ({ results, question: earState.currentQuestion, previous: previousEarQuestion })`,
     { window: {}, document: {} });
@@ -134,7 +136,9 @@ test('course previews show the actual choices without creating a question or ena
         if (item.mode.startsWith('chords-') && item.mode !== 'chords-intervals') {
             assert.ok(Array.from(item.labels).every(label => label.startsWith('C')), item.mode);
         }
+        if (item.mode.startsWith('scales-')) assert.ok(Array.from(item.labels).every(label => label.startsWith('C ')), item.mode);
     }
+    assert.deepEqual(Array.from(result.results.find(item => item.mode === 'scales-beginner').labels), ['C Major Scale', 'C Natural Minor Scale']);
     assert.equal(result.question, null);
     assert.equal(result.previous, null);
 });

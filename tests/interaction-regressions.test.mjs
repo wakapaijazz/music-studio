@@ -205,6 +205,22 @@ test('all ear training 1 courses show their live statistics while playing', () =
     assert.ok(Array.from(result.columns).every(name => name === 'grid-cols-2'));
 });
 
+test('scale challenge button switches both its background and hover colors', () => {
+    const env = createEnvironment();
+    const result = runInNewContext(`${script}
+        currentTabId = 'eartrain2';
+        document.getElementById('ear-free-mode').value = 'scales-beginner';
+        const button = document.getElementById('free-ear-challenge-start');
+        const classes = new Set(['bg-emerald-600', 'hover:bg-emerald-500']);
+        button.classList.toggle = (name, enabled) => enabled ? classes.add(name) : classes.delete(name);
+        earChallengeState.active = true; updateEarChallengeAvailability();
+        const active = [...classes];
+        earChallengeState.active = false; updateEarChallengeAvailability();
+        ({ active, idle: [...classes] })`, env);
+    assert.deepEqual(Array.from(result.active).sort(), ['bg-rose-600', 'hover:bg-rose-500']);
+    assert.deepEqual(Array.from(result.idle).sort(), ['bg-emerald-600', 'hover:bg-emerald-500']);
+});
+
 test('stopping an active challenge preserves its result and permits review', () => {
     const env = createEnvironment();
     const result = runInNewContext(`${script}

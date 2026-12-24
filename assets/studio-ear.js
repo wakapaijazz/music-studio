@@ -58,7 +58,9 @@ function updateEarChallengeAvailability() {
         if (start) {
             start.textContent = active ? 'チャレンジを中止' : 'チャレンジ開始';
             start.classList.toggle('bg-rose-600', active);
+            start.classList.toggle('hover:bg-rose-500', active);
             start.classList.toggle('bg-emerald-600', !active);
+            start.classList.toggle('hover:bg-emerald-500', !active);
         }
         document.getElementById('ear-free-mode').disabled = active;
         document.getElementById('ear-free-instrument').disabled = active;
@@ -970,7 +972,7 @@ function setupNewEarQuestion(modeOverride = '') {
         };
         renderEarOptions(EAR_INTERVALS.map(interval => interval.name), target.name);
     } else if (isScaleEarMode(mode)) {
-        earState.currentQuestion = { mode, rootMidi, target, targetName: target.name, notes: candidate.notes };
+        earState.currentQuestion = { mode, rootMidi, rootName: getEarRootName(rootMidi), target, targetName: target.name, notes: candidate.notes };
         renderScaleEarOptions(mode);
     } else if (freeMode) {
         const target = { notes: candidate.notes, names: candidate.notes.map(midi => EAR_ABSOLUTE_NOTE_NAMES[midi % 12]) };
@@ -1069,8 +1071,14 @@ function renderAbsoluteNoteGame() {
     updateAbsoluteAnswerUI();
 }
 
+function formatScaleEarName(rootName, scaleName) {
+    const suffix = /^(Natural|Harmonic|Melodic) Minor$/.test(scaleName) ? ' Scale' : '';
+    return `${rootName} ${scaleName}${suffix}`;
+}
+
 function renderScaleEarOptions(mode, preview = false) {
     const grid = document.getElementById('free-ear-scale-options');
+    const rootName = preview ? 'C' : earState.currentQuestion.rootName;
     document.getElementById('free-ear-absolute-answer')?.classList.add('hidden');
     grid.innerHTML = '';
     grid.classList.remove('hidden');
@@ -1079,7 +1087,7 @@ function renderScaleEarOptions(mode, preview = false) {
         button.type = 'button';
         button.className = 'min-h-11 rounded-lg border border-slate-500 bg-slate-950 px-3 py-2 text-left text-sm font-semibold text-slate-200 hover:bg-slate-800';
         if (preview) button.className += ' opacity-50 cursor-not-allowed';
-        button.textContent = scale.name;
+        button.textContent = formatScaleEarName(rootName, scale.name);
         button.disabled = preview;
         if (!preview) button.onclick = () => handleEarChallengeAnswer(scale.name, earState.currentQuestion.targetName, button);
         grid.appendChild(button);
@@ -1291,11 +1299,15 @@ function handleEarChallengeAnswer(selected, correct, buttonEl) {
     if (earState.answered) return;
 
     const question = earState.currentQuestion;
+    const scaleRoot = isScaleEarMode(question?.mode)
+        ? question.rootName || EAR_ROOT_NAMES[question.rootMidi % 12]
+        : null;
+    const displayName = name => scaleRoot ? formatScaleEarName(scaleRoot, name) : name;
     if (question) {
         earChallengeState.history.push({
             mode: question.mode,
-            targetName: question.targetName || correct,
-            selectedName: selected,
+            targetName: displayName(question.targetName || correct),
+            selectedName: displayName(selected),
             wasCorrect: selected === correct,
             notes: question.notes.slice(),
             selectedNotes: isScaleEarMode(question.mode) ? getScaleEarPool(question.mode).find(scale => scale.name === selected)?.intervals.map(interval => question.rootMidi + interval) : null,
@@ -1329,7 +1341,7 @@ function handleEarChallengeAnswer(selected, correct, buttonEl) {
     } else {
         earState.streak = 0;
         earChallengeState.combo = 0;
-        feedback.textContent = `❌ 不正解...（正解: ${correct}）`;
+        feedback.textContent = `❌ 不正解...（正解: ${displayName(correct)}）`;
         feedback.className = 'whitespace-nowrap text-[13px] leading-none md:leading-snug font-bold px-2 md:px-2.5 py-0.5 md:py-1 rounded-md bg-rose-950 text-rose-300 border border-rose-800/50';
         buttonEl.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-rose-600 border border-rose-200 text-white font-bold rounded-lg text-[15px] leading-tight text-center';
     }

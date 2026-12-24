@@ -174,16 +174,22 @@ test('a scale challenge scores answers and replays the correct and selected scal
             await setupNewEarQuestion('scales-medium');
             const question = earState.currentQuestion;
             const other = getScaleEarPool('scales-medium').find(scale => scale.name !== question.target.name);
+            const labels = document.getElementById('free-ear-scale-options').children.map(button => button.textContent);
             handleEarChallengeAnswer(other.name, question.targetName, { className: '' });
+            const entry = earChallengeState.history[0];
             playEarChallengeReview(0);
             playEarChallengeReview(0, true);
             return { total: earState.total, correct: earState.correct, score: getEarChallengeScore(), feedback: getEarElement('ear-feedback').textContent,
-                root: question.rootMidi, expectedCorrect: question.notes, expectedAnswer: other.intervals.map(i => i + question.rootMidi), played };
+                root: question.rootMidi, rootName: question.rootName, labels, entry, expectedCorrect: question.notes, expectedAnswer: other.intervals.map(i => i + question.rootMidi), played };
         })()`, { window: {}, document, performance: { now: () => 1000 }, setTimeout: () => 0 });
     assert.equal(result.total, 1);
     assert.equal(result.correct, 0);
     assert.equal(result.score, -2);
     assert.match(result.feedback, /不正解/);
+    assert.ok(Array.from(result.labels).every(label => label.startsWith(result.rootName + ' ')));
+    assert.ok(result.entry.selectedName.startsWith(result.rootName + ' '));
+    assert.ok(result.entry.targetName.startsWith(result.rootName + ' '));
+    assert.ok(result.feedback.includes(result.entry.targetName));
     assert.deepEqual(Array.from(result.played[1]), Array.from(result.expectedCorrect));
     assert.deepEqual(Array.from(result.played[2]), Array.from(result.expectedAnswer));
 });
