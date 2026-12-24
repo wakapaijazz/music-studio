@@ -1218,7 +1218,10 @@ async function playEarQuestion(questionOverride = null, instrumentOverride = '',
             playEarNote(notes[1], now + 0.6, 1.6, volume, inst);
         } else if (isScale) {
             // Slightly overlap adjacent notes to create a connected articulation.
-            const spacing = question.mode === 'scales-super-hard' ? 0.25 : question.mode === 'scales-hard' ? 0.3 : 0.35;
+            const spacing = {
+                'scales-beginner': 0.3, 'scales-easy': 0.3, 'scales-medium': 0.25,
+                'scales-hard': 0.2, 'scales-super-hard': 0.15
+            }[question.mode] ?? 0.3;
             notes.forEach((midi, i) => playEarNote(midi, now + i * spacing, i === notes.length - 1 ? 0.8 : spacing + 0.04, volume, inst, true));
         } else {
             const spacing = isAbsolute ? 0 : 0.03;

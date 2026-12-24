@@ -208,7 +208,7 @@ test('scale playback schedules notes in ascending order through the octave', asy
         window: {}, document: { getElementById: () => ({ value: 'piano' }) }
     });
     assert.deepEqual(Array.from(result, item => item.note), [60, 62, 64, 65, 67, 69, 71, 72]);
-    result.forEach((item, index) => assert.ok(Math.abs(item.time - (10.04 + index * 0.35)) < 1e-9));
+    result.forEach((item, index) => assert.ok(Math.abs(item.time - (10.04 + index * 0.25)) < 1e-9));
     result.slice(0, -1).forEach((item, index) => {
         assert.equal(item.legato, true);
         assert.ok(item.time + item.duration > result[index + 1].time);
@@ -247,8 +247,9 @@ test('all scale courses use their requested legato speed during questions and re
         })()`, { window: {}, document: { getElementById: () => ({ value: 'piano' }) } });
     for (const mode of ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard', 'scales-super-hard', 'hardReview', 'superHardReview']) {
         const notes = result[mode];
-        const spacing = mode === 'scales-super-hard' || mode === 'superHardReview' ? 0.25
-            : mode === 'scales-hard' || mode === 'hardReview' ? 0.3 : 0.35;
+        const spacing = mode === 'scales-super-hard' || mode === 'superHardReview' ? 0.15
+            : mode === 'scales-hard' || mode === 'hardReview' ? 0.2
+            : mode === 'scales-medium' ? 0.25 : 0.3;
         for (let index = 0; index < notes.length - 1; index++) {
             assert.ok(Math.abs(notes[index + 1].time - notes[index].time - spacing) < 1e-9);
             assert.ok(notes[index].time + notes[index].duration > notes[index + 1].time);
@@ -292,6 +293,31 @@ test('every scale instrument falls back to synthesized notes when samples fail',
         assert.ok(result.notes.every(sound => sound === (result.instrument === 'strings' ? 'strings' : 'piano')));
         assert.match(result.message, /合成音に切り替え/);
     }
+});
+
+test('short legato piano fallback keeps its envelope events in time order', () => {
+    const result = runInNewContext(`${script}
+        const gainEvents = [];
+        const parameter = events => ({
+            setValueAtTime(value, time) { events?.push({ value, time }); },
+            linearRampToValueAtTime(value, time) { events?.push({ value, time }); },
+            exponentialRampToValueAtTime(value, time) { events?.push({ value, time }); }
+        });
+        const node = () => ({ connect() {}, start() {}, stop() {}, frequency: parameter(), detune: parameter(), Q: {} });
+        const ctx = { sampleRate: 48000, currentTime: 0,
+            createGain() { const events = []; gainEvents.push(events); return { gain: parameter(events), connect() {} }; },
+            createBiquadFilter: node, createOscillator: node, createBufferSource: node,
+            createBuffer() { return { getChannelData() { return new Float32Array(576); } }; }
+        };
+        getAudioContext = () => ctx;
+        getEarReverbInput = () => ({});
+        getEarAudioBus = () => ({});
+        const stop = playRealisticPianoNote(440, 10, 0.19, 0.22, null, true);
+        ({ playable: typeof stop === 'function', envelope: gainEvents[0] });`, { window: {}, console });
+    assert.equal(result.playable, true);
+    const times = Array.from(result.envelope, event => event.time);
+    assert.ok(times.every((time, index) => index === 0 || time >= times[index - 1]));
+    assert.ok(Math.abs(times.at(-1) - 10.19) < 1e-9);
 });
 
 test('rhythm practice schedules a count-in and four bars, then stops the audio', async () => {

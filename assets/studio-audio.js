@@ -491,8 +491,10 @@ function playRealisticPianoNote(freq, time, duration = 2.2, volume = 0.35, route
         const noteGain = ctx.createGain();
         noteGain.gain.setValueAtTime(0, time);
         noteGain.gain.linearRampToValueAtTime(volume, time + 0.005);
-        noteGain.gain.exponentialRampToValueAtTime(volume * 0.45, time + 0.18);
-        if (legato) noteGain.gain.setValueAtTime(volume * 0.45, time + duration - 0.06);
+        const releaseStart = time + duration - 0.06;
+        const decayEnd = legato ? Math.min(time + 0.18, releaseStart) : time + 0.18;
+        noteGain.gain.exponentialRampToValueAtTime(volume * 0.45, decayEnd);
+        if (legato) noteGain.gain.setValueAtTime(volume * 0.45, releaseStart);
         noteGain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
 
         // Dynamic Warm Acoustic LowPass Filter

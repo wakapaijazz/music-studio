@@ -51,6 +51,7 @@
                 <span>更新情報</span>
             </summary>
             <div class="mt-3 space-y-2 text-slate-400">
+                <p><span class="font-bold text-slate-200">v1.5.3（2026/12/25）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.5.2（2026/12/25）</span> スケール聴音 Super Hard コースを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.5.1（2026/12/25）</span> スケール聴音の各コースを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.5.0（2026/12/17）</span> チャレンジを中止できるようにしました。</p>
@@ -58,7 +59,7 @@
                 <p><span class="font-bold text-slate-200">v1.4.8（2026/12/16）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.7（2026/12/16）</span> コードネームの並び順を調整しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.6（2026/12/14）</span> 不具合を修正し、使いやすさを改善しました。</p>
-                <p><span class="font-bold text-slate-200">v1.4.5（2026/12/14）</span> ジャズ和音 Beginner コースを追加しました。</p>
+                <p><span class="font-bold text-slate-200">v1.4.5（2026/12/14）</span> コードネーム Beginner コースを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.4（2026/12/12）</span> 不具合を修正し、使いやすさを改善しました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.3（2026/12/12）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.4.2（2026/12/11）</span> インターバル（2音）コースを追加しました。</p>
@@ -74,7 +75,7 @@
                 <p><span class="font-bold text-slate-200">v1.2.9（2026/12/6）</span> コードネーム表記と Super Hard コースを調整しました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.8（2026/12/6）</span> Super Hard コースに和音を追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.7（2026/12/6）</span> 不具合を修正しました。</p>
-                <p><span class="font-bold text-slate-200">v1.2.6（2026/12/6）</span> ジャズ和音 Super Hard コースを追加しました。</p>
+                <p><span class="font-bold text-slate-200">v1.2.6（2026/12/6）</span> コードネーム Super Hard コースを追加しました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.5（2026/12/6）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.4（2026/12/6）</span> 微修正を行いました。</p>
                 <p><span class="font-bold text-slate-200">v1.2.3（2026/12/5）</span> 微修正を行いました。</p>
@@ -504,11 +505,11 @@
                         <div>
                             <label for="ear-mode" class="text-xs text-slate-400 font-medium block mb-1.5">出題モード</label>
                             <select id="ear-mode" onchange="handleEarModeChange()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-semibold text-white focus:outline-none">
-                                <option value="chords-beginner" selected>ジャズ和音 Beginner</option>
-                                <option value="chords-easy">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Easy</option>
-                                <option value="chords-medium">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Medium</option>
-                                <option value="chords-hard">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Hard</option>
-                                <option value="chords-super-hard">&#x30B8;&#x30E3;&#x30BA;&#x548C;&#x97F3; Super Hard</option>
+                                <option value="chords-beginner" selected>コードネーム Beginner</option>
+                                <option value="chords-easy">コードネーム Easy</option>
+                                <option value="chords-medium">コードネーム Medium</option>
+                                <option value="chords-hard">コードネーム Hard</option>
+                                <option value="chords-super-hard">コードネーム Super Hard</option>
                                 <option value="chords-intervals">インターバル（2音）</option>
                             </select>
                         </div>
@@ -648,7 +649,7 @@
                 </div>
                 <div id="ear-ranking-panel" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <div class="text-xs text-slate-300 font-bold uppercase">耳トレ① ランキング</div>
+                        <div class="text-xs text-slate-300 font-bold uppercase">耳トレ①（コードネーム等）ランキング</div>
                         <button type="button" onclick="loadEarRankings()" class="text-xs text-sky-300 hover:text-white transition" title="ランキングを更新">更新</button>
                     </div>
                     <div class="flex w-fit max-w-full gap-1 rounded-lg bg-slate-900 p-1" role="tablist" aria-label="ランキング期間">
@@ -872,7 +873,7 @@
                 </div>
                 <div id="free-ear-ranking-panel" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
                     <div class="flex items-center justify-between gap-3">
-                        <div class="text-xs text-slate-300 font-bold uppercase">スケール聴音 ランキング</div>
+                        <div class="text-xs text-slate-300 font-bold uppercase">耳トレ②（スケール）ランキング</div>
                         <button type="button" onclick="loadEarRankings()" class="text-xs text-sky-300 hover:text-white transition" title="ランキングを更新">更新</button>
                     </div>
                     <div class="flex w-fit max-w-full gap-1 rounded-lg bg-slate-900 p-1" role="tablist" aria-label="ランキング期間">
@@ -1016,13 +1017,13 @@
         </footer>
     </div>
 
-    <script src="assets/studio-audio.js?v=1.5.1"></script>
+    <script src="assets/studio-audio.js?v=1.5.3"></script>
     <script src="assets/studio-navigation.js?v=1.5.1-scales-super-hard"></script>
     <script src="assets/studio-metronome.js"></script>
     <script src="assets/studio-rhythm-game.js"></script>
     <script src="assets/studio-chords.js"></script>
-    <script src="assets/studio-ear-data.js?v=1.5.2"></script>
-    <script src="assets/studio-ear.js?v=1.5.2"></script>
+    <script src="assets/studio-ear-data.js?v=1.5.3"></script>
+    <script src="assets/studio-ear.js?v=1.5.3"></script>
     <script src="assets/studio-init.js?prototype=2"></script>
 </body>
 </html>
