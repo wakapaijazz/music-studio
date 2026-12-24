@@ -161,6 +161,31 @@ function handleEarModeChange() {
     }
     updateEarChallengeAvailability();
     updateEarReplayAvailability();
+    renderEarOptionPreview();
+}
+
+function renderEarOptionPreview() {
+    if (earChallengeState.active) return;
+    if (currentTabId === 'eartrain') {
+        const mode = document.getElementById('ear-mode').value;
+        const label = document.getElementById('ear-options-preview');
+        if (label) {
+            label.textContent = mode === EAR_INTERVAL_CHALLENGE_MODE ? '選択肢一覧' : '選択肢一覧（Cを例に表示）';
+            label.classList.remove('hidden');
+        }
+        if (mode === EAR_INTERVAL_CHALLENGE_MODE) {
+            renderEarOptions(EAR_INTERVALS.map(interval => interval.name), null, null, null, true);
+        } else {
+            renderEarChordOptions(mode, 'C', null, true);
+        }
+    } else if (currentTabId === 'eartrain2') {
+        const mode = document.getElementById('ear-free-mode').value;
+        if (!isScaleEarMode(mode)) return;
+        const feedback = getEarElement('ear-feedback');
+        if (feedback) feedback.textContent = 'チャレンジを開始してください';
+        document.getElementById('free-ear-options-preview')?.classList.remove('hidden');
+        renderScaleEarOptions(mode, true);
+    }
 }
 
 function calculateEarChallengeScore(correct, incorrect, comboBonuses) {
@@ -284,6 +309,7 @@ function startEarChallenge() {
     updateEarScoreUI();
     updateEarAnswerAvailability();
     updateEarReplayAvailability();
+    getEarElement('ear-options-preview')?.classList.add('hidden');
     const optionGrid = currentTabId === 'eartrain' ? document.getElementById('ear-options-grid') : null;
     if (optionGrid) optionGrid.innerHTML = '';
     setEarAudioStatus('音声の準備を確認しています...');
@@ -311,6 +337,7 @@ function startEarChallenge() {
             updateEarChallengeUI(60000);
             const state = getEarElement('ear-challenge-state');
             if (state) state.textContent = challenge.questionUnavailable ? '問題を作成できません' : '音声を確認してください';
+            renderEarOptionPreview();
             return;
         }
 
@@ -351,6 +378,7 @@ function finishEarChallenge({ stopped = false } = {}) {
         updateEarAnswerAvailability();
         updateEarChallengeUI(60000);
         setEarAudioStatus('チャレンジ開始を中止しました。');
+        renderEarOptionPreview();
         return;
     }
     const now = performance.now();
@@ -393,6 +421,7 @@ function finishEarChallenge({ stopped = false } = {}) {
     if (name && hasScore) name.focus();
     document.getElementById('ear-feedback-row')?.classList.add('hidden');
     renderEarChallengeReview();
+    renderEarOptionPreview();
 }
 
 function renderEarChallengeReview() {
@@ -881,6 +910,7 @@ function resetFreeEarCourse() {
     if (start) start.textContent = '問題を開始';
     updateEarScoreUI();
     updateEarReplayAvailability();
+    if (currentTabId === 'eartrain2') renderEarOptionPreview();
 }
 
 function startFreeEarCourse() {
@@ -960,7 +990,6 @@ function setupNewEarQuestion(modeOverride = '') {
         };
         renderAbsoluteNoteGame();
     } else if (mode.startsWith('chords-')) {
-        const chordPool = getEarChordPool(mode);
         const rootName = getEarRootName(rootMidi);
         const targetName = formatEarChordName(rootName, target);
         earState.currentQuestion = {
@@ -971,12 +1000,7 @@ function setupNewEarQuestion(modeOverride = '') {
             target: target,
             notes: candidate.notes
         };
-        renderEarOptions(
-            chordPool.map(c => formatEarChordName(rootName, c)),
-            targetName,
-            mode === 'chords-beginner' ? null : chordPool.map(getEarChordFamily),
-            mode === 'chords-beginner' ? chordPool.map(c => formatEarChordName(rootName, c) + (c.name === 'Major triad' ? '（メジャー）' : '（マイナー）')) : null
-        );
+        renderEarChordOptions(mode, rootName, targetName);
     }
 
     previousEarQuestion = earState.currentQuestion;
@@ -985,7 +1009,18 @@ function setupNewEarQuestion(modeOverride = '') {
     return playEarQuestion();
 }
 
-function renderEarOptions(options, correctAnswerName, optionGroups = null, optionLabels = null) {
+function renderEarChordOptions(mode, rootName, correctAnswerName, preview = false) {
+    const chordPool = getEarChordPool(mode);
+    renderEarOptions(
+        chordPool.map(chord => formatEarChordName(rootName, chord)),
+        correctAnswerName,
+        mode === 'chords-beginner' ? null : chordPool.map(getEarChordFamily),
+        mode === 'chords-beginner' ? chordPool.map(chord => formatEarChordName(rootName, chord) + (chord.name === 'Major triad' ? '（メジャー）' : '（マイナー）')) : null,
+        preview
+    );
+}
+
+function renderEarOptions(options, correctAnswerName, optionGroups = null, optionLabels = null, preview = false) {
     const grid = getEarElement('ear-options-grid');
     const absolutePanel = getEarElement('ear-absolute-answer');
     grid.classList.remove('hidden');
@@ -997,7 +1032,8 @@ function renderEarOptions(options, correctAnswerName, optionGroups = null, optio
         btn.type = 'button';
         btn.className = 'min-w-0 whitespace-nowrap px-0 sm:px-1 py-2.5 bg-slate-950 hover:bg-slate-800 hover:border-slate-300 active:scale-95 border border-slate-500 rounded-lg font-semibold text-[15px] leading-tight text-slate-200 transition text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-900';
         btn.textContent = label;
-        btn.onclick = () => handleEarChallengeAnswer(optName, correctAnswerName, btn);
+        btn.disabled = preview;
+        if (!preview) btn.onclick = () => handleEarChallengeAnswer(optName, correctAnswerName, btn);
         grid.appendChild(btn);
     };
 
@@ -1040,7 +1076,7 @@ function renderAbsoluteNoteGame() {
     updateAbsoluteAnswerUI();
 }
 
-function renderScaleEarOptions(mode) {
+function renderScaleEarOptions(mode, preview = false) {
     const grid = document.getElementById('free-ear-scale-options');
     document.getElementById('free-ear-absolute-answer')?.classList.add('hidden');
     grid.innerHTML = '';
@@ -1050,7 +1086,8 @@ function renderScaleEarOptions(mode) {
         button.type = 'button';
         button.className = 'min-h-11 rounded-lg border border-slate-500 bg-slate-950 px-3 py-2 text-left text-sm font-semibold text-slate-200 hover:bg-slate-800';
         button.textContent = scale.name;
-        button.onclick = () => handleEarChallengeAnswer(scale.name, earState.currentQuestion.targetName, button);
+        button.disabled = preview;
+        if (!preview) button.onclick = () => handleEarChallengeAnswer(scale.name, earState.currentQuestion.targetName, button);
         grid.appendChild(button);
     }
 }

@@ -73,6 +73,7 @@ function switchTab(tabId) {
             document.getElementById('ear-challenge-review-panel')?.classList.add('hidden');
         }
         updateEarChallengeAvailability();
+        renderEarOptionPreview();
         loadEarRankings();
     } else if (tabId === 'eartrain2') {
         loadEarRankings();

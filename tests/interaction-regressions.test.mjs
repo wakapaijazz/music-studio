@@ -11,12 +11,12 @@ function createEnvironment(extra = {}) {
         if (!elements.has(id)) elements.set(id, {
             value: id === 'ear-challenge-name' ? 'テスト' : '', textContent: '', disabled: false,
             classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, focus() {},
-            querySelectorAll() { return []; }
+            querySelectorAll() { return []; }, appendChild() {}
         });
         return elements.get(id);
     }
     return {
-        window: { setTimeout, clearTimeout }, document: { getElementById: element, querySelectorAll: () => [] },
+        window: { setTimeout, clearTimeout }, document: { getElementById: element, querySelectorAll: () => [], createElement: () => ({}) },
         performance: { now: () => 50000 }, setInterval, clearInterval, AbortController, console,
         ...extra
     };

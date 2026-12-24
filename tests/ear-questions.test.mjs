@@ -84,6 +84,60 @@ test('Beginner displays two clearly labeled choices while retaining chord names 
     assert.deepEqual(Array.from(result.answer), ['C-', 'C-']);
 });
 
+test('course previews show the actual choices without creating a question or enabling answers', () => {
+    const result = runInNewContext(`${script}
+        const elements = new Map();
+        function element(id) {
+            if (!elements.has(id)) elements.set(id, {
+                value: '', textContent: '', children: [], classList: { add() {}, remove() {} },
+                set innerHTML(value) { this.children = []; },
+                appendChild(child) { this.children.push(child); }
+            });
+            return elements.get(id);
+        }
+        document.getElementById = element;
+        document.createElement = tag => ({ tag });
+        const results = [];
+        for (const mode of ['chords-beginner', 'chords-easy', 'chords-medium', 'chords-hard', 'chords-super-hard', 'chords-intervals']) {
+            currentTabId = 'eartrain'; element('ear-mode').value = mode;
+            renderEarOptionPreview();
+            const preview = element('ear-options-grid').children.filter(child => child.tag === 'button');
+            const labels = preview.map(button => button.textContent);
+            const disabled = preview.every(button => button.disabled && !button.onclick);
+            if (mode === 'chords-intervals') renderEarOptions(EAR_INTERVALS.map(interval => interval.name), 'test');
+            else renderEarChordOptions(mode, 'C', 'test');
+            const live = element('ear-options-grid').children.filter(child => child.tag === 'button');
+            results.push({ mode, labels, live: live.map(button => button.textContent), disabled,
+                liveEnabled: live.every(button => !button.disabled && typeof button.onclick === 'function'),
+                previewLabel: element('ear-options-preview').textContent });
+        }
+        for (const mode of ['scales-beginner', 'scales-easy', 'scales-medium', 'scales-hard', 'scales-super-hard']) {
+            currentTabId = 'eartrain2'; element('ear-free-mode').value = mode;
+            renderEarOptionPreview();
+            const preview = element('free-ear-scale-options').children;
+            const labels = preview.map(button => button.textContent);
+            const disabled = preview.every(button => button.disabled && !button.onclick);
+            renderScaleEarOptions(mode);
+            const live = element('free-ear-scale-options').children;
+            results.push({ mode, labels, live: live.map(button => button.textContent), disabled,
+                liveEnabled: live.every(button => !button.disabled && typeof button.onclick === 'function') });
+        }
+        ({ results, question: earState.currentQuestion, previous: previousEarQuestion })`,
+    { window: {}, document: {} });
+    for (const item of result.results) {
+        assert.ok(item.labels.length >= 2, item.mode);
+        assert.deepEqual(Array.from(item.labels), Array.from(item.live), item.mode);
+        assert.equal(item.disabled, true, item.mode);
+        assert.equal(item.liveEnabled, true, item.mode);
+        if (item.mode.startsWith('chords-') && item.mode !== 'chords-intervals') {
+            assert.ok(Array.from(item.labels).every(label => label.startsWith('C')), item.mode);
+            assert.match(item.previewLabel, /Cを例/);
+        }
+    }
+    assert.equal(result.question, null);
+    assert.equal(result.previous, null);
+});
+
 test('an exhausted pool returns no question without relaxing the triad rule', () => {
     const result = runInNewContext(`${script}\ngetEarChordPool = () => [{ intervals: [0, 4, 7] }];
         chooseEarQuestion('chords-medium', { mode: 'chords-easy', notes: [60, 64, 67] })`, { window: {} });

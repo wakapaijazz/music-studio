@@ -4,7 +4,7 @@ window.onload = function() {
     renderBeatVisualizers();
     setVisualizerMode('shapes');
     renderChord();
-    updateEarChallengeAvailability();
+    handleEarModeChange();
     const versionLabel = document.getElementById('app-version');
     if (versionLabel) versionLabel.textContent = EAR_APP_VERSION;
     const earVersionLabel = document.getElementById('ear-version-label');
