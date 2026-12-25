@@ -18,12 +18,19 @@ test('scale courses contain the requested cumulative candidates and ascending pi
     assert.deepEqual(beginner.map(scale => scale.name), ['Major Scale', 'Natural Minor']);
     assert.deepEqual(easy.map(scale => scale.name), ['Major Scale', 'Natural Minor', 'Harmonic Minor', 'Melodic Minor', 'Whole Tone']);
     assert.deepEqual(medium.map(scale => scale.name), [
-        'Major Scale', 'Natural Minor', 'Harmonic Minor', 'Melodic Minor', 'Whole Tone', 'Major Pentatonic',
-        'Dorian', 'Lydian', 'Mixolydian', 'Altered'
+        'Major Scale', 'Major Pentatonic', 'Lydian', 'Mixolydian', 'Natural Minor', 'Harmonic Minor',
+        'Melodic Minor', 'Dorian', 'Altered', 'Whole Tone'
     ]);
-    assert.deepEqual(hard.slice(10).map(scale => scale.name), ['H–W Symmetric Diminished', 'Lydian Dominant', 'Locrian ♮2']);
-    assert.deepEqual(superHard.slice(13).map(scale => scale.name), [
-        'W–H Symmetric Diminished', 'Phrygian', 'Locrian', 'Phrygian Dominant', 'Lydian Augmented', 'Messiaen Mode 3', 'Messiaen Mode 4'
+    assert.deepEqual(hard.map(scale => scale.name), [
+        'Major Scale', 'Major Pentatonic', 'Lydian', 'Lydian Dominant', 'Mixolydian',
+        'Natural Minor', 'Harmonic Minor', 'Melodic Minor', 'Dorian', 'Locrian ♮2',
+        'Altered', 'Whole Tone', 'H–W Symmetric Diminished'
+    ]);
+    assert.deepEqual(superHard.map(scale => scale.name), [
+        'Major Scale', 'Major Pentatonic', 'Lydian', 'Lydian Dominant', 'Lydian Augmented', 'Mixolydian',
+        'Natural Minor', 'Harmonic Minor', 'Melodic Minor', 'Dorian', 'Phrygian', 'Phrygian Dominant',
+        'Locrian', 'Locrian ♮2', 'Altered', 'Whole Tone', 'H–W Symmetric Diminished',
+        'W–H Symmetric Diminished', 'Messiaen Mode 3', 'Messiaen Mode 4'
     ]);
     assert.deepEqual(Array.from(medium.find(scale => scale.name === 'Major Pentatonic').intervals), [0, 2, 4, 7, 9, 12]);
     assert.ok(hard.some(scale => scale.name === 'Major Pentatonic'));
